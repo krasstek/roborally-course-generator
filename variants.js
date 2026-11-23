@@ -47,6 +47,7 @@ const VARIANT_COMPLEXITY = {
   perilsOfTheWarp: 1,
   batteryOvercharge: 1,
   missileBanks: 1,
+  blankSpam: 1,
   steepRamps: 1,
   turboRamps: 1,
   setToKill: 1,
@@ -181,7 +182,7 @@ const VARIANT_DEFINITION_ROWS = [
     cost: VARIANT_COMPLEXITY.lessSpammyGame,
     complexityRationale: "End-of-programming SPAM filtering is one recurring in-game procedure.",
     // Shared Deck has no personal discard pile for this rule to use.
-    incompatibleWith: ["criticalSpam", "classicSharedDeck"],
+    incompatibleWith: ["criticalSpam", "classicSharedDeck", "blankSpam"],
     applyBundle: applyBooleanField("lessSpammyGame")
   },
   {
@@ -246,6 +247,24 @@ const VARIANT_DEFINITION_ROWS = [
     },
     requiresAnyOf: ["criticalSpam"],
     applyBundle: applyBooleanField("permanentShutdown")
+  },
+  // Variant batch 3 (2026-11-23): a played SPAM is a blank register.
+  {
+    id: "blankSpam",
+    label: "Blank SPAM",
+    category: VARIANT_CATEGORIES.programming,
+    controlId: "variant-blank-spam",
+    defaultState: "off",
+    description: "A played SPAM card is blank: do not replace it with the top card of your deck. The robot does not move in that register; board elements still act.",
+    cost: VARIANT_COMPLEXITY.blankSpam,
+    complexityRationale: "One persistent rule changes how a played SPAM card resolves; it removes the random card rather than adding a decision.",
+    mentalEvent: {
+      cadence: "none",
+      rationale: "Blank SPAM makes a played SPAM a known empty register; there is nothing extra to remember while programming."
+    },
+    // Less Spammy Game discards SPAM from hand, so SPAM is almost never played.
+    incompatibleWith: ["lessSpammyGame"],
+    applyBundle: applyBooleanField("blankSpam")
   },
   {
     id: "lessDeadlyGame",

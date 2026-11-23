@@ -426,7 +426,8 @@ export function summarizeDamageEconomyFoundationForRoute(
         1,
         getDamageEconomyExpectedSpamChainYield(
           programming.baseDeckSize,
-          forcedCirculatingSpam
+          forcedCirculatingSpam,
+          profile
         )
       );
       spamInHandRemaining = Math.max(0, spamInHandRemaining - forcedSpamReliefInitiations);
@@ -446,7 +447,8 @@ export function summarizeDamageEconomyFoundationForRoute(
       reliefOpportunityByAbsoluteAction,
       spamHandAtProgramming,
       forcedSpamReliefInitiations,
-      spamTotalAtProgramming
+      spamTotalAtProgramming,
+      profile
     );
     let turnElectiveReliefInitiations = 0;
     let turnSpamRemoved = forcedSpamRemoved;
@@ -504,7 +506,8 @@ export function summarizeDamageEconomyFoundationForRoute(
           1,
           getDamageEconomyExpectedSpamChainYield(
             programming.baseDeckSize,
-            currentCirculatingSpam
+            currentCirculatingSpam,
+            profile
           )
         );
         spamInHandRemaining = Math.max(0, spamInHandRemaining - reliefInitiation);

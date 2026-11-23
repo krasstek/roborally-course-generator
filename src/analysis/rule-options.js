@@ -98,6 +98,7 @@ export const ROUTE_RULE_BOOLEAN_KEYS = Object.freeze([
   "perilsOfTheWarp",
   "batteryOvercharge",
   "missileBanks",
+  "blankSpam",
   // Ramp rules change movement (movement.js).
   "steepRamps",
   "turboRamps"

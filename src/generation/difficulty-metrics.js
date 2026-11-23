@@ -538,6 +538,7 @@ export function computeRETurnVariantDifficultyAccounting(rawTurnRE, preferences 
     "permanentShutdown",
     "damage economy: persistent SPAM progressively amplifies authoritative SPAM-supply RE; no mental event"
   );
+  if (preferences.blankSpam) mechanical("blankSpam", "damage economy: a played SPAM is one known lost register (no random card, no chain); no mental event");
   if (preferences.cuttingFloor) mechanical("cuttingFloor", "board-laser damage model + variant-memory event");
   if (preferences.flamingOil) mechanical(
     "flamingOil",
@@ -1075,6 +1076,7 @@ export function computeVariantDifficultyAccounting(raw, preferences = {}, sequen
     "permanentShutdown",
     "damage economy: persistent-SPAM supply-RE pressure curve"
   );
+  if (preferences.blankSpam) mechanical("blankSpam", "damage economy: a played SPAM is one known lost register");
   if (preferences.cuttingFloor) mechanical("cuttingFloor", "laser damage model");
   if (preferences.flamingOil) mechanical("flamingOil", "oil hazard model");
   for (const swapId of SQUARE_SWAP_RULE_IDS) {

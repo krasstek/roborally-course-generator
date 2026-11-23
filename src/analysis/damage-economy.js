@@ -162,7 +162,8 @@ export function getDamageEconomyVariantProfile(options = {}) {
     options.cuttingFloor ? "cuttingFloor" : null,
     options.flamingOil ? "flamingOil" : null,
     options.setToKill ? "setToKill" : null,
-    options.setToStun ? "setToStun" : null
+    options.setToStun ? "setToStun" : null,
+    options.blankSpam ? "blankSpam" : null
   ].filter(Boolean);
   const implementedHooks = [
     options.moreDeadlyGame ? "moreDeadlyGame" : null,
@@ -178,7 +179,8 @@ export function getDamageEconomyVariantProfile(options = {}) {
     options.criticalSpam ? "criticalSpam" : null,
     (options.permanentShutdown && options.criticalSpam) ? "permanentShutdown" : null,
     options.setToKill ? "setToKill" : null,
-    options.setToStun ? "setToStun" : null
+    options.setToStun ? "setToStun" : null,
+    options.blankSpam ? "blankSpam" : null
   ].filter(Boolean);
   const deferredHooks = activeHooks.filter((id) => !implementedHooks.includes(id));
   return {
@@ -208,7 +210,10 @@ export function getDamageEconomyVariantProfile(options = {}) {
     // drawn from robot-laser damage goes to the damage discard pile. In this
     // expected-state model that means it never enters persistent SPAM state.
     robotLaserDamagePerHit: options.setToKill ? 2 : 1,
-    robotLaserSpamSuppressed: Boolean(options.setToStun)
+    robotLaserSpamSuppressed: Boolean(options.setToStun),
+    // Blank SPAM: a played SPAM is a blank register (no random top card), so
+    // a SPAM play is one known lost register and never chains into more SPAM.
+    blankSpam: Boolean(options.blankSpam)
   };
 }
 
@@ -766,6 +771,12 @@ export function getDamageEconomySpamPlayBoardSafety(reliefProfile) {
   return clamp(netBonus / DAMAGE_ECONOMY_SPAM_PLAY_FULL_BOARD_SAFETY, 0, 1);
 }
 
+// Blank SPAM: a played SPAM makes the robot skip that register. The player
+// knows it when programming and plans the other four cards around it, so there
+// is no chaos for the rest of the turn, no displacement and no random-card
+// reboot: one lost register, the first unit of the clog curve (1 RE).
+export const DAMAGE_ECONOMY_BLANK_SPAM_PLAY_CLOG_WEIGHT = 1;
+
 export function getDamageEconomySpamPlayClogWeight(register, reliefProfile, restOfTurnExposure = 0) {
   const laterRegisters = clamp(REGISTER_COUNT - (Number(register) || REGISTER_COUNT), 0, REGISTER_COUNT - 1);
   const chaos =
@@ -799,16 +810,19 @@ export function planDamageEconomyTurnSpamRelief(
   reliefOpportunityByAbsoluteAction,
   spamInHand,
   forcedPlays,
-  spamOwned
+  spamOwned,
+  profile = null
 ) {
   const registers = (turnRecords || []).map((record, order) => ({
     absoluteAction: record.absoluteAction,
     order,
-    clogWeight: getDamageEconomySpamPlayClogWeight(
-      record?.register,
-      record?.reliefProfile,
-      record?.restOfTurnExposure
-    ),
+    clogWeight: profile?.blankSpam
+      ? DAMAGE_ECONOMY_BLANK_SPAM_PLAY_CLOG_WEIGHT
+      : getDamageEconomySpamPlayClogWeight(
+        record?.register,
+        record?.reliefProfile,
+        record?.restOfTurnExposure
+      ),
     randomizer: Boolean(record?.randomizerAtRegisterStart),
     opportunity: Math.max(
       0,
@@ -1220,9 +1234,11 @@ export function getDamageEconomyExpectedSpamChainYieldInteger(baseDeckSize, spam
   return yieldCount;
 }
 
-export function getDamageEconomyExpectedSpamChainYield(baseDeckSize, spamBurden) {
+export function getDamageEconomyExpectedSpamChainYield(baseDeckSize, spamBurden, profile = null) {
   const burden = Math.max(0, Number(spamBurden) || 0);
   if (burden <= 0) return 0;
+  // Blank SPAM: no top card is drawn, so the played SPAM is the only one removed.
+  if (profile?.blankSpam) return 1;
   const low = Math.floor(burden);
   const high = Math.ceil(burden);
   const lowYield = getDamageEconomyExpectedSpamChainYieldInteger(baseDeckSize, low);
@@ -1881,7 +1897,8 @@ export function replayDamageEconomyShutdownEquivalentScore({
         1,
         getDamageEconomyExpectedSpamChainYield(
           programming.baseDeckSize,
-          forcedCirculatingSpam
+          forcedCirculatingSpam,
+          profile
         )
       );
       spamInHandRemaining = Math.max(0, spamInHandRemaining - forcedSpamReliefInitiations);
@@ -1897,7 +1914,8 @@ export function replayDamageEconomyShutdownEquivalentScore({
       reliefOpportunityByAbsoluteAction,
       spamHandAtProgramming,
       forcedSpamReliefInitiations,
-      spamTotalAtProgramming
+      spamTotalAtProgramming,
+      profile
     );
     const electiveClogInitiationProbabilities = [];
     for (const record of turnRecords) {
@@ -1919,7 +1937,8 @@ export function replayDamageEconomyShutdownEquivalentScore({
           1,
           getDamageEconomyExpectedSpamChainYield(
             programming.baseDeckSize,
-            currentCirculatingSpam
+            currentCirculatingSpam,
+            profile
           )
         );
         spamInHandRemaining = Math.max(0, spamInHandRemaining - reliefInitiation);
