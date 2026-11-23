@@ -37,12 +37,19 @@
 //
 // Run: node scripts/build-energy-value-table.mjs          (deterministic)
 //      node scripts/build-energy-value-table.mjs --check  (also: table vs direct play on every golden route)
+//      node scripts/build-energy-value-table.mjs --rule=<id> --out=<file.json>
+//        (an upgrade rule's tables as JSON, for study; the app table is not written)
+//        rules: extraUpgradeSlot (4 permanent slots), stockBots (temporary cards only)
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const argValue = (name) => process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3) ?? null;
+const RULE = argValue("rule");
+const OUT_JSON = argValue("out");
+if (RULE && !["extraUpgradeSlot", "stockBots"].includes(RULE)) throw new Error(`unknown rule ${RULE}`);
 
 // ---- Upgrade economy settings (change here, then rerun) ---------------------
 const SETTINGS = {
@@ -110,6 +117,13 @@ function deckCard({ card: entry, cost, perTurn, perRace, energy }) {
 }
 const DECK = getUpgradeDeckCourseValues(null, ["base"]).map(deckCard);
 if (DECK.length !== 40) throw new Error(`upgrade deck has ${DECK.length} cards, expected 40`);
+// Upgrade rules: Extra Upgrade Slot gives a fourth permanent slot; Stock Bots
+// takes the permanent cards out of the deck.
+if (RULE === "extraUpgradeSlot") SETTINGS.permanentSlots = 4;
+if (RULE === "stockBots") {
+  for (let i = DECK.length - 1; i >= 0; i -= 1) if (!DECK[i].temporary) DECK.splice(i, 1);
+  SETTINGS.permanentSlots = 0;
+}
 
 const INCOME_ROUTES = JSON.parse(readFileSync(join(HERE, "data", "route-energy-income.json"), "utf8")).routes;
 
@@ -575,6 +589,11 @@ export const ENERGY_VALUE_TABLE_MAXIMA = Object.freeze({
   install: ${maxOf(installValue)}
 });
 `;
+if (OUT_JSON) {
+  writeFileSync(OUT_JSON, JSON.stringify({ rule: RULE, settings: SETTINGS, baseValue, energyValue, cardValue, installValue, drawRate, installRate, disruptionMultipliers }));
+  console.log(`wrote ${OUT_JSON}`);
+  process.exit(0);
+}
 const target = join(HERE, "..", "src", "analysis", "energy-value-table.js");
 writeFileSync(target, out);
 console.log(`wrote ${target}`);
