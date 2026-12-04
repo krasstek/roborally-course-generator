@@ -1659,8 +1659,11 @@ function evaluateLikeReload(assets, fresh, evaluated, preferences, control) {
 // evaluated course, as the candidate builder does. Competitive, priced and
 // Virtual Bots courses recompute their selection on reload anyway.
 function withRecomputedNormalStartDisposition(scenario) {
-  if (scenario.competitiveMode || scenario.payToWin || scenario.subsidizedStarts || scenario.virtualBots) {
+  if (scenario.competitiveMode || scenario.virtualBots) {
     return scenario;
+  }
+  if (scenario.payToWin || scenario.subsidizedStarts) {
+    return withRecomputedPricedStartDisposition(scenario);
   }
   const activeIndices = (scenario.activeStarts ?? []).map((_, index) => index);
   const validatedSet = new Set(computeCourseReachableStarts(scenario.sequence.firstLeg).map((entry) => entry.index));
@@ -1682,6 +1685,45 @@ function withRecomputedNormalStartDisposition(scenario) {
       normalPrunedIndices,
       pricePrunedIndices: [],
       selectorUnavailableIndices: [],
+      otherBlockedIndices: []
+    }
+  };
+}
+
+// A priced course re-routed from scratch (quality pass, trim) priced its starts
+// over the new routes, but its blocked list was still the one carried over from
+// the screening routes, and reload restores that list as is: starts drawn with
+// neither a block nor a price, and blocked starts with a price (found
+// 2026-11-27 on the phone and in golden since route-tiers). Rebuild it as the
+// candidate builder does: no route, pruned by pricing, or unavailable at every
+// price.
+function withRecomputedPricedStartDisposition(scenario) {
+  const firstLeg = scenario.sequence.firstLeg;
+  const activeIndices = (scenario.activeStarts ?? []).map((_, index) => index);
+  const validatedSet = new Set(computeCourseReachableStarts(firstLeg).map((entry) => entry.index));
+  const routeFailedIndices = activeIndices.filter((index) => !validatedSet.has(index));
+  const pricePrunedIndices = [...new Set((firstLeg.summary?.payToWin?.pruned ?? []).map((entry) => entry.index))]
+    .sort((a, b) => a - b);
+  const selectorUnavailableIndices = (firstLeg.starts ?? [])
+    .filter((entry) => entry.payToWinUnavailable)
+    .map((entry) => entry.index)
+    .sort((a, b) => a - b);
+  const blockedSet = new Set([...routeFailedIndices, ...pricePrunedIndices, ...selectorUnavailableIndices]);
+  const blockedStartIndices = activeIndices.filter((index) => blockedSet.has(index));
+  return {
+    ...scenario,
+    blockedStartIndices,
+    validatedStartIndices: [...validatedSet].sort((a, b) => a - b),
+    startDisposition: {
+      ...(scenario.startDisposition ?? {}),
+      physicalCount: activeIndices.length,
+      validatedCount: validatedSet.size,
+      blockedCount: blockedStartIndices.length,
+      outsidePoolIndices: [],
+      routeFailedIndices,
+      normalPrunedIndices: [],
+      pricePrunedIndices,
+      selectorUnavailableIndices,
       otherBlockedIndices: []
     }
   };
