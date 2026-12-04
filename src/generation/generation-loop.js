@@ -3,7 +3,9 @@ import {
   ANALYZE_BUILD_ID,
   clearAnalysisCaches,
   getAnalysisTelemetrySnapshot,
-  getCompletedRouteExpansions
+  getCompletedRouteExpansions,
+  getRouteSearchPhaseTotals,
+  setRouteSearchPhase
 } from "../../analyze.js";
 import { buildCourseNotesHtml } from "../../course-notes.js";
 import { createRandomCandidate } from "./candidate-builder.js";
@@ -267,6 +269,7 @@ export async function generateScenarioForPreferences(assets, preferences, option
     if (shouldStopRequested()) return candidate;
     const startedAt = generationNow();
     let evaluated = null;
+    const phaseBeforeFinal = setRouteSearchPhase("final");
     try {
       evaluated = await evaluateFinishedCourse(assets, candidate, preferences, withReRouteWorkBudget(finalEvaluationControl));
     } catch (error) {
@@ -274,6 +277,8 @@ export async function generateScenarioForPreferences(assets, preferences, option
       // Over the re-route cap: keeps its generation-time numbers, as on Stop.
       if (error?.code === "RE_ROUTE_WORK_BUDGET_EXCEEDED") return candidate;
       throw error;
+    } finally {
+      setRouteSearchPhase(phaseBeforeFinal);
     }
     generationDiagnostics.finalEvaluations.push({
       attempt: candidate.attempts ?? null,
@@ -336,11 +341,14 @@ export async function generateScenarioForPreferences(assets, preferences, option
     const workBaseline = getCompletedRouteExpansions();
     let routed = null;
     let error = null;
+    const phaseBeforeQuality = setRouteSearchPhase("quality");
     try {
       routed = await evaluateQualityRoutedCourse(assets, scenario, preferences, withReRouteWorkBudget(finalEvaluationControl));
     } catch (caught) {
       if (caught?.code === "ANALYSIS_STOP_REQUESTED" && shouldStopRequested()) return scenario;
       error = String(caught?.message ?? caught).slice(0, 200);
+    } finally {
+      setRouteSearchPhase(phaseBeforeQuality);
     }
     const record = {
       purpose,
@@ -399,6 +407,7 @@ export async function generateScenarioForPreferences(assets, preferences, option
     const workBaseline = getCompletedRouteExpansions();
     let trimmed = null;
     let overBudget = false;
+    const phaseBeforeTrim = setRouteSearchPhase("trim");
     try {
       trimmed = await evaluateTrimmedFinishedCourse(assets, evaluated, preferences, withReRouteWorkBudget(finalEvaluationControl));
     } catch (error) {
@@ -408,6 +417,8 @@ export async function generateScenarioForPreferences(assets, preferences, option
       // stays as it was.
       if (error?.code !== "RE_ROUTE_WORK_BUDGET_EXCEEDED" && error?.code !== "CONTEXTUAL_START_CAPACITY_LOST") throw error;
       overBudget = true;
+    } finally {
+      setRouteSearchPhase(phaseBeforeTrim);
     }
     generationDiagnostics.finalEvaluations.push({
       attempt: evaluated.attempts ?? null,
@@ -464,6 +475,7 @@ export async function generateScenarioForPreferences(assets, preferences, option
     generationDiagnostics.cappedRouteSearches = telemetry.cappedSearches ?? 0;
     generationDiagnostics.slowestRouteSearch = telemetry.slowestSearch ?? null;
     generationDiagnostics.routeSearchTotalsByKind = telemetry.totalsByKind ?? null;
+    generationDiagnostics.routeSearchPhaseTotals = getRouteSearchPhaseTotals();
     generationDiagnostics.analyzeBuildId = ANALYZE_BUILD_ID;
     generationDiagnostics.physicalCacheTotals = telemetry.physicalCacheTotals ?? null;
     generationDiagnostics.dynamicArchivePhysicalCacheTotals =

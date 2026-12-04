@@ -30,7 +30,7 @@ import {
   resetFixedRoutePricingEconomyCache,
   resetFixedRoutePricingRELedgerCache
 } from "./route-pricing-economy.js";
-import { ANALYSIS_TELEMETRY } from "./telemetry.js";
+import { ANALYSIS_TELEMETRY, resetRouteSearchPhaseTotals } from "./telemetry.js";
 import {
   LATERAL_THREAT_CACHE,
   OVERLAP_PENALTY_CACHE,
@@ -39,6 +39,7 @@ import {
 } from "./traffic.js";
 
 export function resetAnalysisTelemetry() {
+  resetRouteSearchPhaseTotals();
   ANALYSIS_TELEMETRY.routeSearches.length = 0;
   ANALYSIS_TELEMETRY.completedRouteExpansions = 0;
   ANALYSIS_TELEMETRY.cooperativeIteratorSlices = 0;

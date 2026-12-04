@@ -25,6 +25,53 @@ export function getCompletedRouteExpansions() {
   return ANALYSIS_TELEMETRY.completedRouteExpansions;
 }
 
+// Route-search work by generation stage (screening, preflight, final, quality,
+// trim, unused-board) and search kind, never capped like the routeSearches log
+// (speed study 2026-12-04). Exhaustive searches are also split by leg length
+// (walking squares between start and goal, Manhattan).
+let routeSearchPhase = "screening";
+export const ROUTE_SEARCH_PHASE_TOTALS = {};
+
+export function setRouteSearchPhase(phase) {
+  const previous = routeSearchPhase;
+  routeSearchPhase = phase;
+  return previous;
+}
+
+export function resetRouteSearchPhaseTotals() {
+  routeSearchPhase = "screening";
+  for (const key of Object.keys(ROUTE_SEARCH_PHASE_TOTALS)) delete ROUTE_SEARCH_PHASE_TOTALS[key];
+}
+
+function legLengthBand(start, goal) {
+  if (!start || !goal || !Number.isFinite(start.x) || !Number.isFinite(goal.x)) return "unknown";
+  const squares = Math.abs(start.x - goal.x) + Math.abs(start.y - goal.y);
+  return squares < 12 ? "under12" : squares < 18 ? "12to17" : squares < 25 ? "18to24" : "25plus";
+}
+
+function addPhaseTotals(kind, entry) {
+  const phase = (ROUTE_SEARCH_PHASE_TOTALS[routeSearchPhase] ??= {});
+  const bucket = (phase[kind] ??= { searches: 0, expansions: 0, durationMs: 0, capped: 0, exhaustive: 0, exhaustiveMs: 0 });
+  bucket.searches += 1;
+  bucket.expansions += entry.expansions;
+  bucket.durationMs += entry.durationMs;
+  if (entry.hitExpansionCap) bucket.capped += 1;
+  if (entry.resumedExhaustive || /-exhaustive$/.test(kind)) {
+    bucket.exhaustive += 1;
+    bucket.exhaustiveMs += entry.durationMs;
+    const band = legLengthBand(entry.start, entry.goal);
+    const byLength = (bucket.exhaustiveByLength ??= {});
+    const lengthBucket = (byLength[band] ??= { searches: 0, durationMs: 0, expansions: 0 });
+    lengthBucket.searches += 1;
+    lengthBucket.durationMs += entry.durationMs;
+    lengthBucket.expansions += entry.expansions;
+  }
+}
+
+export function getRouteSearchPhaseTotals() {
+  return JSON.parse(JSON.stringify(ROUTE_SEARCH_PHASE_TOTALS));
+}
+
 export function recordRouteSearchTelemetry(kind, startedAt, details = {}) {
   ANALYSIS_TELEMETRY.completedRouteExpansions += Number(details.expansions) || 0;
   const entry = {
@@ -67,6 +114,7 @@ export function recordRouteSearchTelemetry(kind, startedAt, details = {}) {
       : null
   };
 
+  addPhaseTotals(kind, entry);
   if (ANALYSIS_TELEMETRY.routeSearches.length >= ANALYSIS_TELEMETRY_MAX_SEARCHES) {
     ANALYSIS_TELEMETRY.routeSearches.shift();
   }

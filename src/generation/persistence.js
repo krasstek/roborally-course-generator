@@ -2,7 +2,8 @@
 import {
   analyzeFullCourseCooperative,
   clearAnalysisCaches,
-  recomputeFirstLegPressure
+  recomputeFirstLegPressure,
+  setRouteSearchPhase
 } from "../../analyze.js";
 import { buildResolvedMap } from "../../board.js";
 import { buildCourseNotesHtml } from "../../course-notes.js";
@@ -1557,6 +1558,7 @@ async function evaluateFinalSnapshot(assets, snapshot, candidate, preferences, r
     : null;
   if (!reducedSnapshot) return evaluated;
   let reduced = null;
+  const phaseBeforeBoardCheck = setRouteSearchPhase("unused-board");
   try {
     reduced = await evaluate(reducedSnapshot, null);
   } catch (error) {
@@ -1566,6 +1568,8 @@ async function evaluateFinalSnapshot(assets, snapshot, candidate, preferences, r
       return evaluated;
     }
     throw error;
+  } finally {
+    setRouteSearchPhase(phaseBeforeBoardCheck);
   }
   if (!reduced) return evaluated;
   // The dropped board may hold the only element a drawn rule acts on (oil for

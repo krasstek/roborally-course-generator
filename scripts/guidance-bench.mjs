@@ -157,6 +157,9 @@ async function run() {
           ms: Math.round(trims.reduce((sum, entry) => sum + (Number(entry.elapsedMs) || 0), 0))
         };
       })(),
+      // Route-search work by stage and kind (speed study 2026-12-04).
+      routeSearchMs: Math.round(Number(scenario?.generationDiagnostics?.routeSearchMs ?? generation?.generationDiagnostics?.routeSearchMs) || 0),
+      searchByPhase: scenario?.generationDiagnostics?.routeSearchPhaseTotals ?? generation?.generationDiagnostics?.routeSearchPhaseTotals ?? null,
       error
     };
     appendFileSync(out, `${JSON.stringify(record)}\n`);

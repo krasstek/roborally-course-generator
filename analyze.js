@@ -53,7 +53,7 @@ export const ANALYZE_BUILD_ID = "v49fo-randomizer-hotpath-fix";
 // - Energy is soft guidance during physical estimation and is replayed/repriced on
 //   the exact realized route; it is never a physical dominance dimension.
 
-export { getCompletedRouteExpansions } from "./src/analysis/telemetry.js";
+export { getCompletedRouteExpansions, getRouteSearchPhaseTotals, setRouteSearchPhase } from "./src/analysis/telemetry.js";
 export { getProgramCardVariantModelSummary } from "./src/analysis/program-availability.js";
 export { simulateAction } from "./src/analysis/movement.js";
 export {

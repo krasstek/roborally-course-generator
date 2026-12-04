@@ -166,7 +166,9 @@ const VOLATILE_NAMES = new Set([
   "slowestSearch",
   "cooperativeIteratorTotals",
   "cooperativeSearchTotals",
-  "cooperativeSlices"
+  "cooperativeSlices",
+  // Route-search work by stage (speed study): counts and times, not the course.
+  "routeSearchPhaseTotals"
 ]);
 
 // The cheap program-availability memo deliberately survives between
