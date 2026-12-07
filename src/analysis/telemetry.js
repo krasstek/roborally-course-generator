@@ -66,6 +66,21 @@ function addPhaseTotals(kind, entry) {
       bucket.freshExhaustiveMs = (bucket.freshExhaustiveMs ?? 0) + entry.durationMs;
       if (!entry.completedRoutes) bucket.freshExhaustiveEmpty = (bucket.freshExhaustiveEmpty ?? 0) + 1;
     }
+    // Size of the exhaustive search and whether it found a route (cap study).
+    const size = entry.expansions;
+    const sizeBand = size < 2000 ? "under2k" : size < 4000 ? "2to4k" : size < 6000 ? "4to6k" : size < 10000 ? "6to10k" : size < 20000 ? "10to20k" : "20kplus";
+    const bySize = (bucket.exhaustiveBySize ??= {});
+    const sizeBucket = (bySize[sizeBand] ??= { searches: 0, found: 0, durationMs: 0 });
+    sizeBucket.searches += 1;
+    if (entry.completedRoutes > 0) sizeBucket.found += 1;
+    sizeBucket.durationMs += entry.durationMs;
+    // Expansion at which the first route was found: what a cap would lose.
+    const firstGoal = Number(entry.contextualProfile?.firstGoalExpansionTotal) || 0;
+    if (entry.completedRoutes > 0 && firstGoal > 0) {
+      const firstBand = firstGoal < 2000 ? "under2k" : firstGoal < 4000 ? "2to4k" : firstGoal < 6000 ? "4to6k" : firstGoal < 10000 ? "6to10k" : firstGoal < 20000 ? "10to20k" : "20kplus";
+      const byFirst = (bucket.exhaustiveFirstRouteAt ??= {});
+      byFirst[firstBand] = (byFirst[firstBand] ?? 0) + 1;
+    }
     const band = legLengthBand(entry.start, entry.goal);
     const byLength = (bucket.exhaustiveByLength ??= {});
     const lengthBucket = (byLength[band] ??= { searches: 0, durationMs: 0, expansions: 0 });
