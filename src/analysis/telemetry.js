@@ -59,6 +59,13 @@ function addPhaseTotals(kind, entry) {
   if (entry.resumedExhaustive || /-exhaustive$/.test(kind)) {
     bucket.exhaustive += 1;
     bucket.exhaustiveMs += entry.durationMs;
+    // An exhaustive search started from scratch (not resumed from a bounded
+    // one): the fallback after a resumed search found nothing.
+    if (!entry.resumedExhaustive) {
+      bucket.freshExhaustive = (bucket.freshExhaustive ?? 0) + 1;
+      bucket.freshExhaustiveMs = (bucket.freshExhaustiveMs ?? 0) + entry.durationMs;
+      if (!entry.completedRoutes) bucket.freshExhaustiveEmpty = (bucket.freshExhaustiveEmpty ?? 0) + 1;
+    }
     const band = legLengthBand(entry.start, entry.goal);
     const byLength = (bucket.exhaustiveByLength ??= {});
     const lengthBucket = (byLength[band] ??= { searches: 0, durationMs: 0, expansions: 0 });

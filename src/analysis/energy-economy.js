@@ -21,7 +21,26 @@ export const PIT_STOP_PICKS = 2;
 // register on never counts: it took that cube when it arrived, and a robot can
 // claim each cube only once (user 2026-11-03), so standing on it earns nothing.
 // The course ledger also keeps a per-route set for cubes left and re-entered.
+// Whether a map has any Energon square, once per map: most courses have none,
+// and this runs on every search step (1.6% of generation time, 2026-12-04).
+const MAP_HAS_ENERGON = new WeakMap();
+function mapHasEnergon(tileMap) {
+  let has = MAP_HAS_ENERGON.get(tileMap);
+  if (has === undefined) {
+    has = false;
+    for (const tile of tileMap.values()) {
+      if ((tile?.features || []).some((feature) => feature.type === "energon")) {
+        has = true;
+        break;
+      }
+    }
+    MAP_HAS_ENERGON.set(tileMap, has);
+  }
+  return has;
+}
+
 export function getEnergonContactSquares(tileMap, transition, destination = transition?.to) {
+  if (!tileMap || typeof tileMap.values !== "function" || !mapHasEnergon(tileMap)) return [];
   const squares = [];
   const from = transition?.from;
   const seen = new Set(from && Number.isFinite(from.x) && Number.isFinite(from.y) ? [tileKey(from.x, from.y)] : []);

@@ -994,11 +994,14 @@ export function* analyzeFullCourseContextualSteps(
     // bounded miss, retain the established fresh exhaustive call. This should be
     // zero in normal v48zv generation, but preserves reachability for any older or
     // unusual caller whose search metadata cannot support continuation.
+    // A resumed exhaustive search that found nothing has already exhausted the
+    // leg: repeating it from scratch found nothing every time (48-course sample
+    // 2026-12-04: 16 of 16, 0.4% of generation time), so it is not repeated.
     if (
       !route &&
       searchPurpose !== "traffic" &&
+      !searchMeta?.resumedExhaustive &&
       (
-        searchMeta?.resumedExhaustive ||
         searchMeta?.zeroRouteCapFailure ||
         searchMeta?.zeroRouteHorizonFailure ||
         searchMeta?.hitExpansionCap ||
