@@ -497,6 +497,13 @@ export function getCardTableBaseRE(options = {}) {
   }
   return value;
 }
+// Extra card RE per damage card expected in hand, for the setup's hand size
+// (measured at hands 7 and 9; others interpolated, clamped outside).
+export function getCardTablePerDamageCardInHand(options = {}) {
+  const value = CARD_TABLE.perDamageCardInHand;
+  if (typeof value === "number") return value;
+  return interpolateHandValue(value, getProgramCardModelProfile(options).handSize) ?? 0;
+}
 const CARD_TABLE_SCARCE_INDEXES = PROGRAM_CHEAP_RESOURCE_IDS
   .map((id, index) => (CARD_TABLE.scarceCards.includes(id) ? index : -1))
   .filter((index) => index >= 0);

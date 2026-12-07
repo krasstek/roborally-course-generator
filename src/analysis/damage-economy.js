@@ -1,5 +1,4 @@
 // Robo Rally Course Randomizer - damage economy mechanics: SPAM/haywire state, clog curves, relief opportunities, realized damage per transition
-import { CARD_TABLE } from "./card-table.js";
 import { getEffectiveLaserDamage } from "../../feature-weights.js";
 import {
   getLedgeSides,
@@ -33,7 +32,8 @@ import {
   getProgramDeckKeySuffix,
   compactExactProgramDeck,
   getProgramCardEffectivePreviousCode,
-  getProgramCardModelProfile
+  getProgramCardModelProfile,
+  getCardTablePerDamageCardInHand
 } from "./program-availability.js";
 import {
   getRebootEndedAbsoluteActions,
@@ -600,7 +600,7 @@ export function getDamageEconomyProgrammingSummary(
 
   // Damage-card supply from the card table (2026-11-24): each damage card
   // expected in hand (SPAM held or drawn, Haywire where Critical Haywire counts
-  // it against the hand) costs CARD_TABLE.perDamageCardInHand RE of execution
+  // it against the hand) costs the card table's per-damage-card RE for the hand size, of execution
   // risk (measured with SPAM in the real deck cycle). Forced SPAM plays stay
   // with clog. The probabilities above remain diagnostics.
   const expectedHaywireAgainstHand = profile.criticalHaywireCountsAgainstHand
@@ -608,7 +608,7 @@ export function getDamageEconomyProgrammingSummary(
     : 0;
   const expectedDamageCardsInHand = Math.max(0, effectiveSpam.heldSpam + expectedSpamDrawn + expectedHaywireAgainstHand);
   const cleanPenaltyScore = 0;
-  const damagedPenaltyScore = REGISTER_TEMPO_COST * CARD_TABLE.perDamageCardInHand * expectedDamageCardsInHand *
+  const damagedPenaltyScore = REGISTER_TEMPO_COST * getCardTablePerDamageCardInHand(options) * expectedDamageCardsInHand *
     getProgramCardModelProfile(options).evaluationAdaptabilityFactor;
   const spamSupplyScore = Math.max(0, damagedPenaltyScore - cleanPenaltyScore);
   const rawSpamSupplyRegisterEquivalents = spamSupplyScore / REGISTER_TEMPO_COST;
