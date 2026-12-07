@@ -484,11 +484,26 @@ export function getCardTableBaseRE(options = {}) {
   if (value === undefined) {
     const decks = CARD_TABLE.decks;
     const deck = decks[deckId] ?? decks.standard;
-    const personal = interpolateHandValue(deck.personal, profile.handSize) ??
-      interpolateHandValue(decks.standard.personal, profile.handSize);
+    const standardPersonal = (hand) => interpolateHandValue(decks.standard.personal, hand);
+    // A deck or cycle measured only at other hand sizes (Drift Deck, Less
+    // Foreshadowing: hand 9) scales from its nearest measured hand by the
+    // standard deck's hand-size ratio, so Factory Rejects still costs there.
+    const forHand = (byHand) => {
+      const hands = Object.keys(byHand || {}).map(Number).sort((a, b) => a - b);
+      if (!hands.length) return null;
+      if (byHand[profile.handSize] !== undefined) return Number(byHand[profile.handSize]);
+      if (hands[0] < profile.handSize && hands[hands.length - 1] > profile.handSize) {
+        return interpolateHandValue(byHand, profile.handSize);
+      }
+      const nearest = hands.reduce((best, hand) => (
+        Math.abs(hand - profile.handSize) < Math.abs(best - profile.handSize) ? hand : best
+      ), hands[0]);
+      return Number(byHand[nearest]) * standardPersonal(profile.handSize) / standardPersonal(nearest);
+    };
+    const personal = forHand(deck.personal) ?? standardPersonal(profile.handSize);
     if (cycle === "reset") {
       // A setup without its own reset entry scales by the standard deck's ratio.
-      value = interpolateHandValue(deck.reset, profile.handSize) ??
+      value = forHand(deck.reset) ??
         personal * (decks.standard.reset[9] / decks.standard.personal[9]);
     } else {
       value = personal;
