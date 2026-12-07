@@ -5,7 +5,8 @@ import {
   analyzeFullCourseCooperative,
   clearAnalysisCaches,
   getAnalysisTelemetrySnapshot,
-  getCompletedRouteExpansions
+  getCompletedRouteExpansions,
+  setRouteSearchPhase
 } from "../../analyze.js";
 import { buildResolvedMap } from "../../board.js";
 import { getProgramDeckId } from "../analysis/program-availability.js";
@@ -1188,6 +1189,8 @@ export async function createRandomCandidate(assets, preferences, attempt = 1, re
             evaluationsUsed
           );
           const preflightTelemetryBefore = getAnalysisTelemetrySnapshot();
+          const phaseBeforePreflight = setRouteSearchPhase("preflight");
+          try {
           coursePreflight = buildCoursePreflightSequence(
             goalTileMap,
             preflightStarts,
@@ -1203,6 +1206,9 @@ export async function createRandomCandidate(assets, preferences, attempt = 1, re
               movingTargets
             }
           );
+          } finally {
+            setRouteSearchPhase(phaseBeforePreflight);
+          }
           coursePreflight.work = compactRouteWork(summarizeRouteSearchDelta(
             preflightTelemetryBefore,
             getAnalysisTelemetrySnapshot()
