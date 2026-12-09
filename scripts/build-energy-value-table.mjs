@@ -18,21 +18,22 @@
 // - acquisition as in the 2023 rules: a 3-card starting hand; each turn at most
 //   one 1-Energy blind draw (only when nothing useful in hand is affordable and
 //   Energy is left over) and at most one install; spend as you go;
-// - a card is worth its cost at one fitted rate: a permanent returns
-//   permanentREPerCostPerTurn per cost point every turn it is installed, a
-//   temporary temporaryREPerCost per cost point once, times a best-moment factor;
-//   both times the unseen-benefit factor (what the route model cannot see);
-// - a card pays off on a given course with probability `payoff` (course-specific
-//   cards: `payoffCourseSpecific`); Re-initialize is weak (x0.25);
-// - movement cards (tag m) open moves the route model cannot make without them:
-//   x movementOptionFactor (MANUAL CALIBRATION VALUE, user 2026-11-17);
+// - card values are measured (queue step 1, 2026-12-08/09; scripts/data/
+//   upgrade-card-values.json, study calibration-output/studies/
+//   2026-12-08-upgrade-movement): a permanent returns its perTurn every turn it
+//   is installed; a one-use card its perRace at the best moment, less when few
+//   turns are left (bestMomentFactor curve); the unseen-benefit x1.5 only where
+//   the file says (one-use movement cards); 4 players, the average golden course;
+// - cards that spend Energy (Deflector Shield, Mini Howitzer; expansions: Turbo,
+//   Indirect Fire, Repulsion Field) are played inside the game: chances arrive
+//   during the race (Poisson, the file's chances per race), each paid with 1
+//   Energy left after the upgrade phase for the file's gain per use;
 // - 3 permanent and 3 temporary slots; a used temporary is discarded and frees
 //   its slot after temporaryHoldTurns; an installed permanent is replaced only by
 //   a clearly better card (replaceMargin); the main-laser group is swap-only;
-// - Energy-using cards (Deflector Shield, Mini Howitzer) are a small Energy sink;
 //   Recharge gives 3 Energy;
-// - disruption cards (push/pull/scramble) scale with the course weight; the table
-//   uses the average course (weight 1);
+// - disruption cards (those that hurt opponents) scale with the course weight;
+//   the table uses the average course (weight 1);
 // - at most 10 Energy held (Energy received has no cap).
 // Values are smoothed so the same gain is never worth more later in the race.
 //
@@ -47,25 +48,11 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 
 // ---- Upgrade economy settings (change here, then rerun) ---------------------
 const SETTINGS = {
-  // RE per turn per cost point of an installed permanent (measured anchors).
-  permanentREPerCostPerTurn: 0.12,
-  // RE per cost point of a temporary used at an average moment.
-  temporaryREPerCost: 0.75,
-  // Temporaries are kept for the right moment (educated estimate).
+  // A one-use card's measured value is at its best moment in the race; with
+  // fewer than 4 turns left it falls toward 1 / bestMomentFactor of that.
   bestMomentFactor: 2,
-  // Benefits the route model cannot see (judgment; revisit at calibration).
-  unseenBenefitFactor: 1.5,
-  // Chance a card pays off on the course (course-specific cards lower).
-  payoff: 0.85,
-  payoffCourseSpecific: 0.5,
-  // Weak cards (Re-initialize).
-  poorCardFactor: 0.25,
-  // MANUAL CALIBRATION VALUE (user 2026-11-17, a starting guess): movement cards.
-  movementOptionFactor: 1.5,
   // A full permanent slot is replaced only by a card this much better.
   replaceMargin: 1.5,
-  // RE of one Energy spent through an Energy-using card.
-  energySinkRE: 0.4,
   // Energy from Recharge.
   rechargeEnergy: 3,
   // Course disruption weight (1 = average course).
@@ -89,23 +76,33 @@ const SETTINGS = {
 const MAX_RECEIVED = 24;
 const MAX_TURNS = 14;
 
-// tags: d = disruption (scales with the course weight), x = main-laser group
-// (swap-only), c = course-specific payoff, m = movement (opens moves),
-// sink = spends Energy for value, poor = weak card, energy = gives Energy.
-const P = (name, cost, tags = "") => ({ name, cost, temporary: false, tags: tags.split(" ").filter(Boolean) });
-const T = (name, cost, tags = "") => ({ name, cost, temporary: true, tags: tags.split(" ").filter(Boolean) });
-const DECK = [
-  P("Rear Laser", 2), P("Double Laser", 2, "x"), P("Modular Chassis", 1, "d"), P("Spam Filter", 3),
-  P("Self Diagnostics", 2), P("Memory Cards", 3), P("Chaos Theory", 2), P("Ramming Gear", 2, "d"),
-  P("Laser Kata", 1), P("Scrambler", 4, "d x"), P("Drifting", 4, "m"), P("Firewall", 1, "c"),
-  P("Energy Conversion", 3), P("Crab Legs", 5, "m"), P("Rail Gun", 2, "x"), P("Deflector Shield", 2, "sink"),
-  P("Mini Howitzer", 3, "d sink"), P("Brakes", 2, "m"), P("Power Slide", 4, "m"), P("Hover Unit", 1, "c m"),
-  P("Spiky", 2, "d"), P("Flash Drive", 4), P("Pressure Beam", 3, "d x"), P("Tractor Beam", 3, "d x"),
-  T("Abort Switch", 1), T("Overclocked", 2, "m"), T("Rewire", 1), T("Magnetic", 1, "m"), T("Lucky Booster", 1),
-  T("Piercing Drill", 1, "d"), T("Zoop", 1, "m"), T("Re-initialize", 1, "poor"), T("Recharge", 0, "energy"),
-  T("Calibration Protocol", 2), T("Memory Swap", 2), T("Switch", 2, "d"), T("Boink", 1, "m"),
-  T("All Aboard", 1, "m"), T("Displacing Blast", 2, "d c"), T("Pressure Release", 2)
-];
+// Measured card values (4 players, average golden course). tags: d = disruption
+// (hurts opponents; scales with the course weight), x = main-laser group
+// (swap-only), energy = gives Energy (Recharge).
+const CARD_VALUES = JSON.parse(readFileSync(join(HERE, "data", "upgrade-card-values.json"), "utf8"));
+const DISRUPTION_CARDS = new Set([
+  "Rear Laser", "Double Laser", "Modular Chassis", "Ramming Gear", "Laser Kata", "Scrambler", "Rail Gun",
+  "Mini Howitzer", "Spiky", "Pressure Beam", "Tractor Beam", "Piercing Drill", "Re-initialize", "Switch", "Displacing Blast"
+]);
+function deckCard(entry) {
+  const tags = [];
+  if (DISRUPTION_CARDS.has(entry.name)) tags.push("d");
+  if (entry.group === "mainLaser") tags.push("x");
+  if (entry.givesEnergy) tags.push("energy");
+  const unseen = entry.unseen ?? 1;
+  return {
+    name: entry.name,
+    cost: entry.cost,
+    temporary: entry.kind === "oneUse",
+    tags,
+    // Buying decisions use the expected value per turn; an Energy card's value
+    // is realised by its uses (energyUse), not booked at install.
+    perTurn: entry.kind === "permanent" ? (entry.energy ? entry.measuredPerTurn : entry.perTurn) * unseen : 0,
+    once: entry.kind === "oneUse" ? (entry.perRace || 0) * unseen : 0,
+    energyUse: entry.energy ? { rate: entry.energy.chancesPerRace, gain: entry.energy.gainPerUse } : null
+  };
+}
+const DECK = CARD_VALUES.cards.filter((entry) => entry.set === "base").map(deckCard);
 if (DECK.length !== 40) throw new Error(`upgrade deck has ${DECK.length} cards, expected 40`);
 
 const INCOME_ROUTES = JSON.parse(readFileSync(join(HERE, "data", "route-energy-income.json"), "utf8")).routes;
@@ -124,19 +121,28 @@ function mulberry32(seed) {
 
 const has = (card, tag) => card.tags.includes(tag);
 
-// One game's random setup (which cards pay off, deck order).
-function dealCards(rng, w = SETTINGS.disruptionWeight) {
-  const cards = DECK.map((card) => {
-    const pays = rng() < (has(card, "c") ? SETTINGS.payoffCourseSpecific : SETTINGS.payoff);
-    const weight = (has(card, "d") ? w : 1) *
-      (has(card, "m") ? SETTINGS.movementOptionFactor : 1) *
-      (has(card, "poor") ? SETTINGS.poorCardFactor : 1);
-    const scale = pays ? SETTINGS.unseenBenefitFactor * weight : 0;
+function poisson(rng, mean) {
+  let k = 0;
+  let p = Math.exp(-mean);
+  let sum = p;
+  const u = rng();
+  while (u > sum && k < 20) { k += 1; p *= mean / k; sum += p; }
+  return k;
+}
+// One game's random setup (deck order; an Energy card's chances per turn).
+// Chances per race are spread over a race of the reference length (7.2 turns).
+const REFERENCE_RACE_TURNS = 7.2;
+function dealCards(rng, w = SETTINGS.disruptionWeight, deck = DECK) {
+  const cards = deck.map((card) => {
+    const weight = has(card, "d") ? w : 1;
     return {
       ...card,
-      perTurn: card.temporary ? 0 : SETTINGS.permanentREPerCostPerTurn * card.cost * scale,
-      once: card.temporary && !has(card, "energy") ? SETTINGS.temporaryREPerCost * card.cost * scale : 0,
-      sinkRE: has(card, "sink") && pays ? SETTINGS.energySinkRE * scale : 0
+      perTurn: card.perTurn * weight,
+      once: card.once * weight,
+      energyUse: card.energyUse ? {
+        gain: card.energyUse.gain * weight,
+        chances: Array.from({ length: MAX_TURNS + 2 }, () => poisson(rng, card.energyUse.rate / REFERENCE_RACE_TURNS))
+      } : null
     };
   });
   for (let index = cards.length - 1; index > 0; index -= 1) {
@@ -231,11 +237,13 @@ function turnContext(state, turn, turns) {
   const turnsLeft = turns - turn + 1;
   const moment = 1 + (SETTINGS.bestMomentFactor - 1) * Math.min(1, Math.max(0, turnsLeft - 1) / 3);
   const worstInstalled = () => state.installed.reduce((a, b) => (a.perTurn <= b.perTurn ? a : b));
+  // Value booked at install: an Energy card's value comes from its uses instead.
+  const booked = (card) => (card.energyUse ? 0 : card.perTurn);
   const gainOf = (card) => {
     if (card.temporary) {
       if (state.temporaryFreeAt.length >= SETTINGS.temporarySlots) return 0;
       if (has(card, "energy")) return 0.01; // Recharge: its worth is the Energy it gives
-      return card.once * moment;
+      return card.once * moment / SETTINGS.bestMomentFactor;
     }
     if (card.perTurn <= 0) return 0;
     const rival = has(card, "x") ? state.installed.find((held) => has(held, "x")) : null;
@@ -247,6 +255,11 @@ function turnContext(state, turn, turns) {
       : 0;
   };
   const install = (card, gain) => {
+    if (!card.temporary) {
+      const rival = has(card, "x") ? state.installed.find((held) => has(held, "x")) : null;
+      const replaced = rival ?? (state.installed.length >= SETTINGS.permanentSlots ? worstInstalled() : null);
+      gain = (booked(card) - (replaced ? booked(replaced) : 0)) * turnsLeft;
+    }
     state.value += gain;
     if (card.temporary) {
       state.temporaryFreeAt.push(turn + SETTINGS.temporaryHoldTurns);
@@ -295,13 +308,14 @@ function playTurn(state, turn, turns) {
     state.hand.splice(state.hand.indexOf(best), 1);
     install(best, bestGain);
     events.installs = 1;
-  } else {
-    // Energy sinks only when nothing was bought this turn (spend as you go).
-    for (const card of state.installed) {
-      if (card.sinkRE > 0 && state.energy >= 1) {
-        state.energy -= 1;
-        state.value += card.sinkRE;
-      }
+  }
+  // Energy cards: this turn's chances, each paid with 1 Energy left after the
+  // upgrade phase (studies 2026-12-09: paying whenever Energy is there was best).
+  for (const card of state.installed) {
+    if (!card.energyUse) continue;
+    for (let use = 0; use < card.energyUse.chances[turn] && state.energy >= 1; use += 1) {
+      state.energy -= 1;
+      state.value += card.energyUse.gain;
     }
   }
   return events;
