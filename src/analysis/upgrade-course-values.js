@@ -165,9 +165,38 @@ const USUAL_COURSE_FEATURES = Object.freeze({
   pitExposure: 0.0607, edgeExposure: 0.0471, checkpoints: 0.1181
 });
 
-// A card is a removal candidate only when the course cuts it to this share of
-// its usual value or less.
-export const UPGRADE_DROP_MAX_COURSE_SHARE = 0.5;
+// A card is a removal candidate only when the course cuts it to its drop bar
+// (a share of its usual value) or less. The bar follows the card's standing
+// (user 2026-12-10): its usual return per Energy against the base deck's on a
+// usual course, same setup. A card at the deck average has bar `center`; a
+// generally weak card a higher bar (dropped at a smaller course dip), a strong
+// one a lower bar: center x standing ^ -exponent, within [floor, ceiling]. The
+// ceiling stays below 1, so a course neutral for the card never drops it; the
+// course is always the trigger. exponent 0 gives one bar for every card.
+export const UPGRADE_DROP_BAR = Object.freeze({ center: 0.5, exponent: 0.5, floor: 0.25, ceiling: 0.8 });
+
+const baseDeckUsualCache = new WeakMap();
+function usualFeatures(features) {
+  return { ...features, ...USUAL_COURSE_FEATURES };
+}
+function baseDeckUsualValuePerEnergy(features) {
+  let value = baseDeckUsualCache.get(features);
+  if (value === undefined) {
+    value = getUpgradeDeckSummary(getUpgradeDeckCourseValues(usualFeatures(features), ["base"])).valuePerEnergy;
+    baseDeckUsualCache.set(features, value);
+  }
+  return value;
+}
+
+// The card's drop bar on this setup (share of its usual value).
+export function getUpgradeCardDropBar(card, features, bar = UPGRADE_DROP_BAR) {
+  if (!features || !(bar.exponent > 0)) return Math.min(bar.ceiling ?? bar.center, bar.center);
+  const reference = baseDeckUsualValuePerEnergy(features);
+  const own = getUpgradeEntryValuePerEnergy(getUpgradeCardCourseValue(card, usualFeatures(features)));
+  if (!(reference > 0)) return bar.center;
+  const standing = Math.max(own / reference, 1e-6);
+  return Math.min(bar.ceiling, Math.max(bar.floor, bar.center * Math.pow(standing, -bar.exponent)));
+}
 
 // What the course does to a card against its usual value: { group, share,
 // none } (share 0..; none = the course or setup leaves it nothing), or null when

@@ -12,8 +12,11 @@
 // The deck: the 40 base upgrades always, plus each selected expansion's own
 // (user 2026-12-09), minus the cards the course's removal advice names: the
 // players are assumed to follow it (user 2026-12-10). A card is advised out only
-// when the course cuts it to half its usual value or less (or the course or
-// setup leaves it nothing to do), it returns less per Energy than the course's
+// when the course cuts it to its drop bar or below (upgrade-course-values.js
+// getUpgradeCardDropBar: half its usual value for a card of average standing,
+// up to 0.8 for generally weak cards, down to 0.25 for strong ones; user
+// 2026-12-10, ceiling to be set in manual calibration), or the course or setup
+// leaves it nothing to do; it returns less per Energy than the course's
 // deck, and leaving its group out raises Energy's worth; at most three groups,
 // those that raise it most.
 //
@@ -30,7 +33,8 @@ import {
   getUpgradeDeckSummary,
   getUpgradeDropGroupText,
   getUpgradeEntryValuePerEnergy,
-  UPGRADE_DROP_MAX_COURSE_SHARE
+  getUpgradeCardDropBar,
+  UPGRADE_DROP_BAR
 } from "./upgrade-course-values.js";
 import { clamp } from "../shared/math.js";
 
@@ -52,14 +56,14 @@ export const UPGRADE_DROP_MAX_GROUPS = 3;
 // kind "weak": a group the course makes weak (label, reason, cards). kind
 // "unused": one line for every card the course or setup leaves nothing to do,
 // parts [{ cards, reason }] (e.g. Field Stabilizer: no repulsors).
-export function getUpgradeDropAdvice(deck, features) {
+export function getUpgradeDropAdvice(deck, features, bar = UPGRADE_DROP_BAR) {
   if (!features || !deck?.length) return [];
   const fullSummary = getUpgradeDeckSummary(deck);
   const full = getEnergyDeckMultiplier(fullSummary);
   const groups = new Map();
   for (const entry of deck) {
     const course = getUpgradeCardCourseShare(entry.card, features);
-    if (!course || course.share > UPGRADE_DROP_MAX_COURSE_SHARE) continue;
+    if (!course || course.share > getUpgradeCardDropBar(entry.card, features, bar)) continue;
     if (getUpgradeEntryValuePerEnergy(entry) >= fullSummary.valuePerEnergy) continue;
     const group = groups.get(course.group) ?? { group: course.group, none: true, entries: [] };
     group.entries.push(entry);
