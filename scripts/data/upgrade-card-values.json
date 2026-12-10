@@ -40,17 +40,16 @@
    "set": "base",
    "cost": 1,
    "kind": "permanent",
-   "perTurn": 0.5,
+   "perTurn": 0.39,
    "course": "pushes",
-   "note": "steals the best opponent upgrade after a push; 3.5 per race from turn 1 at 7 turns",
+   "note": "steals the best opponent upgrade after a push; 2.75 per race from turn 1 at 7 turns (rerun with measured card values 2026-12-10; was 3.5)",
    "source": "9",
    "byPlayers": {
-    "2": 0.43,
-    "4": 0.5,
-    "6": 0.57,
-    "8": 0.57
+    "2": 0.33,
+    "4": 0.39,
+    "6": 0.44,
+    "8": 0.46
    },
-   "rerunAfterInstall": true,
    "courseRule": {
     "feature": "contacts",
     "beta": 0.81,
