@@ -1,0 +1,120 @@
+{
+ "note": "Written by scripts/build-upgrade-variant-prices.mjs; do not edit by hand. Ratios of damage prices to the standard rules (held: kept at 1 until the damage model review).",
+ "routes": 417,
+ "standardPerRoute": {
+  "taken": 9.349,
+  "board": 3.845,
+  "laserHit": 5.504
+ },
+ "variants": {
+  "moreDeadlyGame": {
+   "taken": 1.046,
+   "laserHit": 0.991,
+   "damage": 0.991,
+   "held": false
+  },
+  "lessSpammyGame": {
+   "taken": 1,
+   "laserHit": 1,
+   "damage": 1,
+   "held": true,
+   "measured": {
+    "taken": 1,
+    "laserHit": 1,
+    "damage": 1
+   }
+  },
+  "criticalSpam": {
+   "taken": 1.73,
+   "laserHit": 1.801,
+   "damage": 1.801,
+   "held": false
+  },
+  "criticalHaywire": {
+   "taken": 1.056,
+   "laserHit": 1.078,
+   "damage": 1.078,
+   "held": false
+  },
+  "setToKill": {
+   "taken": 1.603,
+   "laserHit": 2.025,
+   "damage": 1,
+   "held": false
+  },
+  "setToStun": {
+   "taken": 0.557,
+   "laserHit": 0.247,
+   "damage": 1,
+   "held": false
+  },
+  "factoryRejects": {
+   "taken": 1,
+   "laserHit": 1,
+   "damage": 1,
+   "held": true,
+   "measured": {
+    "taken": 0.994,
+    "laserHit": 1.01,
+    "damage": 1.01
+   }
+  },
+  "lessForeshadowing": {
+   "taken": 1,
+   "laserHit": 1,
+   "damage": 1,
+   "held": true,
+   "measured": {
+    "taken": 0.925,
+    "laserHit": 0.972,
+    "damage": 0.972
+   }
+  },
+  "classicSharedDeck": {
+   "taken": 1,
+   "laserHit": 1,
+   "damage": 1,
+   "held": true,
+   "measured": {
+    "taken": 1.192,
+    "laserHit": 1.15,
+    "damage": 1.15
+   }
+  },
+  "repairStations": {
+   "taken": 0.85,
+   "laserHit": 0.816,
+   "damage": 0.816,
+   "held": false
+  },
+  "cuttingFloor": {
+   "taken": 1.294,
+   "laserHit": 1.039,
+   "damage": 1.039,
+   "held": false
+  },
+  "flamingOil": {
+   "taken": 1,
+   "laserHit": 1,
+   "damage": 1,
+   "held": true,
+   "measured": {
+    "taken": 1.004,
+    "laserHit": 0.999,
+    "damage": 0.999
+   }
+  },
+  "driftDeck": {
+   "taken": 0.98,
+   "laserHit": 1.024,
+   "damage": 1.024,
+   "held": false
+  },
+  "permanentShutdown": {
+   "taken": 1.025,
+   "laserHit": 1.033,
+   "damage": 1.033,
+   "held": false
+  }
+ }
+}

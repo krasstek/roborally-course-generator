@@ -17,7 +17,8 @@
     "feature": "laserLines",
     "beta": 0.82,
     "reference": 0.07678
-   }
+   },
+   "variantPrice": {"kind": "damage"}
   },
   {
    "name": "Double Laser",
@@ -33,7 +34,8 @@
     "feature": "laserLines",
     "beta": 0.93,
     "reference": 0.07678
-   }
+   },
+   "variantPrice": {"kind": "laserHit"}
   },
   {
    "name": "Modular Chassis",
@@ -69,7 +71,8 @@
     "feature": "damage",
     "beta": 1.36,
     "reference": 0.285
-   }
+   },
+   "variantPrice": {"kind": "taken"}
   },
   {
    "name": "Self Diagnostics",
@@ -84,7 +87,8 @@
     "feature": "damage",
     "beta": 0.83,
     "reference": 0.285
-   }
+   },
+   "variantPrice": {"kind": "taken"}
   },
   {
    "name": "Memory Cards",
@@ -116,7 +120,8 @@
     "feature": "damage",
     "beta": 1.0,
     "reference": 0.285
-   }
+   },
+   "variantPrice": {"kind": "taken"}
   },
   {
    "name": "Ramming Gear",
@@ -131,7 +136,8 @@
     "feature": "contacts",
     "beta": 0.92,
     "reference": 0.06738
-   }
+   },
+   "variantPrice": {"kind": "damage"}
   },
   {
    "name": "Laser Kata",
@@ -145,7 +151,8 @@
    "courseRule": {
     "feature": null,
     "beta": 0
-   }
+   },
+   "variantPrice": {"kind": "laserHit"}
   },
   {
    "name": "Scrambler",
@@ -161,7 +168,8 @@
     "feature": "laserLines",
     "beta": 0.93,
     "reference": 0.07678
-   }
+   },
+   "variantPrice": {"kind": "laserHit", "damageShare": -0.657}
   },
   {
    "name": "Drifting",
@@ -192,7 +200,8 @@
     "beta": 0.53,
     "reference": 0.06068,
     "gate": "pits"
-   }
+   },
+   "variantPrice": {"kind": "rebootDamage"}
   },
   {
    "name": "Energy Conversion",
@@ -237,7 +246,8 @@
    "courseRule": {
     "feature": null,
     "beta": 0
-   }
+   },
+   "variantPrice": {"kind": "laserHit"}
   },
   {
    "name": "Deflector Shield",
@@ -258,7 +268,8 @@
     "feature": "laserDamage",
     "beta": 1.25,
     "reference": 0.269
-   }
+   },
+   "variantPrice": {"kind": "taken"}
   },
   {
    "name": "Mini Howitzer",
@@ -280,7 +291,8 @@
     "feature": "laserLines",
     "beta": 0.93,
     "reference": 0.07678
-   }
+   },
+   "variantPrice": {"kind": "damage"}
   },
   {
    "name": "Brakes",
@@ -325,7 +337,8 @@
     "beta": 0.51,
     "reference": 0.06068,
     "gate": "pits"
-   }
+   },
+   "variantPrice": {"kind": "reboot"}
   },
   {
    "name": "Spiky",
@@ -340,7 +353,8 @@
     "feature": "contacts",
     "beta": 0.92,
     "reference": 0.06738
-   }
+   },
+   "variantPrice": {"kind": "damage"}
   },
   {
    "name": "Flash Drive",
@@ -373,7 +387,8 @@
     "feature": "laserLines",
     "beta": 0.93,
     "reference": 0.07678
-   }
+   },
+   "variantPrice": {"kind": "laserHit", "damageShare": -1.111}
   },
   {
    "name": "Tractor Beam",
@@ -389,7 +404,8 @@
     "feature": "laserLines",
     "beta": 0.96,
     "reference": 0.07678
-   }
+   },
+   "variantPrice": {"kind": "laserHit", "damageShare": -1.111}
   },
   {
    "name": "Abort Switch",
@@ -433,7 +449,8 @@
     "feature": "damage",
     "beta": 1.27,
     "reference": 0.285
-   }
+   },
+   "variantPrice": {"kind": "taken"}
   },
   {
    "name": "Magnetic",
@@ -554,7 +571,8 @@
     "feature": "damage",
     "beta": 0.85,
     "reference": 0.285
-   }
+   },
+   "variantPrice": {"kind": "taken"}
   },
   {
    "name": "Memory Swap",
@@ -674,7 +692,8 @@
     "beta": 1.0,
     "reference": 0.04707,
     "gate": "notLessDeadly"
-   }
+   },
+   "variantPrice": {"kind": "reboot"}
   },
   {
    "name": "Turbo",
@@ -730,7 +749,8 @@
     "feature": "damage",
     "beta": 1.0,
     "reference": 0.285
-   }
+   },
+   "variantPrice": {"kind": "taken"}
   },
   {
    "name": "Calculated Odds",
@@ -745,7 +765,8 @@
     "feature": "damage",
     "beta": 1.0,
     "reference": 0.285
-   }
+   },
+   "variantPrice": {"kind": "taken"}
   },
   {
    "name": "Indirect Fire",
@@ -772,7 +793,8 @@
     "feature": "contacts",
     "beta": 0.5,
     "reference": 0.06738
-   }
+   },
+   "variantPrice": {"kind": "damage"}
   },
   {
    "name": "Controlled Chaos",
@@ -787,7 +809,8 @@
     "feature": "damage",
     "beta": 1.0,
     "reference": 0.285
-   }
+   },
+   "variantPrice": {"kind": "taken"}
   },
   {
    "name": "Mirror",
@@ -808,7 +831,8 @@
     "feature": "laserLines",
     "beta": 0.93,
     "reference": 0.07678
-   }
+   },
+   "variantPrice": {"kind": "damage"}
   },
   {
    "name": "Leaching",
@@ -829,7 +853,8 @@
     "feature": "laserLines",
     "beta": 0.93,
     "reference": 0.07678
-   }
+   },
+   "variantPrice": {"kind": "damage"}
   },
   {
    "name": "Stun",
@@ -898,7 +923,8 @@
     "feature": "contacts",
     "beta": 0.92,
     "reference": 0.06738
-   }
+   },
+   "variantPrice": {"kind": "damage"}
   },
   {
    "name": "Splash Damage",
@@ -926,7 +952,8 @@
     "feature": "laserLines",
     "beta": 0.93,
     "reference": 0.07678
-   }
+   },
+   "variantPrice": {"kind": "damage"}
   },
   {
    "name": "Phasing",
@@ -956,7 +983,8 @@
     "feature": "damage",
     "beta": 1.0,
     "reference": 0.285
-   }
+   },
+   "variantPrice": {"kind": "taken"}
   },
   {
    "name": "Field Stabilizer",
@@ -1014,7 +1042,8 @@
     "feature": "checkpoints",
     "beta": 1.0,
     "reference": 0.1181
-   }
+   },
+   "variantPrice": {"kind": "damage"}
   },
   {
    "name": "Pit Trap Dance",
@@ -1030,7 +1059,8 @@
     "beta": 0.5,
     "reference": 0.06068,
     "gate": "pits"
-   }
+   },
+   "variantPrice": {"kind": "reboot"}
   },
   {
    "name": "Bad Scanner",
@@ -1087,7 +1117,8 @@
    "courseRule": {
     "feature": null,
     "beta": 0
-   }
+   },
+   "variantPrice": {"kind": "damage"}
   },
   {
    "name": "Radiation Shielding",

@@ -22,6 +22,8 @@ import {
 } from "./board-geometry.js";
 import { DIRS, OPPOSITE, ROTATION_ORDER } from "./constants.js";
 import { getProgramCardModelProfile } from "./program-availability.js";
+import { getRebootDamagePenalty } from "./reboot-recovery.js";
+import { UPGRADE_VARIANT_PRICES } from "./upgrade-card-data.js";
 
 const hasFeature = (tile, type) => (tile?.features || []).some((feature) => feature.type === type);
 const isActiveLaserSquare = (tile) => (tile?.features || []).some((feature) => (
@@ -164,6 +166,12 @@ export function summarizeUpgradeCourseFeatures(tileMap, startAnalyses, options =
     driftDeck: Boolean(options.driftDeck),
     lessDeadly: Boolean(options.lessDeadlyGame),
     rebootTokens: options.recoveryRule === "reboot_tokens",
+    // Rule variants that change the prices card values rest on
+    // (upgrade-course-values.js variantFactor), and a reboot's price against the
+    // standard rules (the model's reboot penalty: More Deadly 12 vs 8).
+    variants: Object.keys(UPGRADE_VARIANT_PRICES).filter((name) => Boolean(options[name])),
+    rebootPrice: getRebootDamagePenalty(options) / getRebootDamagePenalty({}),
+    moreDeadly: Boolean(options.moreDeadlyGame),
     registersPerRace: sums.registers / routes,
     // Per opponent (the other starts' mean), per register.
     laserLines: perRegister(sums.laserLines),

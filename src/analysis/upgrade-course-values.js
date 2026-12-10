@@ -6,7 +6,7 @@
 // features (upgrade-course-features.js). Used by the app for Energy's worth on
 // the course (energy-course-weight.js) and the drop suggestions, and by the
 // Energy table builder for its deck variants, so both value cards alike.
-import { UPGRADE_CARD_DATA } from "./upgrade-card-data.js";
+import { UPGRADE_CARD_DATA, UPGRADE_VARIANT_PRICES } from "./upgrade-card-data.js";
 
 // The 40 base upgrades are always in the deck (user 2026-12-09: assumed owned
 // even when the base game's boards are deselected); each selected expansion adds
@@ -66,6 +66,30 @@ function courseFactor(card, features) {
   return Math.max(0, 1 + rule.beta * (x / rule.reference - 1));
 }
 
+// Rule variants (2026-12-10, study Part 21): a card whose value rests on a damage
+// or reboot price follows that price under the course's variants (factors
+// multiply; scripts/data/upgrade-variant-prices.json). Kinds: taken (damage the
+// route takes: damage-handling cards), laserHit (a main-laser hit), damage (one
+// damage card dealt otherwise), reboot (a reboot avoided), rebootDamage (the
+// damage cards of a reboot: Firewall; More Deadly deals 3 instead of 2).
+// damageShare: the part of the value that is that price (negative when the card
+// gives up the main laser's damage for its effect); the value never drops below 0.
+function variantFactor(card, features) {
+  const price = card.variantPrice;
+  if (!price || !features) return 1;
+  const priceRatio = (kind) => (features.variants ?? []).reduce((product, name) => {
+    // Permanent Shutdown acts only with Critical SPAM (its entry is over it).
+    if (name === "permanentShutdown" && !features.variants.includes("criticalSpam")) return product;
+    return product * (Number(UPGRADE_VARIANT_PRICES[name]?.[kind]) || 1);
+  }, 1);
+  let ratio;
+  if (price.kind === "reboot") ratio = Number(features.rebootPrice) || 1;
+  else if (price.kind === "rebootDamage") ratio = (features.moreDeadly ? 1.5 : 1) * priceRatio("damage");
+  else ratio = priceRatio(price.kind);
+  const share = price.damageShare ?? 1;
+  return Math.max(0, 1 + share * (ratio - 1));
+}
+
 // Provisional values (no course in the study had the feature; ROADMAP revision item).
 function provisionalValue(card, features) {
   if (!features) return 0;
@@ -80,7 +104,7 @@ function provisionalValue(card, features) {
 // measured base value scaled; energy = { chancesPerRace, gainPerUse } or null.
 export function getUpgradeCardCourseValue(card, features = null) {
   const players = Math.max(2, Number(features?.players) || 4);
-  let scale = playerFactor(card, players) * courseFactor(card, features);
+  let scale = playerFactor(card, players) * courseFactor(card, features) * variantFactor(card, features);
   if (features && card.handSizeFactor && Number(features.handSize) <= 7) scale *= Number(card.handSizeFactor["7"]) || 1;
   if (features?.driftDeck && card.driftDeckFactor) scale *= card.driftDeckFactor;
   const unseen = card.unseen ?? 1;
