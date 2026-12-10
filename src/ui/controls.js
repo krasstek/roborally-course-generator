@@ -21,6 +21,7 @@ import {
   normalizeOverlayMode,
   normalizeOverlayReboot,
   normalizeCheckpointFloor,
+  normalizeUpgradeDeckTips,
   shouldUseBoardOverlays
 } from "../generation/preferences.js";
 import { normalizeStartBalance } from "../generation/start-balance.js";
@@ -486,6 +487,76 @@ export function cycleCheckpointFloorControl() {
   updateVariantAvailability();
 }
 
+// The current Upgrade Deck Tips value, kept here too because the Layout menu
+// (and its button) is rebuilt; set from saved preferences and every click.
+let pendingUpgradeDeckTips = true;
+
+export function getUpgradeDeckTipsControlButtons() {
+  return Array.from(document.querySelectorAll("[data-upgrade-deck-tips-control]"));
+}
+
+export function formatUpgradeDeckTipsMode(value) {
+  return normalizeUpgradeDeckTips(value) ? "On" : "Off";
+}
+
+function getUpgradeDeckTipsTitle(value) {
+  return normalizeUpgradeDeckTips(value)
+    ? "Upgrade Deck Tips: On. The course suggests upgrade cards to leave out of the deck, and start balance assumes you do. Click for Off."
+    : "Upgrade Deck Tips: Off. No suggestions; start balance assumes the full upgrade deck. Click for On.";
+}
+
+export function setUpgradeDeckTipsControl(value, buttonEl = null) {
+  const targets = buttonEl ? [buttonEl] : getUpgradeDeckTipsControlButtons();
+  const on = normalizeUpgradeDeckTips(value);
+  if (!buttonEl) pendingUpgradeDeckTips = on;
+  targets.forEach((button) => {
+    button.value = on ? "on" : "off";
+    button.dataset.state = on ? "allowed" : "off";
+    button.textContent = formatUpgradeDeckTipsMode(on);
+    button.title = getUpgradeDeckTipsTitle(on);
+    button.setAttribute("aria-label", button.title);
+  });
+}
+
+export function cycleUpgradeDeckTipsControl() {
+  const buttonEl = document.getElementById("upgrade-deck-tips");
+  if (!buttonEl) {
+    return;
+  }
+  setUpgradeDeckTipsControl(!normalizeUpgradeDeckTips(buttonEl.value));
+  updateLayoutSummary();
+}
+
+export function createUpgradeDeckTipsRow(options = {}) {
+  const rowEl = document.createElement("div");
+  rowEl.className = "variant-rule";
+  rowEl.title = "Whether the course suggests upgrade cards to leave out of the deck.";
+  rowEl.dataset.ruleSearch = "upgrade deck tips cards leave out remove suggestions";
+
+  const nameWrapEl = document.createElement("div");
+  nameWrapEl.className = "variant-rule-name-wrap";
+  const nameEl = document.createElement("div");
+  nameEl.className = "variant-rule-name";
+  nameEl.textContent = "Upgrade Deck Tips";
+  nameWrapEl.appendChild(nameEl);
+  if (options.showDescription) {
+    const descriptionEl = document.createElement("div");
+    descriptionEl.className = "variant-rule-description";
+    descriptionEl.textContent = "On: the course suggests upgrade cards that do little on it, to leave out of the deck before play. Start balance assumes you follow the tips. Off: the full upgrade deck.";
+    nameWrapEl.appendChild(descriptionEl);
+  }
+
+  const buttonEl = document.createElement("button");
+  buttonEl.id = "upgrade-deck-tips";
+  buttonEl.className = "variant-state upgrade-deck-tips-state";
+  buttonEl.type = "button";
+  buttonEl.dataset.upgradeDeckTipsControl = "true";
+
+  rowEl.append(nameWrapEl, buttonEl);
+  setUpgradeDeckTipsControl(pendingUpgradeDeckTips, buttonEl);
+  return rowEl;
+}
+
 export function createCheckpointFloorRow(options = {}) {
   const rowEl = document.createElement("div");
   rowEl.className = "variant-rule";
@@ -712,6 +783,7 @@ export function renderVariantControls() {
       menuEl.appendChild(createOverlayModeRow({ showDescription: true }));
       menuEl.appendChild(createOverlayRebootRow({ showDescription: true }));
       menuEl.appendChild(createCheckpointFloorRow({ showDescription: true }));
+      menuEl.appendChild(createUpgradeDeckTipsRow({ showDescription: true }));
     } else {
       menuEl.appendChild(createVariantCategoryBulkRow(category));
     }
@@ -786,6 +858,7 @@ export function updateLayoutSummary() {
     `Overlays: ${formatOverlayMode(preferences.overlayMode)}${overlayAvailable ? "" : " (unavailable)"}`,
     ...(shouldUseBoardOverlays(preferences) && overlayAvailable ? [`Overlay Reboot Tokens: ${formatOverlayRebootMode(preferences.overlayReboot)}`] : []),
     `Checkpoint Squares: ${formatCheckpointFloorMode(preferences.checkpointFloor)}`,
+    `Upgrade Deck Tips: ${formatUpgradeDeckTipsMode(preferences.upgradeDeckTips)}`,
     ...getVariantsForUiCategory(UI_LAYOUT_CATEGORY).map((variant) => (
       `${variant.label}: ${getVariantStateCopy(variant.id, getVariantControlState(variant.id)).label}`
     ))
@@ -1002,6 +1075,7 @@ export function getPreferencesFromControls() {
     overlayMode: normalizeOverlayMode(document.getElementById("overlay-mode")?.value),
     overlayReboot: normalizeOverlayReboot(document.getElementById("overlay-reboot")?.value),
     checkpointFloor: normalizeCheckpointFloor(document.getElementById("checkpoint-floor")?.value),
+    upgradeDeckTips: normalizeUpgradeDeckTips(document.getElementById("upgrade-deck-tips")?.value ?? pendingUpgradeDeckTips),
     actFastMode: getActFastModeFromControls(),
     selectedExpansions: {
       roborally: document.getElementById("expansion-roborally").checked,
@@ -1064,6 +1138,7 @@ export function applyPreferencesToControls(preferences) {
   setOverlayModeControl(normalizedPreferences.overlayMode);
   setOverlayRebootControl(normalizedPreferences.overlayReboot);
   setCheckpointFloorControl(normalizedPreferences.checkpointFloor);
+  setUpgradeDeckTipsControl(normalizedPreferences.upgradeDeckTips);
   document.getElementById("expansion-roborally").checked = normalizedPreferences.selectedExpansions?.roborally ?? true;
   document.getElementById("expansion-rr-dice").checked = normalizedPreferences.selectedExpansions?.["rr-dice"] ?? false;
   document.getElementById("expansion-30th-anniversary").checked = normalizedPreferences.selectedExpansions?.["30th-anniversary"] ?? false;

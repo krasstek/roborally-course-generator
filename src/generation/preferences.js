@@ -148,6 +148,14 @@ export function normalizeCheckpointFloor(value) {
     : CHECKPOINT_FLOOR_MODES.any;
 }
 
+// Upgrade Deck Tips (user 2026-11-23 / 2026-12-10): on by default, so the tips
+// draw attention and users find the switch. On: the course suggests upgrade
+// cards to leave out and Energy's worth assumes the players do; off: no tips,
+// full deck. Older saves without the preference count as on.
+export function normalizeUpgradeDeckTips(value) {
+  return value !== false && value !== "off";
+}
+
 export function getSelectedExpansionIds(preferences = {}) {
   const selected = preferences.selectedExpansions ?? { roborally: true };
   return new Set(Object.entries(selected)

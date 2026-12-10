@@ -111,7 +111,9 @@ export function summarizeEnergyCourseWeight(tileMap, startAnalyses, options = {}
   }
   const sets = getUpgradeDeckSets(options);
   const fullDeck = getUpgradeDeckCourseValues(features, sets);
-  const drops = getUpgradeDropAdvice(fullDeck, features);
+  // Upgrade Deck Tips off (preferences.js normalizeUpgradeDeckTips): full deck.
+  const tipsOn = options.upgradeDeckTips !== false && options.upgradeDeckTips !== "off";
+  const drops = tipsOn ? getUpgradeDropAdvice(fullDeck, features) : [];
   const dropped = new Set(drops.flatMap((advice) => advice.cards));
   const deck = fullDeck.filter((entry) => !dropped.has(entry.card.name));
   const summary = getUpgradeDeckSummary(deck);

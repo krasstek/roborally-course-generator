@@ -47,6 +47,7 @@ import {
   cycleActFastControlChoice,
   cycleBoardSpreadControl,
   cycleCheckpointFloorControl,
+  cycleUpgradeDeckTipsControl,
   cycleOverlayModeControl,
   cycleOverlayRebootControl,
   cycleVariantControlState,
@@ -634,6 +635,11 @@ function handleOptionalRuleControlClick(event) {
 
   if (button.dataset.checkpointFloorControl) {
     cycleCheckpointFloorControl();
+    return;
+  }
+
+  if (button.dataset.upgradeDeckTipsControl) {
+    cycleUpgradeDeckTipsControl();
     return;
   }
 

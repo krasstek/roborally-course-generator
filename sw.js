@@ -1,4 +1,4 @@
-const APP_VERSION = "20261207123629";
+const APP_VERSION = "20261210075108";
 const STATIC_CACHE = `roborally-static-${APP_VERSION}`;
 const RUNTIME_CACHE = `roborally-runtime-${APP_VERSION}`;
 
@@ -53,6 +53,9 @@ const VERSIONED_ASSETS = [
   "./src/analysis/rule-options.js",
   "./src/analysis/telemetry.js",
   "./src/analysis/traffic.js",
+  "./src/analysis/upgrade-card-data.js",
+  "./src/analysis/upgrade-course-features.js",
+  "./src/analysis/upgrade-course-values.js",
   "./src/generation/analysis-orchestration.js",
   "./src/generation/assets.js",
   "./src/generation/board-layout.js",
@@ -116,6 +119,7 @@ const VERSIONED_ASSETS = [
   "./src/ui/setup-summary.js",
   "./src/ui/state.js",
   "./src/ui/toast.js",
+  "./src/ui/upgrade-tips.js",
   "./variants.js",
   "./data/30th-docking-bay-a.json",
   "./data/30th-docking-bay-b.json",

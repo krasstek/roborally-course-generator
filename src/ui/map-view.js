@@ -23,6 +23,7 @@ import {
 import { buildScenarioBenchmarkSummary } from "./reports.js";
 import { hasMovingTargetsEffect, updateLegend, updateRulesNote } from "./rules-notes.js";
 import { formatLegLabel, updateSetupSummary } from "./setup-summary.js";
+import { updateUpgradeDeckTips } from "./upgrade-tips.js";
 import {
   currentScenario,
   isGenerating,
@@ -570,6 +571,7 @@ export function renderScenario(scenario) {
   const renderStartedAt = typeof performance !== "undefined" ? performance.now() : NaN;
   updateDevView();
   updateSetupSummary(scenario);
+  updateUpgradeDeckTips(scenario);
   updateRulesNote(scenario);
   updateLegend(scenario);
   updateMapFeatureHighlightControl(scenario);
