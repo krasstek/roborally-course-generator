@@ -52,9 +52,9 @@
    },
    "rerunAfterInstall": true,
    "courseRule": {
-    "feature": "contactsAll",
-    "beta": 0.63,
-    "reference": 0.2122
+    "feature": "contacts",
+    "beta": 0.81,
+    "reference": 0.0674
    }
   },
   {
@@ -522,9 +522,9 @@
     "8": 3.3
    },
    "courseRule": {
-    "feature": "contactsAll",
-    "beta": 0.77,
-    "reference": 0.2122
+    "feature": "contacts",
+    "beta": 0.86,
+    "reference": 0.0674
    }
   },
   {

@@ -10,7 +10,12 @@
 // types, player counts, expansions, dropped cards; 2026-12-10).
 //
 // The deck: the 40 base upgrades always, plus each selected expansion's own
-// (user 2026-12-09).
+// (user 2026-12-09), minus the cards the course's removal advice names: the
+// players are assumed to follow it (user 2026-12-10). A card is advised out only
+// when the course cuts it to half its usual value or less (or the course or
+// setup leaves it nothing to do), it returns less per Energy than the course's
+// deck, and leaving its group out raises Energy's worth; at most three groups,
+// those that raise it most.
 //
 // Speed: search keeps the average course; only start fairness / difficulty and
 // start pricing, which already combine route and traffic RE, use the multiplier
@@ -19,9 +24,13 @@
 import { ENERGY_VALUE_DECK_FIT } from "./energy-value-table.js";
 import { summarizeUpgradeCourseFeatures } from "./upgrade-course-features.js";
 import {
+  getUpgradeCardCourseShare,
   getUpgradeDeckCourseValues,
   getUpgradeDeckSets,
-  getUpgradeDeckSummary
+  getUpgradeDeckSummary,
+  getUpgradeDropGroupText,
+  getUpgradeEntryValuePerEnergy,
+  UPGRADE_DROP_MAX_COURSE_SHARE
 } from "./upgrade-course-values.js";
 import { clamp } from "../shared/math.js";
 
@@ -36,6 +45,62 @@ export function getEnergyDeckMultiplier(summary) {
   return clamp(multiplier, ...ENERGY_COURSE_MULTIPLIER_RANGE);
 }
 
+export const UPGRADE_DROP_MAX_GROUPS = 3;
+
+// Removal advice for the course's deck, best first, at most
+// UPGRADE_DROP_MAX_GROUPS lines: [{ kind, label, reason, cards, parts, gain }].
+// kind "weak": a group the course makes weak (label, reason, cards). kind
+// "unused": one line for every card the course or setup leaves nothing to do,
+// parts [{ cards, reason }] (e.g. Field Stabilizer: no repulsors).
+export function getUpgradeDropAdvice(deck, features) {
+  if (!features || !deck?.length) return [];
+  const fullSummary = getUpgradeDeckSummary(deck);
+  const full = getEnergyDeckMultiplier(fullSummary);
+  const groups = new Map();
+  for (const entry of deck) {
+    const course = getUpgradeCardCourseShare(entry.card, features);
+    if (!course || course.share > UPGRADE_DROP_MAX_COURSE_SHARE) continue;
+    if (getUpgradeEntryValuePerEnergy(entry) >= fullSummary.valuePerEnergy) continue;
+    const group = groups.get(course.group) ?? { group: course.group, none: true, entries: [] };
+    group.entries.push(entry);
+    group.none = group.none && course.none;
+    groups.set(course.group, group);
+  }
+  const gainWithout = (entries) => getEnergyDeckMultiplier(
+    getUpgradeDeckSummary(deck.filter((entry) => !entries.includes(entry)))
+  ) - full;
+  const names = (entries) => entries.map((entry) => entry.card.name);
+  const lines = [];
+  const unused = [];
+  for (const group of groups.values()) {
+    const text = getUpgradeDropGroupText(group.group, group.none);
+    if (!text) continue;
+    if (group.none && text.short) {
+      unused.push({ entries: group.entries, part: { cards: names(group.entries), reason: text.short } });
+      continue;
+    }
+    const gain = gainWithout(group.entries);
+    if (!(gain > 0)) continue;
+    lines.push({ kind: "weak", label: text.label, reason: text.reason, cards: names(group.entries), parts: null, gain });
+  }
+  if (unused.length) {
+    const entries = unused.flatMap((item) => item.entries);
+    const gain = gainWithout(entries);
+    if (gain > 0) {
+      lines.push({
+        kind: "unused",
+        label: "Nothing to do on this course",
+        reason: null,
+        cards: names(entries),
+        parts: unused.map((item) => item.part),
+        gain
+      });
+    }
+  }
+  lines.sort((a, b) => b.gain - a.gain);
+  return lines.slice(0, UPGRADE_DROP_MAX_GROUPS).map((line) => ({ ...line, gain: Number(line.gain.toFixed(4)) }));
+}
+
 // Energy's worth on the course, measured over start analyses that carry
 // full-course routes. weight = the deck's value per Energy against the average
 // course's base deck (a diagnostic); multiplier goes on the Energy line.
@@ -45,7 +110,10 @@ export function summarizeEnergyCourseWeight(tileMap, startAnalyses, options = {}
     return { weight: 1, multiplier: 1, measured: false };
   }
   const sets = getUpgradeDeckSets(options);
-  const deck = getUpgradeDeckCourseValues(features, sets);
+  const fullDeck = getUpgradeDeckCourseValues(features, sets);
+  const drops = getUpgradeDropAdvice(fullDeck, features);
+  const dropped = new Set(drops.flatMap((advice) => advice.cards));
+  const deck = fullDeck.filter((entry) => !dropped.has(entry.card.name));
   const summary = getUpgradeDeckSummary(deck);
   const multiplier = getEnergyDeckMultiplier(summary);
   return {
@@ -56,6 +124,8 @@ export function summarizeEnergyCourseWeight(tileMap, startAnalyses, options = {}
     cards: summary.cards,
     valuePerEnergy: Number(summary.valuePerEnergy.toFixed(4)),
     features,
-    deck
+    deck,
+    drops,
+    multiplierWithoutDrops: Number(getEnergyDeckMultiplier(getUpgradeDeckSummary(fullDeck)).toFixed(4))
   };
 }

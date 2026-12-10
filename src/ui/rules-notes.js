@@ -21,6 +21,8 @@ import {
   variantIsAvailable
 } from "../generation/variant-availability.js";
 import { BOARD_VIEW_MODES, countBoardLasers, getBoardViewMode } from "./board-audit.js";
+import { summarizeEnergyCourseWeight } from "../analysis/energy-course-weight.js";
+import { getDamageFoundationScenarioOptions } from "../generation/dev-replay.js";
 
 export function hasSuppressedCheckpointFeatures(scenario) {
   if (!scenario?.placements?.length || !scenario?.checkpoints?.length) {
@@ -569,6 +571,42 @@ export function appendNamedList(parentEl, labels) {
   });
 }
 
+// Upgrade deck advice: cards that do little on this course, from the same
+// valuation that sets Energy's worth (energy-course-weight.js; the players are
+// assumed to follow it). None under Energy Crisis (no upgrade cards).
+const upgradeDeckAdviceCache = new WeakMap();
+export function getUpgradeDeckAdvice(scenario) {
+  if (!scenario || scenario.lighterGame) return [];
+  if (upgradeDeckAdviceCache.has(scenario)) return upgradeDeckAdviceCache.get(scenario);
+  let advice = [];
+  try {
+    const starts = scenario.sequence?.firstLeg?.starts ?? [];
+    if (scenario.goalTileMap && starts.length) {
+      const course = summarizeEnergyCourseWeight(
+        scenario.goalTileMap,
+        starts,
+        getDamageFoundationScenarioOptions(scenario)
+      );
+      advice = course.drops ?? [];
+    }
+  } catch {
+    advice = [];
+  }
+  upgradeDeckAdviceCache.set(scenario, advice);
+  return advice;
+}
+
+export function formatUpgradeDeckAdvice(line) {
+  if (line.kind === "unused") {
+    const parts = line.parts.map((part) => `${formatList(part.cards)} (${part.reason})`);
+    return `Upgrade deck: you may leave out the cards with nothing to do on this course: ${parts.join(", ")}.`;
+  }
+  const cards = line.cards.length === 1
+    ? line.cards[0]
+    : `the ${line.label.toLowerCase()} (${formatList(line.cards)})`;
+  return `Upgrade deck: you may leave out ${cards}: ${line.reason}.`;
+}
+
 export function renderVariantRuleGuidanceNote(noteEl, guidance) {
   noteEl.replaceChildren();
   appendRuleNoteHeading(noteEl, "RULES NOTES:");
@@ -594,6 +632,11 @@ export function renderVariantRuleGuidanceNote(noteEl, guidance) {
   for (const warning of guidance.warnings) {
     noteEl.appendChild(document.createTextNode(" "));
     appendRuleNoteEntry(noteEl, `Note: ${warning}`);
+  }
+
+  for (const line of guidance.upgradeAdvice ?? []) {
+    noteEl.appendChild(document.createTextNode(" "));
+    appendRuleNoteEntry(noteEl, formatUpgradeDeckAdvice(line));
   }
 }
 
@@ -1055,9 +1098,15 @@ export function updateRulesNote(scenario) {
   // legal and available for the current collection/preferences; warnings may be
   // authored later for combinations that are legal but noteworthy. Hard blocks,
   // prerequisites, and collection availability remain separate registry concepts.
-  const guidanceNotes = buildVariantRuleGuidanceNotes(scenario);
+  const guidanceNotes = {
+    ...buildVariantRuleGuidanceNotes(scenario),
+    upgradeAdvice: getUpgradeDeckAdvice(scenario)
+  };
+  const hasAdvice = Boolean(
+    guidanceNotes.suggestions.length || guidanceNotes.warnings.length || guidanceNotes.upgradeAdvice.length
+  );
   if (adviceNoteEl) {
-    if (guidanceNotes.suggestions.length || guidanceNotes.warnings.length) {
+    if (hasAdvice) {
       renderVariantRuleGuidanceNote(adviceNoteEl, guidanceNotes);
       adviceNoteEl.classList.remove("hidden");
     } else {
@@ -1085,7 +1134,7 @@ export function updateRulesNote(scenario) {
   bottomAnchorEl?.appendChild(bottomRulesBlockEl);
   bottomRulesBlockEl?.classList.toggle("hidden", !checkpointNotes.length && !photoNotes.length);
 
-  const hasTopRules = notes.length > 0;
+  const hasTopRules = notes.length > 0 || (Boolean(adviceNoteEl) && hasAdvice);
   topAnchorEl?.appendChild(topRulesBlockEl);
   topRulesBlockEl?.classList.toggle("hidden", !hasTopRules);
   if (notes.length) {

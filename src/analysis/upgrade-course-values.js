@@ -100,6 +100,93 @@ export function getUpgradeCardCourseValue(card, features = null) {
   return { cost, perTurn: 0, perRace: (provisional ?? card.perRace * scale) * unseen, energy: null };
 }
 
+export const UPGRADE_REFERENCE_RACE_TURNS = 7.2;
+
+// Removal advice groups: cards weak on a course for the same reason are named
+// together (user 2026-12-09: group wording, course-dependent only). `none` is
+// the reason when the course or setup leaves the card nothing to do; `short`
+// names it in the one line that gathers every such card.
+const DROP_GROUPS = {
+  lasers: { label: "Robot laser cards", few: "robots rarely line up for a shot on this course" },
+  laserProtection: { label: "Laser protection cards", few: "little laser fire along the routes" },
+  contacts: { label: "Pushing and ramming cards", few: "robots rarely meet on this course" },
+  damage: { label: "Damage-handling cards", few: "routes take little damage on this course" },
+  pits: { label: "Pit cards", few: "few pits along the routes", none: "no pits along the routes", short: "no pits" },
+  edges: { label: "Edge cards", few: "routes rarely pass a board edge", none: "board edges are not deadly in this game", short: "edges not deadly" },
+  boardLasers: { label: "Board laser cards", few: "few board lasers along the routes" },
+  checkpoints: { label: "Checkpoint cards", few: "checkpoints are far apart on this course" },
+  blueBelts: { label: "Blue belt cards", none: "no blue conveyor belts on this course", short: "no blue belts" },
+  rebootTokens: { label: "Reboot token cards", none: "this game does not use reboot tokens", short: "no reboot tokens" },
+  radiation: { label: "Radiation cards", none: "no radiation along the routes", short: "no radiation" },
+  repulsors: { label: "Repulsor cards", none: "no repulsors along the routes", short: "no repulsors" },
+  walls: { label: "Red-green wall cards", none: "no red-green walls on this course", short: "no red-green walls" }
+};
+const DROP_GROUP_BY_FEATURE = {
+  laserLines: "lasers", laserDamage: "laserProtection", contacts: "contacts", contactsAll: "contacts",
+  damage: "damage", pitExposure: "pits", edgeExposure: "edges", boardLaser: "boardLasers",
+  checkpoints: "checkpoints"
+};
+const DROP_GROUP_BY_GATE = {
+  pits: "pits", notLessDeadly: "edges", blueBelts: "blueBelts", rebootTokens: "rebootTokens"
+};
+const DROP_GROUP_BY_PROVISIONAL = {
+  "Radiation Shielding": "radiation", "Field Stabilizer": "repulsors", "Wall Breaker": "walls"
+};
+// The usual course: the golden courses' average features (scripts/data/
+// golden-course-features.json). A card's usual value is taken at the course's
+// own player count, so advice follows the course, never the player count
+// (user: removal is course-dependent only).
+const USUAL_COURSE_FEATURES = Object.freeze({
+  laserLines: 0.0768, contacts: 0.0674, boardLaser: 0.0301, reboots: 0.008,
+  pitExposure: 0.0607, edgeExposure: 0.0471, checkpoints: 0.1181
+});
+
+// A card is a removal candidate only when the course cuts it to this share of
+// its usual value or less.
+export const UPGRADE_DROP_MAX_COURSE_SHARE = 0.5;
+
+// What the course does to a card against its usual value: { group, share,
+// none } (share 0..; none = the course or setup leaves it nothing), or null when
+// the card's value does not depend on the course.
+export function getUpgradeCardCourseShare(card, features) {
+  if (!features) return null;
+  if (card.provisional) {
+    const group = DROP_GROUP_BY_PROVISIONAL[card.name];
+    if (!group) return null;
+    const value = provisionalValue(card, features);
+    return { group, share: value > 0 ? 1 : 0, none: !(value > 0) };
+  }
+  const rule = card.courseRule ?? {};
+  const share = courseFactor(card, features);
+  if (rule.gate && share === 0) {
+    const gateGroup = DROP_GROUP_BY_GATE[rule.gate];
+    const group = gateGroup ?? DROP_GROUP_BY_FEATURE[rule.feature];
+    if (!group) return null;
+    // A pit or edge gate closed by the course itself reads as "no pits".
+    return { group, share: 0, none: Boolean(DROP_GROUPS[group].none) };
+  }
+  const group = DROP_GROUP_BY_FEATURE[rule.feature];
+  if (!group || !rule.beta) return null;
+  const usual = courseFactor(card, { ...features, ...USUAL_COURSE_FEATURES });
+  if (!(usual > 0)) return null;
+  return { group, share: share / usual, none: false };
+}
+
+export function getUpgradeDropGroupText(group, none) {
+  const entry = DROP_GROUPS[group];
+  if (!entry) return null;
+  return {
+    label: entry.label,
+    reason: (none ? entry.none : entry.few) ?? entry.few ?? entry.none,
+    short: none ? entry.short ?? null : null
+  };
+}
+
+// One deck entry's return per Energy over the reference race.
+export function getUpgradeEntryValuePerEnergy(entry) {
+  return (entry.perTurn * UPGRADE_REFERENCE_RACE_TURNS + entry.perRace) / Math.max(1, entry.cost);
+}
+
 // The course's upgrade deck with each card's value on it.
 export function getUpgradeDeckCourseValues(features = null, sets = ["base"]) {
   const inDeck = new Set(sets);
@@ -113,7 +200,6 @@ export function getUpgradeDeckCourseValues(features = null, sets = ["base"]) {
 // value per Energy of the deck = what its cards return (a permanent over a
 // reference race of 7.2 turns, a one-use card once) per Energy they cost, and
 // the number of cards.
-export const UPGRADE_REFERENCE_RACE_TURNS = 7.2;
 export function getUpgradeDeckSummary(deckValues) {
   let worth = 0;
   let cost = 0;
