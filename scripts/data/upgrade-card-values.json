@@ -1,5 +1,5 @@
 {
- "about": "Measured upgrade card values (queue step 1, study calibration-output/studies/2026-12-08-upgrade-movement, README part in 'source'). RE at 4 players on the average golden course: permanents perTurn installed, one-use cards perRace at the best moment. byPlayers: value by player count where it differs. energy: cards that spend Energy are played inside the Energy game (chances per race at 4 players, RE gained per use; harm gains under the harm rule) and measuredPerTurn is the check. unseen: factor for what route search cannot see (one-use movement cards only). course: the course feature that scales the value. provisional: no course in the study had the feature (see ROADMAP revision item).",
+ "about": "Measured upgrade card values (queue step 1, study calibration-output/studies/2026-12-08-upgrade-movement, README part in 'source'). RE at 4 players on the average golden course: permanents perTurn installed, one-use cards perRace at the best moment. byPlayers: value by player count where it differs. energy: cards that spend Energy are played inside the Energy game (chances per race at 4 players, RE gained per use; harm gains under the harm rule) and measuredPerTurn is the check. unseen: factor for what route search cannot see (one-use movement cards only). course: the course feature that scales the value. provisional: no course in the study had the feature (see ROADMAP revision item). courseRule: value x (1 + beta x (feature / reference - 1)), floored at 0; the feature from src/analysis/upgrade-course-features.js, fitted on the golden courses where the study had per-course values (calibration-output/studies/2026-12-08-upgrade-movement/course-fits.mjs), else by analogy; gate: 0 without pits / blue belts / board reboot tokens / under Less Deadly. Route-search cards have beta 0: their per-course values were search noise. byPlayers smoothed where 6 players (12 starts) broke the trend. handSizeFactor and driftDeckFactor as measured.",
  "damageRE": 1.3,
  "pushRE": 2.47,
  "energyRE": 0.64,
@@ -12,7 +12,12 @@
    "perTurn": 0.42,
    "course": "robotLaserRear",
    "note": "rear line 2.32 per opponent per race x 1 damage at 1.3 (harm rule)",
-   "source": "13"
+   "source": "13",
+   "courseRule": {
+    "feature": "laserLines",
+    "beta": 0.82,
+    "reference": 0.07678
+   }
   },
   {
    "name": "Double Laser",
@@ -23,7 +28,12 @@
    "course": "robotLaserMain",
    "note": "main line 2.57 per opponent per race x 1 damage at 1.3",
    "source": "13",
-   "group": "mainLaser"
+   "group": "mainLaser",
+   "courseRule": {
+    "feature": "laserLines",
+    "beta": 0.93,
+    "reference": 0.07678
+   }
   },
   {
    "name": "Modular Chassis",
@@ -40,7 +50,12 @@
     "6": 0.57,
     "8": 0.57
    },
-   "rerunAfterInstall": true
+   "rerunAfterInstall": true,
+   "courseRule": {
+    "feature": "contactsAll",
+    "beta": 0.63,
+    "reference": 0.2122
+   }
   },
   {
    "name": "Spam Filter",
@@ -50,7 +65,12 @@
    "perTurn": 0.38,
    "course": "routeDamage",
    "note": "the first SPAM play each turn costs 0.31 of a blind one; 2.89 per race",
-   "source": "10"
+   "source": "10",
+   "courseRule": {
+    "feature": "damage",
+    "beta": 1.36,
+    "reference": 0.285
+   }
   },
   {
    "name": "Self Diagnostics",
@@ -60,7 +80,12 @@
    "perTurn": 0.31,
    "course": "routeDamage",
    "note": "one SPAM removed per checkpoint when one is in hand or discard; 0.25-0.38",
-   "source": "10"
+   "source": "10",
+   "courseRule": {
+    "feature": "damage",
+    "beta": 0.83,
+    "reference": 0.285
+   }
   },
   {
    "name": "Memory Cards",
@@ -70,7 +95,14 @@
    "perTurn": 0.11,
    "course": "handCost",
    "note": "kept leftovers; up to 0.3 where hands cost most; hand 7 0.10",
-   "source": "11"
+   "source": "11",
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   },
+   "handSizeFactor": {
+    "7": 0.9090909090909092
+   }
   },
   {
    "name": "Chaos Theory",
@@ -80,7 +112,12 @@
    "perTurn": 0.003,
    "course": "routeDamage",
    "note": "SPAM is played late; an Energy for an early play never pays (more with Spam Filter)",
-   "source": "10"
+   "source": "10",
+   "courseRule": {
+    "feature": "damage",
+    "beta": 1.0,
+    "reference": 0.285
+   }
   },
   {
    "name": "Ramming Gear",
@@ -90,7 +127,12 @@
    "perTurn": 0.4,
    "course": "pushes",
    "note": "pushes 2.20 per opponent per race x 1 damage",
-   "source": "13"
+   "source": "13",
+   "courseRule": {
+    "feature": "contacts",
+    "beta": 0.92,
+    "reference": 0.06738
+   }
   },
   {
    "name": "Laser Kata",
@@ -100,7 +142,11 @@
    "perTurn": 0.03,
    "course": "robotLaserMain",
    "note": "extra directions after U-turns, 0.15 lines per opponent per race",
-   "source": "11/13"
+   "source": "11/13",
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   }
   },
   {
    "name": "Scrambler",
@@ -111,7 +157,12 @@
    "course": "robotLaserMain",
    "note": "main line x 4/5 x (random card 3.28 - 1.3 damage given up)",
    "source": "13",
-   "group": "mainLaser"
+   "group": "mainLaser",
+   "courseRule": {
+    "feature": "laserLines",
+    "beta": 0.93,
+    "reference": 0.07678
+   }
   },
   {
    "name": "Drifting",
@@ -122,7 +173,11 @@
    "course": "hazard",
    "note": "route search; Drift Deck x0.45 (drift cards give the move)",
    "source": "1",
-   "driftDeckFactor": 0.45
+   "driftDeckFactor": 0.45,
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   }
   },
   {
    "name": "Firewall",
@@ -132,7 +187,13 @@
    "perTurn": 0.12,
    "course": "pitExposure",
    "note": "no damage on pit/trapdoor reboots; 0.08-0.15 (plain / keep-if-better); 0 without pits",
-   "source": "12"
+   "source": "12",
+   "courseRule": {
+    "feature": "pitExposure",
+    "beta": 0.53,
+    "reference": 0.06068,
+    "gate": "pits"
+   }
   },
   {
    "name": "Energy Conversion",
@@ -142,7 +203,12 @@
    "perTurn": 0.12,
    "course": "boardLaser",
    "note": "a step after a board-laser hit; keep-if-better net of placebo",
-   "source": "3"
+   "source": "3",
+   "courseRule": {
+    "feature": "boardLaser",
+    "beta": 0.4,
+    "reference": 0.03014
+   }
   },
   {
    "name": "Crab Legs",
@@ -153,7 +219,11 @@
    "course": "hazard",
    "note": "route search; Drift Deck x0.12",
    "source": "1",
-   "driftDeckFactor": 0.12
+   "driftDeckFactor": 0.12,
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   }
   },
   {
    "name": "Rail Gun",
@@ -164,7 +234,11 @@
    "course": "walls",
    "note": "lines through walls add 9%; up to 0.08 on wall-heavy courses",
    "source": "8/13",
-   "group": "mainLaser"
+   "group": "mainLaser",
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   }
   },
   {
    "name": "Deflector Shield",
@@ -180,7 +254,12 @@
     "gainPerUse": 1.4,
     "harm": false
    },
-   "measuredPerTurn": 0.13
+   "measuredPerTurn": 0.13,
+   "courseRule": {
+    "feature": "laserDamage",
+    "beta": 1.25,
+    "reference": 0.269
+   }
   },
   {
    "name": "Mini Howitzer",
@@ -197,7 +276,12 @@
     "harm": true
    },
    "measuredPerTurn": 0.77,
-   "group": "mainLaser"
+   "group": "mainLaser",
+   "courseRule": {
+    "feature": "laserLines",
+    "beta": 0.93,
+    "reference": 0.07678
+   }
   },
   {
    "name": "Brakes",
@@ -207,7 +291,11 @@
    "perTurn": 0.05,
    "course": "hazard",
    "note": "route search; a floor (pushes and bad hands unseen)",
-   "source": "1"
+   "source": "1",
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   }
   },
   {
    "name": "Power Slide",
@@ -218,7 +306,11 @@
    "course": "hazard",
    "note": "route search; Drift Deck x0.6",
    "source": "1",
-   "driftDeckFactor": 0.6
+   "driftDeckFactor": 0.6,
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   }
   },
   {
    "name": "Hover Unit",
@@ -228,7 +320,13 @@
    "perTurn": 0.06,
    "course": "pitCrossings",
    "note": "route search; 0.25 per turn on routes that cross a pit, 0 without pits",
-   "source": "3"
+   "source": "3",
+   "courseRule": {
+    "feature": "pitExposure",
+    "beta": 0.51,
+    "reference": 0.06068,
+    "gate": "pits"
+   }
   },
   {
    "name": "Spiky",
@@ -238,7 +336,12 @@
    "perTurn": 0.4,
    "course": "pushes",
    "note": "robots running into me, symmetric to Ramming Gear",
-   "source": "13"
+   "source": "13",
+   "courseRule": {
+    "feature": "contacts",
+    "beta": 0.92,
+    "reference": 0.06738
+   }
   },
   {
    "name": "Flash Drive",
@@ -248,7 +351,14 @@
    "perTurn": 0.13,
    "course": "handCost",
    "note": "one more card drawn; 0.26 at hand 7",
-   "source": "11"
+   "source": "11",
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   },
+   "handSizeFactor": {
+    "7": 2.0
+   }
   },
   {
    "name": "Pressure Beam",
@@ -259,7 +369,12 @@
    "course": "robotLaserMain",
    "note": "main line x (push 2.47 - 1.3 damage given up)",
    "source": "13",
-   "group": "mainLaser"
+   "group": "mainLaser",
+   "courseRule": {
+    "feature": "laserLines",
+    "beta": 0.93,
+    "reference": 0.07678
+   }
   },
   {
    "name": "Tractor Beam",
@@ -270,7 +385,12 @@
    "course": "robotLaserMain",
    "note": "non-adjacent main line x (pull 2.47 - 1.3)",
    "source": "13",
-   "group": "mainLaser"
+   "group": "mainLaser",
+   "courseRule": {
+    "feature": "laserLines",
+    "beta": 0.96,
+    "reference": 0.07678
+   }
   },
   {
    "name": "Abort Switch",
@@ -280,7 +400,11 @@
    "perRace": 1.43,
    "course": "awryRegisters",
    "note": "replace an awry register's card; 2 awry registers per race (0.94 at 1, 1.86 at 3)",
-   "source": "7"
+   "source": "7",
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   }
   },
   {
    "name": "Overclocked",
@@ -291,7 +415,11 @@
    "course": "hazard",
    "note": "route search, best 2-turn window, placebo subtracted",
    "source": "2b",
-   "unseen": 1.5
+   "unseen": 1.5,
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   }
   },
   {
    "name": "Rewire",
@@ -301,7 +429,12 @@
    "perRace": 1.07,
    "course": "routeDamage",
    "note": "Haywire clog of one turn removed; realistic hands (hindsight 1.34)",
-   "source": "5"
+   "source": "5",
+   "courseRule": {
+    "feature": "damage",
+    "beta": 1.27,
+    "reference": 0.285
+   }
   },
   {
    "name": "Magnetic",
@@ -318,7 +451,11 @@
     "6": 2.3,
     "8": 2.55
    },
-   "unseen": 1.5
+   "unseen": 1.5,
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   }
   },
   {
    "name": "Lucky Booster",
@@ -328,7 +465,11 @@
    "perRace": 1.6,
    "course": "awryRegisters",
    "note": "a seen Haywire for an awry register; 2 awry registers per race",
-   "source": "7"
+   "source": "7",
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   }
   },
   {
    "name": "Piercing Drill",
@@ -344,6 +485,10 @@
     "4": 2.6,
     "6": 1.65,
     "8": 1.2
+   },
+   "courseRule": {
+    "feature": null,
+    "beta": 0
    }
   },
   {
@@ -355,7 +500,11 @@
    "course": "hazard",
    "note": "route search, best window, placebo subtracted",
    "source": "2b",
-   "unseen": 1.5
+   "unseen": 1.5,
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   }
   },
   {
    "name": "Re-initialize",
@@ -371,6 +520,11 @@
     "4": 1.65,
     "6": 2.45,
     "8": 3.3
+   },
+   "courseRule": {
+    "feature": "contactsAll",
+    "beta": 0.77,
+    "reference": 0.2122
    }
   },
   {
@@ -382,7 +536,11 @@
    "course": "none",
    "note": "gives 3 Energy; its worth is that Energy (Energy game)",
    "source": "table",
-   "givesEnergy": 3
+   "givesEnergy": 3,
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   }
   },
   {
    "name": "Calibration Protocol",
@@ -392,7 +550,12 @@
    "perRace": 2.22,
    "course": "routeDamage",
    "note": "SPAM in hand back to the damage pile; realistic hands (hindsight 2.64)",
-   "source": "5"
+   "source": "5",
+   "courseRule": {
+    "feature": "damage",
+    "beta": 0.85,
+    "reference": 0.285
+   }
   },
   {
    "name": "Memory Swap",
@@ -402,7 +565,14 @@
    "perRace": 0.9,
    "course": "handCost",
    "note": "first clearly bad hand (0.73 policy - 1.04 hindsight); hand 7 1.1-1.6",
-   "source": "6"
+   "source": "6",
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   },
+   "handSizeFactor": {
+    "7": 1.5
+   }
   },
   {
    "name": "Switch",
@@ -418,6 +588,10 @@
     "4": 2.83,
     "6": 2.2,
     "8": 2.8
+   },
+   "courseRule": {
+    "feature": null,
+    "beta": 0
    }
   },
   {
@@ -429,7 +603,11 @@
    "course": "hazard",
    "note": "route search, best window, placebo subtracted",
    "source": "2b",
-   "unseen": 1.5
+   "unseen": 1.5,
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   }
   },
   {
    "name": "All Aboard",
@@ -440,7 +618,12 @@
    "course": "blueBelts",
    "note": "route search; 0 without blue belts, 1.24 over 40 blue tiles; Drift Deck 0.09 unexplained",
    "source": "2b",
-   "unseen": 1.5
+   "unseen": 1.5,
+   "courseRule": {
+    "feature": null,
+    "beta": 0,
+    "gate": "blueBelts"
+   }
   },
   {
    "name": "Displacing Blast",
@@ -456,6 +639,11 @@
     "4": 2.4,
     "6": 1.55,
     "8": 1.2
+   },
+   "courseRule": {
+    "feature": null,
+    "beta": 0,
+    "gate": "rebootTokens"
    }
   },
   {
@@ -467,7 +655,11 @@
    "course": "hazard",
    "note": "route search, best window, placebo subtracted",
    "source": "2b",
-   "unseen": 1.5
+   "unseen": 1.5,
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   }
   },
   {
    "name": "Edge Guard",
@@ -477,7 +669,13 @@
    "perTurn": 0.11,
    "course": "edgeExposure",
    "note": "0.07-0.15; 0 under Less Deadly",
-   "source": "16"
+   "source": "16",
+   "courseRule": {
+    "feature": "edgeExposure",
+    "beta": 1.0,
+    "reference": 0.04707,
+    "gate": "notLessDeadly"
+   }
   },
   {
    "name": "Turbo",
@@ -493,7 +691,11 @@
     "gainPerUse": 1.1,
     "harm": false
    },
-   "measuredPerTurn": 0.12
+   "measuredPerTurn": 0.12,
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   }
   },
   {
    "name": "Bunny Hop",
@@ -509,6 +711,11 @@
     "4": 0.04,
     "6": 0.11,
     "8": 0.18
+   },
+   "courseRule": {
+    "feature": "contacts",
+    "beta": 0.92,
+    "reference": 0.06738
    }
   },
   {
@@ -519,7 +726,12 @@
    "perTurn": 0.19,
    "course": "routeDamage",
    "note": "damage after the first in a register becomes Energy; 0.16-0.22",
-   "source": "16"
+   "source": "16",
+   "courseRule": {
+    "feature": "damage",
+    "beta": 1.0,
+    "reference": 0.285
+   }
   },
   {
    "name": "Calculated Odds",
@@ -529,7 +741,12 @@
    "perTurn": 0.18,
    "course": "routeDamage",
    "note": "draw 2 damage, keep one (the Haywire)",
-   "source": "16"
+   "source": "16",
+   "courseRule": {
+    "feature": "damage",
+    "beta": 1.0,
+    "reference": 0.285
+   }
   },
   {
    "name": "Indirect Fire",
@@ -543,7 +760,7 @@
    "byPlayers": {
     "2": 0.3,
     "4": 0.07,
-    "6": 0.31,
+    "6": 0.03,
     "8": 0.0
    },
    "energy": {
@@ -551,7 +768,12 @@
     "gainPerUse": 0.87,
     "harm": true
    },
-   "measuredPerTurn": 0.07
+   "measuredPerTurn": 0.07,
+   "courseRule": {
+    "feature": "contacts",
+    "beta": 0.5,
+    "reference": 0.06738
+   }
   },
   {
    "name": "Controlled Chaos",
@@ -561,7 +783,12 @@
    "perTurn": 0.05,
    "course": "routeDamage",
    "note": "a drawn Haywire moved to its cheapest register (0.34 per race)",
-   "source": "18"
+   "source": "18",
+   "courseRule": {
+    "feature": "damage",
+    "beta": 1.0,
+    "reference": 0.285
+   }
   },
   {
    "name": "Mirror",
@@ -575,8 +802,13 @@
    "byPlayers": {
     "2": 0.09,
     "4": 0.1,
-    "6": 0.17,
+    "6": 0.105,
     "8": 0.11
+   },
+   "courseRule": {
+    "feature": "laserLines",
+    "beta": 0.93,
+    "reference": 0.07678
    }
   },
   {
@@ -593,6 +825,11 @@
     "4": 0.25,
     "6": 0.33,
     "8": 0.37
+   },
+   "courseRule": {
+    "feature": "laserLines",
+    "beta": 0.93,
+    "reference": 0.07678
    }
   },
   {
@@ -609,6 +846,11 @@
     "4": 1.0,
     "6": 0.75,
     "8": 0.55
+   },
+   "courseRule": {
+    "feature": "laserLines",
+    "beta": 0.93,
+    "reference": 0.07678
    }
   },
   {
@@ -623,7 +865,7 @@
    "byPlayers": {
     "2": 0.5,
     "4": 0.73,
-    "6": 2.1,
+    "6": 0.84,
     "8": 0.95
    },
    "energy": {
@@ -631,7 +873,12 @@
     "gainPerUse": 3.29,
     "harm": true
    },
-   "measuredPerTurn": 0.73
+   "measuredPerTurn": 0.73,
+   "courseRule": {
+    "feature": "contacts",
+    "beta": 0.92,
+    "reference": 0.06738
+   }
   },
   {
    "name": "Memory Transfer",
@@ -645,8 +892,13 @@
    "byPlayers": {
     "2": 0.0,
     "4": 0.07,
-    "6": 0.0,
+    "6": 0.15,
     "8": 0.22
+   },
+   "courseRule": {
+    "feature": "contacts",
+    "beta": 0.92,
+    "reference": 0.06738
    }
   },
   {
@@ -661,7 +913,7 @@
    "byPlayers": {
     "2": 0.0,
     "4": 0.064,
-    "6": 0.035,
+    "6": 0.14,
     "8": 0.21
    },
    "costByPlayers": {
@@ -670,6 +922,11 @@
     "4": 4,
     "6": 4,
     "8": 4
+   },
+   "courseRule": {
+    "feature": "laserLines",
+    "beta": 0.93,
+    "reference": 0.07678
    }
   },
   {
@@ -681,7 +938,11 @@
    "course": "walls",
    "note": "route search, best window, placebo subtracted; through one wall",
    "source": "19",
-   "unseen": 1.5
+   "unseen": 1.5,
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   }
   },
   {
    "name": "SPAM-Powered Rocket",
@@ -691,7 +952,12 @@
    "perRace": 2.8,
    "course": "routeDamage",
    "note": "SPAM in the discard pile out, that many squares forward (squares at 1.1); best turn 5",
-   "source": "19"
+   "source": "19",
+   "courseRule": {
+    "feature": "damage",
+    "beta": 1.0,
+    "reference": 0.285
+   }
   },
   {
    "name": "Field Stabilizer",
@@ -702,7 +968,11 @@
    "course": "repulsors",
    "note": "provisional: repulsor triggers on the routes x 1.1 RE, small floor where repulsors lie near the routes",
    "source": "19",
-   "provisional": true
+   "provisional": true,
+   "courseRule": {
+    "feature": "repulsorNear",
+    "provisional": "perRegister x registers per turn x 1.1 RE x 0.5"
+   }
   },
   {
    "name": "Slow Processor",
@@ -716,11 +986,15 @@
    "byPlayers": {
     "2": 1.75,
     "4": 0.65,
-    "6": 0.17,
+    "6": 0.22,
     "8": 0.28
    },
    "cardType": "permanent",
-   "noSlot": true
+   "noSlot": true,
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   }
   },
   {
    "name": "Fireworks",
@@ -736,6 +1010,11 @@
     "4": 0.24,
     "6": 0.21,
     "8": 0.06
+   },
+   "courseRule": {
+    "feature": "checkpoints",
+    "beta": 1.0,
+    "reference": 0.1181
    }
   },
   {
@@ -746,7 +1025,13 @@
    "perRace": 0.19,
    "course": "pitExposure",
    "note": "route search, best window, placebo subtracted",
-   "source": "19"
+   "source": "19",
+   "courseRule": {
+    "feature": "pitExposure",
+    "beta": 0.5,
+    "reference": 0.06068,
+    "gate": "pits"
+   }
   },
   {
    "name": "Bad Scanner",
@@ -763,7 +1048,11 @@
     "6": 0.2,
     "8": 0.14
    },
-   "noSlot": true
+   "noSlot": true,
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   }
   },
   {
    "name": "Tech Forecasting",
@@ -773,7 +1062,11 @@
    "perTurn": 0.05,
    "course": "none",
    "note": "peek at the upgrade deck: skip blind draws not worth buying; chop shops add",
-   "source": "19"
+   "source": "19",
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   }
   },
   {
    "name": "Wire Poisoning",
@@ -791,7 +1084,11 @@
     "8": 0.65
    },
    "cardType": "permanent",
-   "noSlot": true
+   "noSlot": true,
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   }
   },
   {
    "name": "Radiation Shielding",
@@ -802,7 +1099,11 @@
    "course": "radiation",
    "note": "provisional: the route's radiation damage x 1.3 (route ledger); 0 without radiation",
    "source": "19",
-   "provisional": true
+   "provisional": true,
+   "courseRule": {
+    "feature": "radiation",
+    "provisional": "perRegister x registers per turn x 1.3 RE"
+   }
   },
   {
    "name": "Glitch",
@@ -816,10 +1117,14 @@
    "byPlayers": {
     "2": 1.7,
     "4": 0.55,
-    "6": 0.12,
+    "6": 0.15,
     "8": 0.18
    },
-   "noSlot": true
+   "noSlot": true,
+   "courseRule": {
+    "feature": null,
+    "beta": 0
+   }
   },
   {
    "name": "Wall Breaker",
@@ -831,7 +1136,11 @@
    "note": "provisional: Phasing (1.37) x the share of the course's walls that are red-green pairs",
    "source": "19",
    "unseen": 1.5,
-   "provisional": true
+   "provisional": true,
+   "courseRule": {
+    "feature": "redGreenWallShare",
+    "provisional": "Phasing 1.37 x share (x unseen 1.5)"
+   }
   }
  ]
 }

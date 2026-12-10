@@ -898,6 +898,8 @@ export function getRouteAnalysisVariantOptions(options = {}) {
     startingUpgradeCards: options.startingUpgradeCards ?? variantOptions.startingUpgradeCards,
     startingUpgradeCardDelta: options.startingUpgradeCardDelta ?? variantOptions.startingUpgradeCardDelta,
     maxEnergy: options.maxEnergy ?? variantOptions.maxEnergy,
-    routeRegistersPerTurn: options.routeRegistersPerTurn ?? variantOptions.routeRegistersPerTurn
+    routeRegistersPerTurn: options.routeRegistersPerTurn ?? variantOptions.routeRegistersPerTurn,
+    // The upgrade deck follows the selected sets (energy-course-weight.js).
+    selectedExpansions: options.selectedExpansions ?? null
   };
 }

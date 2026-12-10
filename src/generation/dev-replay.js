@@ -37,7 +37,8 @@ export function getDamageFoundationScenarioOptions(scenario) {
     trafficGraceRegisters: scenario?.virtualBots ? 5 : 0,
     boardRects: scenario?.boardRects ?? [],
     rebootTokens: scenario?.rebootTokens ?? [],
-    playerCount: scenario?.preferences?.playerCount ?? scenario?.playerCount ?? 4
+    playerCount: scenario?.preferences?.playerCount ?? scenario?.playerCount ?? 4,
+    selectedExpansions: scenario?.preferences?.selectedExpansions ?? null
   };
 }
 
