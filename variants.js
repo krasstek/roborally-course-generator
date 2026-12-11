@@ -403,7 +403,7 @@ const VARIANT_DEFINITION_ROWS = [
     {
       id: "shallowPits",
       label: "Shallow Pits",
-      description: "Pits do not destroy robots. A robot entering a pit stops there and takes 1 damage; after entering one in registers 1-4 the robot does not move in register 5 (the card is still played), and board lasers do not hit a robot in a pit. Falling off the board still reboots.",
+      description: "Pits do not destroy robots. A robot entering a pit stops there and takes 1 damage; after entering one in registers 1-4 the robot does not move in register 5 (the card is still played), and lasers do not hit a robot in a pit. Falling off the board still reboots.",
       featureTypes: ["pit"],
       reason: "Requires pits in the selected sets."
     },

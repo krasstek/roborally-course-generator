@@ -1,11 +1,10 @@
 // Robo Rally Course Randomizer - reboot token placement (board tokens and Home Reboot)
 import { getRegisterDistanceToTarget, getWalkingDistanceToTarget } from "../analysis/goal-distance.js";
 import { rotatedDimensions } from "../../board.js";
-import { isBoundaryBlockedByWalls } from "../analysis/board-geometry.js";
+import { getLedgeSides, hasRampForDir, isBoundaryBlockedByWalls, isBuildingSideClosed } from "../analysis/board-geometry.js";
 import { FACINGS } from "./config.js";
 import {
   getPlacementOccupiedOffsets,
-  getWallsAtTile,
   manhattanDistance,
   pointOnPlacement,
   pointOnRect
@@ -50,9 +49,15 @@ export function canStepForReboot(tileMap, boardRect, from, dir, crossBoards = fa
     return false;
   }
 
-  const fromWalls = getWallsAtTile(fromTile);
-  const toWalls = getWallsAtTile(toTile);
-  if (fromWalls.has(dir) || toWalls.has(opposite)) {
+  // The queue is blocked as a robot's move is (user 2026-12-11): walls, red
+  // walls crossed from the wrong side, closed building sides, and ledges
+  // climbed without a ramp. Fire pits don't block (they never reboot a robot).
+  if (
+    isBoundaryBlockedByWalls(tileMap, from, to, dir) ||
+    isBuildingSideClosed(fromTile, dir) ||
+    isBuildingSideClosed(toTile, opposite) ||
+    (getLedgeSides(fromTile).has(dir) && !hasRampForDir(fromTile, dir))
+  ) {
     return false;
   }
 
