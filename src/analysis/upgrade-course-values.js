@@ -139,7 +139,7 @@ const DROP_GROUPS = {
   edges: { label: "Edge cards", few: "routes rarely pass a board edge", none: "board edges are not deadly in this game", short: "edges not deadly" },
   boardLasers: { label: "Board laser cards", few: "few board lasers along the routes" },
   checkpoints: { label: "Checkpoint cards", few: "checkpoints are far apart on this course" },
-  blueBelts: { label: "Blue belt cards", none: "no blue conveyor belts on this course", short: "no blue belts" },
+  blueBelts: { label: "Fast conveyor cards", none: "no fast conveyors on this course", short: "no fast conveyors" },
   rebootTokens: { label: "Reboot token cards", none: "this game does not use reboot tokens", short: "no reboot tokens" },
   radiation: { label: "Radiation cards", none: "no radiation along the routes", short: "no radiation" },
   repulsors: { label: "Repulsor cards", none: "no repulsors along the routes", short: "no repulsors" },

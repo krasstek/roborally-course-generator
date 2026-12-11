@@ -93,7 +93,7 @@ export function getUpgradeDropAdvice(deck, features, bar = UPGRADE_DROP_BAR) {
     if (gain > 0) {
       lines.push({
         kind: "unused",
-        label: "Nothing to do on this course",
+        label: "Cards that can't help much on this course",
         reason: null,
         cards: names(entries),
         parts: unused.map((item) => item.part),

@@ -45,8 +45,9 @@ export function getUpgradeDeckTips(scenario) {
 
 export function formatUpgradeDeckTip(tip) {
   if (tip.kind === "unused") {
-    const parts = tip.parts.map((part) => `${formatList(part.cards)} (${part.reason})`);
-    return `Leave out the cards with nothing to do on this course: ${parts.join(", ")}.`;
+    // No per-card reasons (user 2026-12-11): most come from where the routes go,
+    // so a short "no pits" would be wrong on a course whose pits lie off the routes.
+    return `Leave out the cards that can't help much on this course: ${formatList(tip.cards)}.`;
   }
   const cards = tip.cards.length === 1
     ? tip.cards[0]
