@@ -48,6 +48,9 @@ const VARIANT_COMPLEXITY = {
   batteryOvercharge: 1,
   missileBanks: 1,
   blankSpam: 1,
+  extraUpgradeSlot: 1,
+  stockBots: 0,
+  extraStartingEnergy: 0,
   steepRamps: 1,
   turboRamps: 1,
   setToKill: 1,
@@ -141,7 +144,7 @@ const VARIANT_DEFINITION_ROWS = [
     description: "Remove upgrade cards from the game. Battery and Chop Shop spaces provide no Energy or upgrade effects.",
     cost: VARIANT_COMPLEXITY.lighterGame,
     complexityRationale: "Simplifies the game by removing the upgrade phase/resource system; the changed spaces are self-executing rather than extra rule-state to manage.",
-    incompatibleWith: ["upgradeWorld", "payToWin", "subsidizedStarts"],
+    incompatibleWith: ["upgradeWorld", "payToWin", "subsidizedStarts", "extraUpgradeSlot", "stockBots", "extraStartingEnergy"],
     applyBundle: applyBooleanField("lighterGame")
   },
   {
@@ -265,6 +268,64 @@ const VARIANT_DEFINITION_ROWS = [
     // Less Spammy Game discards SPAM from hand, so SPAM is almost never played.
     incompatibleWith: ["lessSpammyGame"],
     applyBundle: applyBooleanField("blankSpam")
+  },
+  // Variant batch 3 (2026-12-14): upgrade rules. Each picks its Energy value
+  // table (energy-value-tables.js) or changes the starting Energy.
+  {
+    id: "extraUpgradeSlot",
+    label: "Extra Upgrade Slot",
+    sourceLabel: "Robo Rally Transformers",
+    category: VARIANT_CATEGORIES.robots,
+    controlId: "variant-extra-upgrade-slot",
+    defaultState: "off",
+    description: "Each robot may have up to 4 permanent upgrades installed instead of 3.",
+    cost: VARIANT_COMPLEXITY.extraUpgradeSlot,
+    complexityRationale: "One persistent rule raises the permanent upgrade limit; nothing else changes.",
+    mentalEvent: {
+      cadence: "none",
+      rationale: "A higher slot limit is checked only when installing; there is nothing to remember while programming."
+    },
+    incompatibleWith: ["lighterGame", "stockBots"],
+    recommendations: [
+      {
+        targetId: "extraStartingEnergy",
+        text: "Extra Starting Energy comes with the extra upgrade slot in Robo Rally Transformers."
+      }
+    ],
+    applyBundle: applyBooleanField("extraUpgradeSlot")
+  },
+  {
+    id: "stockBots",
+    label: "Stock Bots",
+    category: VARIANT_CATEGORIES.robots,
+    controlId: "variant-stock-bots",
+    defaultState: "off",
+    description: "Remove the permanent upgrade cards from the upgrade deck: robots use only temporary upgrades.",
+    cost: VARIANT_COMPLEXITY.stockBots,
+    complexityRationale: "A setup change that removes cards; play is otherwise unchanged and simpler.",
+    mentalEvent: {
+      cadence: "none",
+      rationale: "Fewer kinds of upgrades in play; nothing extra to remember."
+    },
+    incompatibleWith: ["lighterGame", "extraUpgradeSlot"],
+    applyBundle: applyBooleanField("stockBots")
+  },
+  {
+    id: "extraStartingEnergy",
+    label: "Extra Starting Energy",
+    sourceLabel: "Robo Rally Transformers (+1)",
+    category: VARIANT_CATEGORIES.setup,
+    controlId: "variant-extra-starting-energy",
+    defaultState: "off",
+    description: "Each robot starts with 1 to 3 more Energy than usual; the course notes give the amount.",
+    cost: VARIANT_COMPLEXITY.extraStartingEnergy,
+    complexityRationale: "A setup change in the starting Energy; nothing persists during play.",
+    mentalEvent: {
+      cadence: "none",
+      rationale: "Starting Energy is handed out at setup; nothing to remember during play."
+    },
+    incompatibleWith: ["lighterGame"],
+    applyBundle: applyBooleanField("extraStartingEnergy")
   },
   {
     id: "lessDeadlyGame",
@@ -1202,6 +1263,9 @@ export function applyVariantScenarioState(baseScenario = {}, variantBundle = {})
     startingEnergyDelta: Number.isFinite(variantBundle.startingEnergyDelta)
       ? Number(variantBundle.startingEnergyDelta)
       : baseScenario.startingEnergyDelta,
+    extraStartingEnergyLevel: variantBundle.extraStartingEnergy
+      ? variantBundle.extraStartingEnergyLevel ?? baseScenario.extraStartingEnergyLevel ?? null
+      : null,
     variantComplexityBudget: variantBundle.variantComplexityBudget ?? baseScenario.variantComplexityBudget ?? 0,
     variantComplexityUsed: variantBundle.variantComplexityUsed ?? baseScenario.variantComplexityUsed ?? 0
   };

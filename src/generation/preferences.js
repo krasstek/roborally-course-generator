@@ -88,6 +88,29 @@ export const ACT_FAST_CONTROL_CHOICES = [
 ];
 export const ACT_FAST_MODE_IDS = new Set(ACT_FAST_CONTROL_CHOICES.filter((choice) => choice.mode).map((choice) => choice.mode));
 
+// Extra Starting Energy (variant batch 3): levelled like Act Fast; a fixed
+// level only under Must.
+export const EXTRA_STARTING_ENERGY_CONTROL_CHOICES = [
+  { id: "off", variantState: "off", mode: null, shortLabel: "No", label: "Not allowed" },
+  { id: "allowed", variantState: "allowed", mode: null, shortLabel: "Allow", label: "Allowed; +1 to +3 Energy is chosen if the rule is used" },
+  { id: "forced_random", variantState: "forced", mode: null, shortLabel: "Must", label: "Always on; +1 to +3 Energy at random" },
+  { id: "plus_1", variantState: "forced", mode: 1, shortLabel: "+1", label: "Always on: +1 starting Energy" },
+  { id: "plus_2", variantState: "forced", mode: 2, shortLabel: "+2", label: "Always on: +2 starting Energy" },
+  { id: "plus_3", variantState: "forced", mode: 3, shortLabel: "+3", label: "Always on: +3 starting Energy" }
+];
+
+// Rules whose control cycles through levels (controls.js): the choices and the
+// preference that keeps a fixed level.
+export const LEVELLED_VARIANT_CONTROLS = Object.freeze({
+  actFast: Object.freeze({ label: "Act Fast", choices: ACT_FAST_CONTROL_CHOICES, preferenceKey: "actFastMode" }),
+  extraStartingEnergy: Object.freeze({ label: "Extra Starting Energy", choices: EXTRA_STARTING_ENERGY_CONTROL_CHOICES, preferenceKey: "extraStartingEnergyLevel" })
+});
+
+export function formatExtraStartingEnergyLevel(level) {
+  const value = Math.trunc(Number(level));
+  return value >= 1 && value <= 3 ? `+${value} Energy` : "+1 to +3 Energy";
+}
+
 export function formatActFastMode(mode) {
   return ({
     countdown_3m: "3 min",

@@ -123,6 +123,7 @@ import {
   applyCourseVariantAvailability,
   canSupportRequiredDockStarts,
   chooseActFastMode,
+  chooseExtraStartingEnergyLevel,
   chooseVariantBundle,
   getActiveVariantConstructionRequirements,
   getAvailableMainBoardIds,
@@ -303,11 +304,17 @@ export async function createRandomCandidate(assets, preferences, attempt = 1, re
     }
   }
   const actFastMode = actFast ? chooseActFastMode(preferences) : null;
+  // Extra starting Energy: its level (+1..+3), fixed under Must or drawn.
+  const extraStartingEnergyLevel = variantBundle.extraStartingEnergy
+    ? chooseExtraStartingEnergyLevel(preferences)
+    : null;
+  if (extraStartingEnergyLevel) variantBundle.extraStartingEnergyLevel = extraStartingEnergyLevel;
   const generationPreferences = applyVariantGenerationOptions({
     ...preferences,
     generationAttempt: attempt,
     actFast,
     actFastMode,
+    extraStartingEnergyLevel,
     competitiveMode,
     payToWin,
     subsidizedStarts,
@@ -1005,6 +1012,7 @@ export async function createRandomCandidate(assets, preferences, attempt = 1, re
       ...effectiveVariantBundle,
       actFast,
       actFastMode,
+      extraStartingEnergyLevel,
       flagCount,
       recoveryRule,
       classicSharedDeck,
@@ -1241,6 +1249,7 @@ export async function createRandomCandidate(assets, preferences, attempt = 1, re
               ...effectiveVariantBundle,
               actFast,
               actFastMode,
+              extraStartingEnergyLevel,
               flagCount,
               classicSharedDeck,
               movingTargets
@@ -1826,6 +1835,7 @@ export async function createRandomCandidate(assets, preferences, attempt = 1, re
           ...generationPreferences,
           actFast,
           actFastMode,
+          extraStartingEnergyLevel,
           flagCount,
           recoveryRule,
           classicSharedDeck,
@@ -2217,6 +2227,7 @@ export async function createRandomCandidate(assets, preferences, attempt = 1, re
       ...effectiveVariantBundle,
       actFast,
       actFastMode,
+      extraStartingEnergyLevel,
       flagCount,
       recoveryRule,
       classicSharedDeck,
@@ -2358,6 +2369,7 @@ export async function createRandomCandidate(assets, preferences, attempt = 1, re
       playerCount: preferences.playerCount,
       actFast,
       actFastMode,
+      extraStartingEnergyLevel,
       payToWin: effectiveVariantBundle.payToWin,
       subsidizedStarts: effectiveVariantBundle.subsidizedStarts,
       noDocks: effectiveNoDocks,
@@ -2395,6 +2407,7 @@ export async function createRandomCandidate(assets, preferences, attempt = 1, re
         checkpointFloor: normalizeCheckpointFloor(generationPreferences.checkpointFloor),
         actFast,
         actFastMode,
+        extraStartingEnergyLevel,
         competitiveMode,
         payToWin: effectiveVariantBundle.payToWin,
         subsidizedStarts: effectiveVariantBundle.subsidizedStarts,

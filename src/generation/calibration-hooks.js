@@ -56,6 +56,7 @@ import { placeRebootTokens } from "./reboot-tokens.js";
 import { generationNow } from "./scheduling.js";
 import {
   chooseActFastMode,
+  chooseExtraStartingEnergyLevel,
   getCourseConflictingVariantIds,
   getMissingRequiredVariantIds,
   getVariantCourseUnavailabilityReason,
@@ -691,7 +692,8 @@ export const CALIBRATION_TOGGLE_VARIANT_IDS = Object.freeze([
   "cuttingFloor", "flamingOil", "repulsorOverdrive", "setToKill", "setToStun",
   "dynamicArchiving", "homeReboot", "hazardousFlags", "repairStations",
   "factoryRejects", "startupSpinUp", "lessForeshadowing", "classicSharedDeck",
-  "payToWin", "subsidizedStarts", "blankSpam"
+  "payToWin", "subsidizedStarts", "blankSpam", "extraUpgradeSlot", "stockBots",
+  "extraStartingEnergy"
 ]);
 const RECOVERY_RULE_BY_VARIANT = { dynamicArchiving: "dynamic_archiving", homeReboot: "home_reboot" };
 
@@ -744,6 +746,20 @@ export async function evaluateCalibrationVariantToggle(assets, scenario, toggle)
   toggled[toggle.variantId] = Boolean(toggle.on);
   if (toggle.variantId === "actFast") {
     toggled.actFastMode = toggle.on ? chooseActFastMode(scenario.preferences ?? {}) : null;
+  }
+  if (toggle.variantId === "extraStartingEnergy") {
+    const before = Number(snapshot.extraStartingEnergy ? snapshot.extraStartingEnergyLevel : 0) || 0;
+    toggled.extraStartingEnergyLevel = toggle.on
+      ? toggle.level ?? chooseExtraStartingEnergyLevel(scenario.preferences ?? {})
+      : null;
+    // A save keeps the starting Energy it was built with; move it by the change.
+    const saved = toggled.coursePreflight?.routeAwareBatteryScoring;
+    const change = (Number(toggled.extraStartingEnergyLevel) || 0) - before;
+    if (saved && change) {
+      for (const key of ["startingReserve", "referenceReserve"]) {
+        if (Number.isFinite(Number(saved[key]))) saved[key] = Math.max(0, Number(saved[key]) + change);
+      }
+    }
   }
   const recoveryRule = RECOVERY_RULE_BY_VARIANT[toggle.variantId];
   if (recoveryRule) {

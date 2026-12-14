@@ -3,14 +3,10 @@ import { tileKey } from "./board-geometry.js";
 import { REGISTER_COUNT } from "./constants.js";
 import { clamp } from "../shared/math.js";
 import {
-  ENERGY_GAIN_VALUE,
-  ENERGY_VALUE_STARTING_POINTS,
-  ENERGY_VALUE_TABLE_MAXIMA,
   ENERGY_VALUE_TABLE_MAX_ENERGY,
-  ENERGY_VALUE_TABLE_MAX_TURNS,
-  FREE_UPGRADE_INSTALL_VALUE,
-  UPGRADE_CARD_GAIN_VALUE
+  ENERGY_VALUE_TABLE_MAX_TURNS
 } from "./energy-value-table.js";
+import { getEnergyValueTables } from "./energy-value-tables.js";
 import { isRouteAwareBatteryScoringActive } from "./rule-options.js";
 
 // Pit stop (Transformers): the player picks twice (same allowed).
@@ -66,6 +62,13 @@ export const ROUTE_ENERGY_ECONOMY_DEFAULTS = Object.freeze({
   registersPerTurn: REGISTER_COUNT
 });
 
+// Extra starting Energy (variant batch 3): +1..+3 for every robot.
+export function getExtraStartingEnergy(options = {}) {
+  if (!options.extraStartingEnergy) return 0;
+  const level = Math.trunc(Number(options.extraStartingEnergyLevel));
+  return Number.isFinite(level) ? clamp(level, 1, 3) : 0;
+}
+
 export function getCourseStartingEnergy(options = {}) {
   const explicitStartingEnergy = Number(options.startingEnergy);
   if (Number.isFinite(explicitStartingEnergy)) {
@@ -75,7 +78,8 @@ export function getCourseStartingEnergy(options = {}) {
   return Math.max(
     0,
     ROUTE_ENERGY_ECONOMY_DEFAULTS.startingEnergy +
-      (Number.isFinite(startingEnergyDelta) ? Math.trunc(startingEnergyDelta) : 0)
+      (Number.isFinite(startingEnergyDelta) ? Math.trunc(startingEnergyDelta) : 0) +
+      getExtraStartingEnergy(options)
   );
 }
 
@@ -146,9 +150,10 @@ function getEnergyValueTableEnergyIndex(energy) {
 }
 
 // Energy values were built at a few starting Energies; interpolate between them.
-function getEnergyGainTableValue(raceTurns, startingEnergy, turn, received) {
-  const points = ENERGY_VALUE_STARTING_POINTS;
-  const rows = ENERGY_GAIN_VALUE[raceTurns];
+function getEnergyGainTableValue(raceTurns, startingEnergy, turn, received, options = {}) {
+  const tables = getEnergyValueTables(options);
+  const points = tables.ENERGY_VALUE_STARTING_POINTS;
+  const rows = tables.ENERGY_GAIN_VALUE[raceTurns];
   const index = getEnergyValueTableEnergyIndex(received);
   const start = clamp(Number(startingEnergy) || 0, points[0], points[points.length - 1]);
   let upper = 1;
@@ -168,7 +173,7 @@ export function getFlattenedRouteEnergyMarginalValueR(
   if (!raceTurns) return 0;
   const turn = getEnergyValueTableUpgradeTurn(absoluteActionCount, config);
   if (turn > raceTurns) return 0;
-  return getEnergyGainTableValue(raceTurns, config.startingEnergy, turn, energy);
+  return getEnergyGainTableValue(raceTurns, config.startingEnergy, turn, energy, options);
 }
 
 export function getFlattenedUnknownUpgradeCardValueR(
@@ -181,7 +186,7 @@ export function getFlattenedUnknownUpgradeCardValueR(
   if (!raceTurns) return 0;
   const turn = getEnergyValueTableUpgradeTurn(absoluteActionCount, config);
   if (turn > raceTurns) return 0;
-  return UPGRADE_CARD_GAIN_VALUE[raceTurns][turn][getEnergyValueTableEnergyIndex(energy)];
+  return getEnergyValueTables(options).UPGRADE_CARD_GAIN_VALUE[raceTurns][turn][getEnergyValueTableEnergyIndex(energy)];
 }
 
 export function getFlattenedFreeRandomUpgradeInstallValueR(
@@ -194,7 +199,7 @@ export function getFlattenedFreeRandomUpgradeInstallValueR(
   // Radioactive Waste installs at once, during the current turn.
   const turn = Math.floor(Math.max(0, Number(absoluteActionCount) || 0) / config.registersPerTurn) + 1;
   if (turn > raceTurns) return 0;
-  return FREE_UPGRADE_INSTALL_VALUE[raceTurns][turn];
+  return getEnergyValueTables(options).FREE_UPGRADE_INSTALL_VALUE[raceTurns][turn];
 }
 
 // The route's energy shadow counts Energy received so far, starting with the
@@ -274,6 +279,7 @@ export function getRouteEnergyDominanceBoundConfig(options = {}) {
   }
   const nonnegativeRegisterScore = Math.max(0, registerScore);
   // The largest values in the energy value table bound every single gain.
+  const ENERGY_VALUE_TABLE_MAXIMA = getEnergyValueTables(options).ENERGY_VALUE_TABLE_MAXIMA;
   const energyCubeScore = ENERGY_VALUE_TABLE_MAXIMA.energy * nonnegativeRegisterScore;
   const unknownCardScore = ENERGY_VALUE_TABLE_MAXIMA.card * nonnegativeRegisterScore;
   const freeInstallScore = ENERGY_VALUE_TABLE_MAXIMA.install * nonnegativeRegisterScore;

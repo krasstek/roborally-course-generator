@@ -255,6 +255,7 @@ export function serializeScenario(scenario) {
     ...Object.fromEntries(VARIANT_DEFINITIONS.map((variant) => [variant.id, Boolean(scenario[variant.id])])),
     actFast: scenario.actFast,
     actFastMode: scenario.actFastMode,
+    extraStartingEnergyLevel: scenario.extraStartingEnergyLevel ?? null,
     competitiveMode: scenario.competitiveMode,
     payToWin: scenario.payToWin,
     subsidizedStarts: Boolean(scenario.subsidizedStarts),
@@ -486,6 +487,7 @@ export function buildSavedScenarioPresentationShell(assets, snapshot, status = "
     playerCount: snapshot.preferences.playerCount,
     actFast: Boolean(snapshot.actFast),
     actFastMode: snapshot.actFastMode ?? null,
+    extraStartingEnergyLevel: snapshot.extraStartingEnergyLevel ?? null,
     competitiveMode: Boolean(snapshot.competitiveMode),
     payToWin: Boolean(snapshot.payToWin),
     subsidizedStarts: Boolean(snapshot.subsidizedStarts),
@@ -550,6 +552,7 @@ export function buildSavedScenarioPresentationShell(assets, snapshot, status = "
       overlayMode: normalizeOverlayMode(snapshot.preferences.overlayMode),
       actFast: Boolean(snapshot.actFast),
       actFastMode: snapshot.actFastMode ?? null,
+      extraStartingEnergyLevel: snapshot.extraStartingEnergyLevel ?? null,
       competitiveMode: Boolean(snapshot.competitiveMode),
       payToWin: Boolean(snapshot.payToWin),
       subsidizedStarts: Boolean(snapshot.subsidizedStarts),
@@ -831,6 +834,7 @@ export async function hydrateScenarioFromSnapshot(assets, snapshot, control = {}
   const pieceMap = applySquareSwapsToPieceMap(assets.pieceMap, snapshot);
   const actFast = Boolean(snapshot.actFast);
   const actFastMode = snapshot.actFastMode ?? null;
+  const extraStartingEnergyLevel = snapshot.extraStartingEnergyLevel ?? null;
   const recoveryRule = snapshot.recoveryRule ?? "reboot_tokens";
   const competitiveMode = Boolean(snapshot.competitiveMode);
   const payToWin = Boolean(snapshot.payToWin);
@@ -866,6 +870,7 @@ export async function hydrateScenarioFromSnapshot(assets, snapshot, control = {}
     // Archiving through the recovery rule.
     dynamicArchiving: Boolean(snapshot.dynamicArchiving ?? recoveryRule === "dynamic_archiving"),
     actFastMode,
+    extraStartingEnergyLevel,
     recoveryRule,
     homeReboot
   });
@@ -1168,6 +1173,7 @@ export async function hydrateScenarioFromSnapshot(assets, snapshot, control = {}
     ...snapshot.preferences,
     actFast,
     actFastMode,
+    extraStartingEnergyLevel,
     recoveryRule,
     flagCount: playableCheckpoints.length,
     classicSharedDeck,
@@ -1301,6 +1307,7 @@ export async function hydrateScenarioFromSnapshot(assets, snapshot, control = {}
     playerCount: snapshot.preferences.playerCount,
     actFast,
     actFastMode,
+    extraStartingEnergyLevel,
     competitiveMode,
     payToWin,
     subsidizedStarts,
@@ -1364,6 +1371,7 @@ export async function hydrateScenarioFromSnapshot(assets, snapshot, control = {}
       overlayMode: normalizeOverlayMode(snapshot.preferences.overlayMode),
       actFast,
       actFastMode,
+      extraStartingEnergyLevel,
       competitiveMode,
       payToWin,
       subsidizedStarts,

@@ -176,6 +176,8 @@ export function summarizeUpgradeCourseFeatures(tileMap, startAnalyses, options =
     driftDeck: Boolean(options.driftDeck),
     lessDeadly: Boolean(options.lessDeadlyGame),
     rebootTokens: options.recoveryRule === "reboot_tokens",
+    // Stock Bots: one-use cards only (energy-value-tables.js picks its table).
+    stockBots: Boolean(options.stockBots),
     // Share of the routes' registers on a board with a reboot token (null when
     // the board layout is not known: treated as every board having one).
     rebootTokenShare: options.recoveryRule === "reboot_tokens" && (options.boardRects ?? []).length && sums.placed

@@ -5,11 +5,9 @@ import {
 } from "./energy-economy.js";
 import {
   ENERGY_VALUE_TABLE_MAX_ENERGY,
-  ENERGY_VALUE_TABLE_MAX_TURNS,
-  UPGRADE_DRAW_EVENT_RATE,
-  UPGRADE_INSTALL_EVENT_RATE,
-  UPGRADE_VALUE_BY_STARTING_ENERGY
+  ENERGY_VALUE_TABLE_MAX_TURNS
 } from "./energy-value-table.js";
+import { getEnergyValueTables } from "./energy-value-tables.js";
 import { getRebootEndedAbsoluteActions, getTransitionAbsoluteAction } from "./reboot-recovery.js";
 import { clamp } from "../shared/math.js";
 import { summarizeRegisterEquivalentLedger } from "./route-evaluation.js";
@@ -64,7 +62,8 @@ export function getFixedRoutePricingEconomySignature(options = {}) {
     config.registersPerTurn,
     Number(options.routeEnergyHorizonTurns) || 0,
     options.upgradeWorld ? 1 : 0,
-    options.lighterGame ? 1 : 0
+    options.lighterGame ? 1 : 0,
+    options.stockBots ? "stock" : options.extraUpgradeSlot ? "slot4" : "std"
   ].join(":");
 }
 
@@ -97,7 +96,7 @@ export function evaluateRouteStartingEconomyPotentialR(tileMap, route, options =
     return 0;
   }
   const startingEnergy = clamp(Math.floor(config.startingEnergy), 0, config.maxEnergy);
-  let potential = UPGRADE_VALUE_BY_STARTING_ENERGY[raceTurns][
+  let potential = getEnergyValueTables(options).UPGRADE_VALUE_BY_STARTING_ENERGY[raceTurns][
     Math.min(startingEnergy, ENERGY_VALUE_TABLE_MAX_ENERGY)
   ];
   let reserve = startingEnergy;
@@ -172,8 +171,9 @@ export function summarizeFixedRouteUpgradeEconomyActivity(
     1,
     ENERGY_VALUE_TABLE_MAX_TURNS
   );
-  const drawRows = UPGRADE_DRAW_EVENT_RATE[raceTurns];
-  const installRows = UPGRADE_INSTALL_EVENT_RATE[raceTurns];
+  const tables = getEnergyValueTables(options);
+  const drawRows = tables.UPGRADE_DRAW_EVENT_RATE[raceTurns];
+  const installRows = tables.UPGRADE_INSTALL_EVENT_RATE[raceTurns];
   const registersPerTurn = config.registersPerTurn;
   let received = clamp(Math.floor(config.startingEnergy), 0, config.maxEnergy);
   let drawEvents = 0;

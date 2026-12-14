@@ -99,6 +99,11 @@ export const ROUTE_RULE_BOOLEAN_KEYS = Object.freeze([
   "batteryOvercharge",
   "missileBanks",
   "blankSpam",
+  // Upgrade rules pick the Energy value table (energy-value-tables.js) and the
+  // starting Energy (energy-economy.js).
+  "extraUpgradeSlot",
+  "stockBots",
+  "extraStartingEnergy",
   // Ramp rules change movement (movement.js).
   "steepRamps",
   "turboRamps"
@@ -111,6 +116,7 @@ export const ROUTE_ECONOMY_RAW_KEYS = Object.freeze([
   "routeEnergyReferenceReserve",
   "startingEnergy",
   "startingEnergyDelta",
+  "extraStartingEnergyLevel",
   "startingUpgradeCards",
   "startingUpgradeCardDelta",
   "maxEnergy",

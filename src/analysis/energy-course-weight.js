@@ -24,7 +24,7 @@
 // start pricing, which already combine route and traffic RE, use the multiplier
 // (applied to the Energy line of the RE ledger). The features reuse the traffic
 // pair profiles (cached), so this costs a few tens of milliseconds per course.
-import { ENERGY_VALUE_DECK_FIT } from "./energy-value-table.js";
+import { getEnergyValueTables } from "./energy-value-tables.js";
 import { summarizeUpgradeCourseFeatures } from "./upgrade-course-features.js";
 import {
   getUpgradeCardCourseShare,
@@ -41,8 +41,8 @@ import { clamp } from "../shared/math.js";
 export const ENERGY_COURSE_MULTIPLIER_RANGE = Object.freeze([0.5, 2]);
 
 // Energy's worth relative to the average course and base deck.
-export function getEnergyDeckMultiplier(summary) {
-  const fit = ENERGY_VALUE_DECK_FIT;
+export function getEnergyDeckMultiplier(summary, options = {}) {
+  const fit = getEnergyValueTables(options).ENERGY_VALUE_DECK_FIT;
   if (!summary || !(summary.valuePerEnergy > 0) || !(summary.cards > 0)) return 1;
   const multiplier = Math.pow(summary.valuePerEnergy / fit.valuePerEnergyReference, fit.a) *
     Math.pow(summary.cards / fit.cardsReference, fit.b);
@@ -59,7 +59,7 @@ export const UPGRADE_DROP_MAX_GROUPS = 3;
 export function getUpgradeDropAdvice(deck, features, bar = UPGRADE_DROP_BAR) {
   if (!features || !deck?.length) return [];
   const fullSummary = getUpgradeDeckSummary(deck);
-  const full = getEnergyDeckMultiplier(fullSummary);
+  const full = getEnergyDeckMultiplier(fullSummary, features);
   const groups = new Map();
   for (const entry of deck) {
     const course = getUpgradeCardCourseShare(entry.card, features);
@@ -71,7 +71,8 @@ export function getUpgradeDropAdvice(deck, features, bar = UPGRADE_DROP_BAR) {
     groups.set(course.group, group);
   }
   const gainWithout = (entries) => getEnergyDeckMultiplier(
-    getUpgradeDeckSummary(deck.filter((entry) => !entries.includes(entry)))
+    getUpgradeDeckSummary(deck.filter((entry) => !entries.includes(entry))),
+    features
   ) - full;
   const names = (entries) => entries.map((entry) => entry.card.name);
   const lines = [];
@@ -114,16 +115,18 @@ export function summarizeEnergyCourseWeight(tileMap, startAnalyses, options = {}
     return { weight: 1, multiplier: 1, measured: false };
   }
   const sets = getUpgradeDeckSets(options);
-  const fullDeck = getUpgradeDeckCourseValues(features, sets);
+  // Stock Bots: only the one-use cards are in the game (its own table and deck fit).
+  const fullDeck = getUpgradeDeckCourseValues(features, sets)
+    .filter((entry) => !options.stockBots || entry.card.kind === "oneUse");
   // Upgrade Deck Tips off (preferences.js normalizeUpgradeDeckTips): full deck.
   const tipsOn = options.upgradeDeckTips !== false && options.upgradeDeckTips !== "off";
   const drops = tipsOn ? getUpgradeDropAdvice(fullDeck, features) : [];
   const dropped = new Set(drops.flatMap((advice) => advice.cards));
   const deck = fullDeck.filter((entry) => !dropped.has(entry.card.name));
   const summary = getUpgradeDeckSummary(deck);
-  const multiplier = getEnergyDeckMultiplier(summary);
+  const multiplier = getEnergyDeckMultiplier(summary, options);
   return {
-    weight: Number((summary.valuePerEnergy / ENERGY_VALUE_DECK_FIT.valuePerEnergyReference).toFixed(4)),
+    weight: Number((summary.valuePerEnergy / getEnergyValueTables(options).ENERGY_VALUE_DECK_FIT.valuePerEnergyReference).toFixed(4)),
     multiplier: Number(multiplier.toFixed(4)),
     measured: true,
     sets,
@@ -132,6 +135,6 @@ export function summarizeEnergyCourseWeight(tileMap, startAnalyses, options = {}
     features,
     deck,
     drops,
-    multiplierWithoutDrops: Number(getEnergyDeckMultiplier(getUpgradeDeckSummary(fullDeck)).toFixed(4))
+    multiplierWithoutDrops: Number(getEnergyDeckMultiplier(getUpgradeDeckSummary(fullDeck), options).toFixed(4))
   };
 }

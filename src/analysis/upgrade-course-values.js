@@ -189,7 +189,9 @@ function usualFeatures(features) {
 function baseDeckUsualValuePerEnergy(features) {
   let value = baseDeckUsualCache.get(features);
   if (value === undefined) {
-    value = getUpgradeDeckSummary(getUpgradeDeckCourseValues(usualFeatures(features), ["base"])).valuePerEnergy;
+    // Stock Bots: the base deck's one-use cards (the only ones in the game).
+    value = getUpgradeDeckSummary(getUpgradeDeckCourseValues(usualFeatures(features), ["base"])
+      .filter((entry) => !features.stockBots || entry.card.kind === "oneUse")).valuePerEnergy;
     baseDeckUsualCache.set(features, value);
   }
   return value;

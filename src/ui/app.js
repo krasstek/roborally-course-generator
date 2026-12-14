@@ -44,7 +44,8 @@ import {
   applyPreferencesToControls,
   closeOptionalRulesDialog,
   closeVariantPicker,
-  cycleActFastControlChoice,
+  cycleLevelledControlChoice,
+  isLevelledVariant,
   cycleBoardSpreadControl,
   cycleCheckpointFloorControl,
   cycleUpgradeDeckTipsControl,
@@ -648,8 +649,8 @@ function handleOptionalRuleControlClick(event) {
     return;
   }
 
-  if (button.dataset.variantId === "actFast") {
-    cycleActFastControlChoice();
+  if (isLevelledVariant(button.dataset.variantId)) {
+    cycleLevelledControlChoice(button.dataset.variantId);
     return;
   }
 

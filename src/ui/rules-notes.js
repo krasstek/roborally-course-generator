@@ -10,7 +10,7 @@ import { countFeatureTypeInTileMap } from "../generation/board-profile.js";
 import { getPlayableCheckpoints } from "../generation/checkpoints.js";
 import { isMiniOverlayPiece } from "../generation/layout-geometry.js";
 import { DEFAULT_STARTING_ENERGY } from "../generation/config.js";
-import { ACT_FAST_MODE_IDS, formatActFastMode } from "../generation/preferences.js";
+import { ACT_FAST_MODE_IDS, formatActFastMode, formatExtraStartingEnergyLevel } from "../generation/preferences.js";
 import {
   getCourseConflictingVariantIds,
   getVariantPreferenceState,
@@ -266,6 +266,18 @@ export function getVariantImpactSummary(scenario) {
         addIdle(entry.id, `no ${entry.many} on this course`);
       }
     }
+  }
+  if (scenario.blankSpam) {
+    addImpact("blankSpam");
+  }
+  if (scenario.extraUpgradeSlot) {
+    addImpact("extraUpgradeSlot");
+  }
+  if (scenario.stockBots) {
+    addImpact("stockBots");
+  }
+  if (scenario.extraStartingEnergy) {
+    addImpact("extraStartingEnergy", formatExtraStartingEnergyLevel(scenario.extraStartingEnergyLevel));
   }
   if (scenario.setToKill) {
     addImpact("setToKill");
@@ -949,6 +961,25 @@ export function updateRulesNote(scenario) {
     notes.push("Repulsor Overdrive: repulsors push robots twice the full distance of the triggering Move card.");
   }
 
+  if (scenario.blankSpam) {
+    notes.push("Blank SPAM: a played SPAM card is blank. Do not replace it with the top card of your deck; your robot does not move in that register, but board elements still act.");
+  }
+
+  if (scenario.extraUpgradeSlot) {
+    notes.push("Extra Upgrade Slot: each robot may have up to 4 permanent upgrades installed instead of 3.");
+  }
+
+  if (scenario.stockBots) {
+    notes.push("Stock Bots: remove the permanent upgrade cards from the upgrade deck before the game; robots use only temporary upgrades.");
+  }
+
+  if (scenario.extraStartingEnergy) {
+    const extra = Math.trunc(Number(scenario.extraStartingEnergyLevel));
+    notes.push(extra >= 1 && extra <= 3
+      ? `Extra Starting Energy: each robot starts with ${extra} more Energy than usual.`
+      : "Extra Starting Energy: each robot starts with more Energy than usual.");
+  }
+
   for (const entry of [...SQUARE_SWAP_IMPACT, ...RAMP_RULE_IMPACT]) {
     if (scenario[entry.id]) {
       const variant = getVariantDefinition(entry.id);
@@ -1115,6 +1146,8 @@ export function describeAllowedVariants(preferences = {}) {
       variants.push(`${label} (${formatActFastMode(preferences.actFastMode)})`);
     } else if (id === "actFast" && normalized === "forced") {
       variants.push(`${label} (Must; random timer mode)`);
+    } else if (id === "extraStartingEnergy" && normalized === "forced") {
+      variants.push(`${label} (Must; ${formatExtraStartingEnergyLevel(preferences.extraStartingEnergyLevel)})`);
     } else {
       variants.push(`${label} (${getVariantStateCopy(id, normalized).label})`);
     }

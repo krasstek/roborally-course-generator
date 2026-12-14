@@ -428,6 +428,9 @@ const NEUTRAL_VARIANT_CHANCE = Object.freeze({
   batteryOvercharge: 0.1,
   missileBanks: 0.1,
   blankSpam: 0.1,
+  extraUpgradeSlot: 0.1,
+  stockBots: 0.1,
+  extraStartingEnergy: 0.1,
   steepRamps: 0.1,
   turboRamps: 0.1,
   repulsorOverdrive: 0.03,
@@ -566,7 +569,18 @@ export function isVariantExplicitlyForced(preferences = {}, variantId) {
   if (isVariantForced(preferences, variantId)) {
     return true;
   }
-  return variantId === "actFast" && Boolean(preferences.actFastMode);
+  return (variantId === "actFast" && Boolean(preferences.actFastMode)) ||
+    (variantId === "extraStartingEnergy" && Boolean(preferences.extraStartingEnergyLevel));
+}
+
+// Extra starting Energy's level: the chosen level under Must, otherwise +1..+3
+// at random (uniform; difficulty is matched by the course, not the level).
+export function chooseExtraStartingEnergyLevel(preferences = {}) {
+  const fixed = Math.trunc(Number(preferences.extraStartingEnergyLevel));
+  if (fixed >= 1 && fixed <= 3 && getVariantPreferenceState(preferences, "extraStartingEnergy") === "forced") {
+    return fixed;
+  }
+  return sample([1, 2, 3]);
 }
 
 export function chooseActFastMode(preferences = {}) {

@@ -1846,6 +1846,7 @@ function formatVariantUsedForSummary(scenario, variantId) {
   if (variantId === "dynamicArchiving") return scenario.recoveryRule === "dynamic_archiving" ? "yes" : "no";
   if (variantId === "homeReboot") return scenario.recoveryRule === "home_reboot" ? "yes" : "no";
   if (variantId === "actFast") return scenario.actFast ? scenario.actFastMode ?? "yes" : "no";
+  if (variantId === "extraStartingEnergy") return scenario.extraStartingEnergy ? `yes (+${scenario.extraStartingEnergyLevel ?? "?"})` : "no";
   if (variantId === "noDocks") {
     if (!scenario.noDocks) return "no";
     if (scenario.noDockEdges?.length) {

@@ -4,14 +4,15 @@ import { cachedAssets } from "../generation/assets.js";
 import { normalizeGenerationMode } from "../generation/generation-modes.js";
 import { getAvailableOverlayIds, getAvailableOverlayKinds } from "../generation/overlays.js";
 import {
-  ACT_FAST_CONTROL_CHOICES,
   ACT_FAST_MODE_IDS,
   BOARD_SPREAD_CHOICES,
+  LEVELLED_VARIANT_CONTROLS,
   OVERLAY_MODES,
   OVERLAY_MODE_CYCLE,
   OVERLAY_REBOOT_MODES,
   CHECKPOINT_FLOOR_MODES,
   formatActFastMode,
+  formatExtraStartingEnergyLevel,
   formatExpansionName,
   applyBoardSpreadChoice,
   formatOverlayMode,
@@ -597,68 +598,112 @@ export function createCheckpointFloorRow(options = {}) {
   return rowEl;
 }
 
-export function normalizeActFastControlChoice(choice, variantState = null, mode = null) {
-  if (ACT_FAST_CONTROL_CHOICES.some((entry) => entry.id === choice)) {
+// Rules whose control cycles through levels (Act Fast, Extra Starting Energy;
+// preferences.js LEVELLED_VARIANT_CONTROLS). The button keeps the choice id and
+// the fixed level in data-level-choice / data-level-mode.
+function getLevelledControlDef(variantId) {
+  return LEVELLED_VARIANT_CONTROLS[variantId] ?? null;
+}
+
+function findLevelledChoiceByMode(def, mode) {
+  if (mode === null || mode === undefined || mode === "") return null;
+  return def.choices.find((entry) => entry.mode !== null && String(entry.mode) === String(mode)) ?? null;
+}
+
+export function normalizeLevelledControlChoice(variantId, choice, variantState = null, mode = null) {
+  const def = getLevelledControlDef(variantId);
+  if (def.choices.some((entry) => entry.id === choice)) {
     return choice;
   }
-  if (mode && ACT_FAST_MODE_IDS.has(mode)) {
-    return mode;
+  const byMode = findLevelledChoiceByMode(def, mode);
+  if (byMode) {
+    return byMode.id;
   }
   const normalizedState = normalizeVariantState(variantState);
   if (normalizedState === "forced") return "forced_random";
   return normalizedState === "allowed" ? "allowed" : "off";
 }
 
-export function getActFastControlChoice(buttonEl = null) {
-  const button = buttonEl ?? document.getElementById(VARIANT_CONTROL_IDS.actFast);
-  return normalizeActFastControlChoice(
-    button?.dataset.actFastChoice,
+export function getLevelledControlChoice(variantId, buttonEl = null) {
+  const button = buttonEl ?? document.getElementById(VARIANT_CONTROL_IDS[variantId]);
+  return normalizeLevelledControlChoice(
+    variantId,
+    button?.dataset.levelChoice,
     button?.dataset.state,
-    button?.dataset.actFastMode
+    button?.dataset.levelMode
   );
 }
 
-export function getActFastModeFromControls() {
-  const button = document.getElementById(VARIANT_CONTROL_IDS.actFast);
-  const mode = button?.dataset.actFastMode ?? null;
-  return ACT_FAST_MODE_IDS.has(mode) ? mode : null;
+// The fixed level of the primary control (null unless a fixed Must level).
+export function getLevelledModeFromControls(variantId) {
+  const def = getLevelledControlDef(variantId);
+  const choiceId = getLevelledControlChoice(variantId);
+  return def.choices.find((entry) => entry.id === choiceId)?.mode ?? null;
 }
 
-export function setActFastControlChoice(choice, buttonEl = null) {
-  const normalizedChoice = normalizeActFastControlChoice(choice);
-  const choiceDef = ACT_FAST_CONTROL_CHOICES.find((entry) => entry.id === normalizedChoice) ?? ACT_FAST_CONTROL_CHOICES[0];
+export function setLevelledControlChoice(variantId, choice, buttonEl = null) {
+  const def = getLevelledControlDef(variantId);
+  const normalizedChoice = normalizeLevelledControlChoice(variantId, choice);
+  const choiceDef = def.choices.find((entry) => entry.id === normalizedChoice) ?? def.choices[0];
   const targets = buttonEl
     ? [buttonEl]
-    : Array.from(document.querySelectorAll('[data-variant-id="actFast"]'));
+    : Array.from(document.querySelectorAll(`[data-variant-id="${variantId}"]`));
   targets.forEach((button) => {
     button.dataset.state = choiceDef.variantState;
-    button.dataset.actFastChoice = choiceDef.id;
-    if (choiceDef.mode) {
-      button.dataset.actFastMode = choiceDef.mode;
+    button.dataset.levelChoice = choiceDef.id;
+    if (choiceDef.mode !== null) {
+      button.dataset.levelMode = String(choiceDef.mode);
     } else {
-      delete button.dataset.actFastMode;
+      delete button.dataset.levelMode;
     }
     button.textContent = choiceDef.shortLabel;
     button.title = choiceDef.label;
-    button.setAttribute("aria-label", `Act Fast: ${choiceDef.label}`);
+    button.setAttribute("aria-label", `${def.label}: ${choiceDef.label}`);
   });
 }
 
-export function cycleActFastControlChoice() {
-  const current = getActFastControlChoice();
-  const currentIndex = ACT_FAST_CONTROL_CHOICES.findIndex((entry) => entry.id === current);
-  const next = ACT_FAST_CONTROL_CHOICES[(currentIndex + 1) % ACT_FAST_CONTROL_CHOICES.length];
-  setActFastControlChoice(next.id);
+export function cycleLevelledControlChoice(variantId) {
+  const def = getLevelledControlDef(variantId);
+  const current = getLevelledControlChoice(variantId);
+  const currentIndex = def.choices.findIndex((entry) => entry.id === current);
+  const next = def.choices[(currentIndex + 1) % def.choices.length];
+  setLevelledControlChoice(variantId, next.id);
   if (next.variantState === "forced") {
-    getConflictingVariantIds("actFast").forEach((conflictId) => {
+    getConflictingVariantIds(variantId).forEach((conflictId) => {
       if (getVariantControlState(conflictId) === "forced") {
         setVariantControlState(conflictId, "off");
-        showToast(`${getVariantDefinitionLabel(conflictId)} was turned off because Act Fast is fixed.`);
+        showToast(`${getVariantDefinitionLabel(conflictId)} was turned off because ${def.label} is fixed.`);
       }
     });
   }
   updateVariantAvailability();
   updateVariantSummary();
+}
+
+export function isLevelledVariant(variantId) {
+  return Boolean(getLevelledControlDef(variantId));
+}
+
+// Act Fast names kept for existing callers.
+export function normalizeActFastControlChoice(choice, variantState = null, mode = null) {
+  return normalizeLevelledControlChoice("actFast", choice, variantState, mode);
+}
+
+export function getActFastControlChoice(buttonEl = null) {
+  return getLevelledControlChoice("actFast", buttonEl);
+}
+
+export function getActFastModeFromControls() {
+  const mode = getLevelledModeFromControls("actFast");
+  return ACT_FAST_MODE_IDS.has(mode) ? mode : null;
+}
+
+export function setActFastControlChoice(choice, buttonEl = null) {
+  setLevelledControlChoice("actFast", choice, buttonEl);
+}
+
+export function cycleActFastControlChoice() {
+  cycleLevelledControlChoice("actFast");
 }
 
 export function createVariantRuleRow(variant, options = {}) {
@@ -703,9 +748,9 @@ export function createVariantRuleRow(variant, options = {}) {
   }
 
   rowEl.append(nameWrapEl, buttonEl);
-  if (variant.id === "actFast") {
-    const primary = document.getElementById(VARIANT_CONTROL_IDS.actFast);
-    setActFastControlChoice(primary ? getActFastControlChoice(primary) : variant.defaultState, buttonEl);
+  if (getLevelledControlDef(variant.id)) {
+    const primary = document.getElementById(VARIANT_CONTROL_IDS[variant.id]);
+    setLevelledControlChoice(variant.id, primary ? getLevelledControlChoice(variant.id, primary) : variant.defaultState, buttonEl);
   } else {
     setVariantControlState(variant.id, options.mirror ? getVariantControlState(variant.id) : variant.defaultState, buttonEl);
   }
@@ -873,7 +918,7 @@ export function updateVariantSummary() {
     let selectedCount = enabled.length;
 
     {
-      summaryEl.title = states.map((entry) => `${entry.label}: ${entry.id === "actFast" && getActFastModeFromControls() ? formatActFastMode(getActFastModeFromControls()) : getVariantStateCopy(entry.id, entry.state).label}`).join(", ");
+      summaryEl.title = states.map((entry) => `${entry.label}: ${entry.id === "actFast" && getActFastModeFromControls() ? formatActFastMode(getActFastModeFromControls()) : entry.id === "extraStartingEnergy" && getLevelledModeFromControls("extraStartingEnergy") ? formatExtraStartingEnergyLevel(getLevelledModeFromControls("extraStartingEnergy")) : getVariantStateCopy(entry.id, entry.state).label}`).join(", ");
     }
     summaryEl.textContent = `${selectedCount} selected`;
 
@@ -985,13 +1030,15 @@ export function getVariantControlState(variantId) {
 
 export function setVariantControlState(variantId, state, buttonEl = null) {
   const normalized = normalizeVariantState(state);
-  if (variantId === "actFast") {
+  const levelled = getLevelledControlDef(variantId);
+  if (levelled) {
     if (normalized === "off" || normalized === "allowed") {
-      setActFastControlChoice(normalized, buttonEl);
+      setLevelledControlChoice(variantId, normalized, buttonEl);
       return;
     }
-    const currentChoice = getActFastControlChoice(buttonEl);
-    setActFastControlChoice(ACT_FAST_MODE_IDS.has(currentChoice) ? currentChoice : "forced_random", buttonEl);
+    const currentChoice = getLevelledControlChoice(variantId, buttonEl);
+    const keepsLevel = levelled.choices.some((entry) => entry.id === currentChoice && entry.mode !== null);
+    setLevelledControlChoice(variantId, keepsLevel ? currentChoice : "forced_random", buttonEl);
     return;
   }
 
@@ -1077,6 +1124,7 @@ export function getPreferencesFromControls() {
     checkpointFloor: normalizeCheckpointFloor(document.getElementById("checkpoint-floor")?.value),
     upgradeDeckTips: normalizeUpgradeDeckTips(document.getElementById("upgrade-deck-tips")?.value ?? pendingUpgradeDeckTips),
     actFastMode: getActFastModeFromControls(),
+    extraStartingEnergyLevel: getLevelledModeFromControls("extraStartingEnergy"),
     selectedExpansions: {
       roborally: document.getElementById("expansion-roborally").checked,
       "rr-dice": document.getElementById("expansion-rr-dice").checked,
@@ -1151,20 +1199,21 @@ export function applyPreferencesToControls(preferences) {
   document.getElementById("expansion-transformers").checked = normalizedPreferences.selectedExpansions?.["transformers"] ?? false;
   document.getElementById("expansion-rr-2016").checked = normalizedPreferences.selectedExpansions?.["rr-2016"] ?? false;
   VARIANT_DEFINITIONS.forEach((variant) => {
-    if (variant.id === "actFast") {
+    if (getLevelledControlDef(variant.id)) {
       return;
     }
     const state = getVariantPreferenceState(normalizedPreferences, variant.id);
     // Layout preferences have no Must: a saved Must reads as Yes.
     setVariantControlState(variant.id, isLayoutPreferenceVariant(variant) && state === "forced" ? "allowed" : state);
   });
-  const actFastState = getVariantPreferenceState(normalizedPreferences, "actFast");
-  const actFastChoice = actFastState === "forced"
-    ? (ACT_FAST_MODE_IDS.has(normalizedPreferences.actFastMode) ? normalizedPreferences.actFastMode : "forced_random")
-    : actFastState === "allowed"
-      ? "allowed"
-      : "off";
-  setActFastControlChoice(actFastChoice);
+  // Levelled rules (Act Fast, Extra Starting Energy): a fixed level only under Must.
+  Object.entries(LEVELLED_VARIANT_CONTROLS).forEach(([variantId, def]) => {
+    const state = getVariantPreferenceState(normalizedPreferences, variantId);
+    const fixed = state === "forced"
+      ? findLevelledChoiceByMode(def, normalizedPreferences[def.preferenceKey])
+      : null;
+    setLevelledControlChoice(variantId, fixed ? fixed.id : state === "forced" ? "forced_random" : state === "allowed" ? "allowed" : "off");
+  });
   updateExpansionSummary();
 
   if (relaxedIds.length) {
@@ -1315,10 +1364,11 @@ export function updateVariantAvailability() {
         delete button.dataset.unavailableReason;
         button.classList.remove("unavailable");
         button.removeAttribute("aria-disabled");
-        if (variant.id === "actFast") {
-          const choiceDef = ACT_FAST_CONTROL_CHOICES.find((entry) => entry.id === getActFastControlChoice(button)) ?? ACT_FAST_CONTROL_CHOICES[0];
+        const levelled = getLevelledControlDef(variant.id);
+        if (levelled) {
+          const choiceDef = levelled.choices.find((entry) => entry.id === getLevelledControlChoice(variant.id, button)) ?? levelled.choices[0];
           button.title = choiceDef.label;
-          button.setAttribute("aria-label", `Act Fast: ${choiceDef.label}`);
+          button.setAttribute("aria-label", `${levelled.label}: ${choiceDef.label}`);
         } else {
           button.title = getVariantStateCopy(variant.id, button.dataset.state ?? variant.defaultState).label;
           button.setAttribute("aria-label", `${variant.label}: ${button.title}`);
