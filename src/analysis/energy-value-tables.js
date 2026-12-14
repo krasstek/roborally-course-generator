@@ -14,9 +14,15 @@
 // player installs at most one card a turn and a weak fourth permanent takes the
 // place of a temporary or a better replacement (study 2026-12-14,
 // calibration-output/studies/2026-12-14-upgrade-rules/).
-import * as standardTables from "./energy-value-table.js";
-import * as stockBotsTables from "./energy-value-table-stock-bots.js";
+import * as standardModule from "./energy-value-table.js";
+import * as stockBotsModule from "./energy-value-table-stock-bots.js";
 
-export function getEnergyValueTables(options = {}) {
-  return options?.stockBots ? stockBotsTables : standardTables;
+// Plain objects built once: this runs on every Energy valuation in route search,
+// where reading through a module namespace object cost about 2% of generation.
+const toPlain = (module) => Object.freeze({ ...module });
+const STANDARD_TABLES = toPlain(standardModule);
+const STOCK_BOTS_TABLES = toPlain(stockBotsModule);
+
+export function getEnergyValueTables(options) {
+  return options?.stockBots ? STOCK_BOTS_TABLES : STANDARD_TABLES;
 }

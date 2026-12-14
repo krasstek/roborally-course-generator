@@ -99,11 +99,6 @@ export const ROUTE_RULE_BOOLEAN_KEYS = Object.freeze([
   "batteryOvercharge",
   "missileBanks",
   "blankSpam",
-  // Upgrade rules pick the Energy value table (energy-value-tables.js) and the
-  // starting Energy (energy-economy.js).
-  "extraUpgradeSlot",
-  "stockBots",
-  "extraStartingEnergy",
   // Ramp rules change movement (movement.js).
   "steepRamps",
   "turboRamps"
@@ -116,6 +111,12 @@ export const ROUTE_ECONOMY_RAW_KEYS = Object.freeze([
   "routeEnergyReferenceReserve",
   "startingEnergy",
   "startingEnergyDelta",
+  // Upgrade rules pick the Energy value table (energy-value-tables.js) and the
+  // starting Energy (energy-economy.js). Economy keys only: the tile penalty
+  // copies the route rule keys on every element, so they stay out of that list.
+  "extraUpgradeSlot",
+  "stockBots",
+  "extraStartingEnergy",
   "extraStartingEnergyLevel",
   "startingUpgradeCards",
   "startingUpgradeCardDelta",
