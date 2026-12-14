@@ -1,14 +1,14 @@
 {
  "note": "Written by scripts/build-upgrade-variant-prices.mjs; do not edit by hand. Ratios of damage prices to the standard rules (held: kept at 1 until the damage model review).",
- "routes": 417,
+ "routes": 422,
  "standardPerRoute": {
-  "taken": 9.349,
-  "board": 3.845,
-  "laserHit": 5.504
+  "taken": 9.612,
+  "board": 4.125,
+  "laserHit": 5.487
  },
  "variants": {
   "moreDeadlyGame": {
-   "taken": 1.046,
+   "taken": 1.044,
    "laserHit": 0.991,
    "damage": 0.991,
    "held": false
@@ -25,26 +25,26 @@
    }
   },
   "criticalSpam": {
-   "taken": 1.73,
-   "laserHit": 1.801,
-   "damage": 1.801,
+   "taken": 1.735,
+   "laserHit": 1.812,
+   "damage": 1.812,
    "held": false
   },
   "criticalHaywire": {
    "taken": 1.056,
-   "laserHit": 1.078,
-   "damage": 1.078,
+   "laserHit": 1.079,
+   "damage": 1.079,
    "held": false
   },
   "setToKill": {
-   "taken": 1.603,
-   "laserHit": 2.025,
+   "taken": 1.589,
+   "laserHit": 2.031,
    "damage": 1,
    "held": false
   },
   "setToStun": {
-   "taken": 0.557,
-   "laserHit": 0.247,
+   "taken": 0.57,
+   "laserHit": 0.246,
    "damage": 1,
    "held": false
   },
@@ -54,9 +54,9 @@
    "damage": 1,
    "held": true,
    "measured": {
-    "taken": 0.994,
-    "laserHit": 1.01,
-    "damage": 1.01
+    "taken": 0.997,
+    "laserHit": 1.013,
+    "damage": 1.013
    }
   },
   "lessForeshadowing": {
@@ -65,9 +65,9 @@
    "damage": 1,
    "held": true,
    "measured": {
-    "taken": 0.925,
-    "laserHit": 0.972,
-    "damage": 0.972
+    "taken": 0.927,
+    "laserHit": 0.974,
+    "damage": 0.974
    }
   },
   "classicSharedDeck": {
@@ -77,18 +77,18 @@
    "held": true,
    "measured": {
     "taken": 1.192,
-    "laserHit": 1.15,
-    "damage": 1.15
+    "laserHit": 1.147,
+    "damage": 1.147
    }
   },
   "repairStations": {
-   "taken": 0.85,
-   "laserHit": 0.816,
-   "damage": 0.816,
+   "taken": 0.848,
+   "laserHit": 0.814,
+   "damage": 0.814,
    "held": false
   },
   "cuttingFloor": {
-   "taken": 1.294,
+   "taken": 1.282,
    "laserHit": 1.039,
    "damage": 1.039,
    "held": false
@@ -99,21 +99,27 @@
    "damage": 1,
    "held": true,
    "measured": {
-    "taken": 1.004,
-    "laserHit": 0.999,
-    "damage": 0.999
+    "taken": 1.012,
+    "laserHit": 1.002,
+    "damage": 1.002
    }
   },
   "driftDeck": {
-   "taken": 0.98,
+   "taken": 0.979,
    "laserHit": 1.024,
    "damage": 1.024,
    "held": false
   },
+  "blankSpam": {
+   "taken": 0.594,
+   "laserHit": 0.603,
+   "damage": 0.603,
+   "held": false
+  },
   "permanentShutdown": {
    "taken": 1.025,
-   "laserHit": 1.033,
-   "damage": 1.033,
+   "laserHit": 1.034,
+   "damage": 1.034,
    "held": false
   }
  }

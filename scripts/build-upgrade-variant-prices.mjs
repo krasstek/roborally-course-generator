@@ -38,7 +38,7 @@ const OUT = join(HERE, "data", "upgrade-variant-prices.json");
 const WORKERS = 6;
 
 const FLAGS = ["moreDeadlyGame", "lessSpammyGame", "criticalSpam", "criticalHaywire", "permanentShutdown", "setToKill",
-  "setToStun", "factoryRejects", "lessForeshadowing", "classicSharedDeck", "repairStations", "cuttingFloor", "flamingOil", "driftDeck"];
+  "setToStun", "factoryRejects", "lessForeshadowing", "classicSharedDeck", "repairStations", "cuttingFloor", "flamingOil", "driftDeck", "blankSpam"];
 const VARIANTS = {
   standard: {},
   ...Object.fromEntries(FLAGS.filter((flag) => flag !== "permanentShutdown").map((flag) => [flag, { [flag]: true }])),
