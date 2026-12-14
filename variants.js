@@ -375,14 +375,18 @@ const VARIANT_DEFINITION_ROWS = [
       description: "All water is frozen into ice, which works like an oil slick (not for Flaming Oil). Currents in water stop; pits in water stay.",
       featureTypes: ["water"],
       incompatibleWith: ["flamingOil", "radioactiveGunk", "tarSpills"],
-      reason: "Requires water in the selected sets."
+      reason: "Requires water in the selected sets.",
+      refersTo: ["oil"],
+      setReason: "Requires water and oil slicks in the selected sets."
     },
     {
       id: "radioactiveGunk",
       label: "Radioactive Gunk",
       description: "Water and radioactive waste count as both: water squares also act as radioactive waste, and waste squares also act as water.",
       featureTypes: ["water", "radioactiveWaste"],
-      reason: "Requires water or radioactive waste in the selected sets."
+      reason: "Requires water or radioactive waste in the selected sets.",
+      refersTo: ["water", "radioactiveWaste"],
+      setReason: "Requires water and radioactive waste in the selected sets."
     },
     {
       id: "factoryStoodStill",
@@ -398,7 +402,9 @@ const VARIANT_DEFINITION_ROWS = [
       description: "Fire pits are ordinary pits.",
       featureTypes: ["firePit"],
       incompatibleWith: ["shallowPits"],
-      reason: "Requires fire pits in the selected sets."
+      reason: "Requires fire pits in the selected sets.",
+      refersTo: ["pit"],
+      setReason: "Requires fire pits and pits in the selected sets."
     },
     {
       id: "shallowPits",
@@ -413,14 +419,18 @@ const VARIANT_DEFINITION_ROWS = [
       description: "Batteries work as pit stops. With Dynamic Archiving they still archive.",
       featureTypes: ["battery"],
       incompatibleWith: ["batteryOvercharge"],
-      reason: "Requires batteries in the selected sets."
+      reason: "Requires batteries in the selected sets.",
+      refersTo: ["pitStop"],
+      setReason: "Requires batteries and pit stops in the selected sets."
     },
     {
       id: "spaceBridgeNetwork",
       label: "Space Bridge Network",
       description: "Every teleporter is a Space Bridge instead, connecting to each other.",
       featureTypes: ["teleporter"],
-      reason: "Requires teleporters in the selected sets."
+      reason: "Requires teleporters in the selected sets.",
+      refersTo: ["spaceBridge"],
+      setReason: "Requires teleporters and space bridges in the selected sets."
     },
     {
       id: "napalmDeath",
@@ -450,7 +460,9 @@ const VARIANT_DEFINITION_ROWS = [
       description: "Board lasers are scramblers: every square of a laser beam acts as a randomizer, and board lasers deal no damage. Robots do not block scrambler beams.",
       featureTypes: ["laser"],
       incompatibleWith: ["cuttingFloor"],
-      reason: "Requires board lasers in the selected sets."
+      reason: "Requires board lasers in the selected sets.",
+      refersTo: ["randomizer"],
+      setReason: "Requires board lasers and randomizers in the selected sets."
     }
   ].map((swap) => ({
     id: swap.id,
@@ -471,9 +483,19 @@ const VARIANT_DEFINITION_ROWS = [
     },
     printedSquares: true,
     ...(swap.incompatibleWith ? { incompatibleWith: swap.incompatibleWith } : {}),
-    availability: swap.featureTypes.length === 1
-      ? { type: "featureTypeAvailable", featureType: swap.featureTypes[0], reason: swap.reason }
-      : { type: "featureTypesAnyAvailable", featureTypes: swap.featureTypes, reason: swap.reason },
+    // A swap that refers to another element's official rule is offered only
+    // when the selected sets have that element too (user 2026-12-14); on the
+    // course one of its own elements is enough.
+    availability: swap.refersTo
+      ? {
+        type: "featureTypesAllAvailable",
+        featureTypes: [...new Set([...swap.featureTypes, ...swap.refersTo])],
+        courseFeatureTypes: swap.featureTypes,
+        reason: swap.setReason
+      }
+      : swap.featureTypes.length === 1
+        ? { type: "featureTypeAvailable", featureType: swap.featureTypes[0], reason: swap.reason }
+        : { type: "featureTypesAnyAvailable", featureTypes: swap.featureTypes, reason: swap.reason },
     constructionRequirement: {
       type: "boardFeatureAnyOf",
       featureTypes: swap.featureTypes,

@@ -350,6 +350,17 @@ export function getVariantUnavailabilityReason(variantId, preferences = {}, piec
       : availabilityRule.reason;
   }
 
+  // A rule that refers to official rules is offered only when the selected sets
+  // have every element it refers to (user 2026-12-14); whether it applies on a
+  // course is the separate course check below.
+  if (availabilityRule.type === "featureTypesAllAvailable") {
+    return (availabilityRule.featureTypes || []).every((featureType) => (
+      countFeatureTypeInSelectedSets(featureType, pieceMap, preferences) > 0
+    ))
+      ? null
+      : availabilityRule.reason;
+  }
+
   return null;
 }
 
@@ -722,12 +733,16 @@ export function getVariantCourseUnavailabilityReason(variantId, tileMap, context
       : `No ${availabilityRule.featureType} features on this course.`;
   }
 
-  if (availabilityRule.type === "featureTypesAnyAvailable") {
-    return (availabilityRule.featureTypes || []).some((featureType) => (
+  // On the course one of the elements is enough (the rule still acts on it).
+  const courseFeatureTypes = availabilityRule.type === "featureTypesAllAvailable"
+    ? availabilityRule.courseFeatureTypes ?? availabilityRule.featureTypes
+    : availabilityRule.featureTypes;
+  if (availabilityRule.type === "featureTypesAnyAvailable" || availabilityRule.type === "featureTypesAllAvailable") {
+    return (courseFeatureTypes || []).some((featureType) => (
       countFeatureTypeInTileMap(tileMap, featureType) > 0
     ))
       ? null
-      : `None of ${availabilityRule.featureTypes.join(", ")} are on this course.`;
+      : `None of ${courseFeatureTypes.join(", ")} are on this course.`;
   }
 
   return null;

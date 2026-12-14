@@ -59,11 +59,18 @@ function courseFactor(card, features) {
   if (rule.gate === "blueBelts" && !(features.blueBelts > 0)) return 0;
   if (rule.gate === "rebootTokens" && !features.rebootTokens) return 0;
   if (rule.gate === "notLessDeadly" && features.lessDeadly) return 0;
+  // Displacing Blast was measured only where the target's board has a reboot
+  // token (study 2026-12-08 displace.mjs), so its value scales with the share of
+  // the routes' registers on such boards (user 2026-12-14).
+  const tokenShare = rule.gate === "rebootTokens" && Number.isFinite(features.rebootTokenShare)
+    ? Math.min(1, Math.max(0, features.rebootTokenShare))
+    : 1;
+  if (!(tokenShare > 0)) return 0;
   const feature = COURSE_FEATURE[rule.feature];
-  if (!feature || !rule.beta || !(rule.reference > 0)) return 1;
+  if (!feature || !rule.beta || !(rule.reference > 0)) return tokenShare;
   const x = feature(features);
-  if (!Number.isFinite(x)) return 1;
-  return Math.max(0, 1 + rule.beta * (x / rule.reference - 1));
+  if (!Number.isFinite(x)) return tokenShare;
+  return tokenShare * Math.max(0, 1 + rule.beta * (x / rule.reference - 1));
 }
 
 // Rule variants (2026-12-10, study Part 21): a card whose value rests on a damage
@@ -140,7 +147,7 @@ const DROP_GROUPS = {
   boardLasers: { label: "Board laser cards", few: "few board lasers along the routes" },
   checkpoints: { label: "Checkpoint cards", few: "checkpoints are far apart on this course" },
   blueBelts: { label: "Fast conveyor cards", none: "no fast conveyors on this course", short: "no fast conveyors" },
-  rebootTokens: { label: "Reboot token cards", none: "this game does not use reboot tokens", short: "no reboot tokens" },
+  rebootTokens: { label: "Reboot token cards", few: "most route squares lie on boards without a reboot token", none: "this game does not use reboot tokens", short: "no reboot tokens" },
   radiation: { label: "Radiation cards", none: "no radiation along the routes", short: "no radiation" },
   repulsors: { label: "Repulsor cards", none: "no repulsors along the routes", short: "no repulsors" },
   walls: { label: "Red-green wall cards", none: "no red-green walls on this course", short: "no red-green walls" }
@@ -217,6 +224,11 @@ export function getUpgradeCardCourseShare(card, features) {
     if (!group) return null;
     // A pit or edge gate closed by the course itself reads as "no pits".
     return { group, share: 0, none: Boolean(DROP_GROUPS[group].none) };
+  }
+  // Reboot token share (Displacing Blast): its usual course has a token on
+  // every board, as measured.
+  if (rule.gate === "rebootTokens" && !rule.beta) {
+    return share < 1 ? { group: "rebootTokens", share, none: false } : null;
   }
   const group = DROP_GROUP_BY_FEATURE[rule.feature];
   if (!group || !rule.beta) return null;

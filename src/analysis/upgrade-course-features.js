@@ -22,7 +22,7 @@ import {
 } from "./board-geometry.js";
 import { DIRS, OPPOSITE, ROTATION_ORDER } from "./constants.js";
 import { getProgramCardModelProfile } from "./program-availability.js";
-import { getRebootDamagePenalty } from "./reboot-recovery.js";
+import { getRebootDamagePenalty, getRebootTokenForPoint } from "./reboot-recovery.js";
 import { UPGRADE_VARIANT_PRICES } from "./upgrade-card-data.js";
 
 const hasFeature = (tile, type) => (tile?.features || []).some((feature) => feature.type === type);
@@ -93,11 +93,19 @@ function getRouteFeatures(tileMap, route, options) {
   let edge = 0;
   let radiation = 0;
   let repulsorNear = 0;
+  // Registers ending on a board with a reboot token (Displacing Blast sends the
+  // target to the token of the board it is on: none on a board where nothing
+  // can destroy a robot, nor on a dock).
+  let placed = 0;
+  let onTokenBoard = 0;
+  const tokenRule = options.recoveryRule === "reboot_tokens";
   for (const transition of route.transitions ?? []) {
     registers += 1;
     if (transition?.rebooted) { reboots += 1; continue; }
     const to = transition?.to;
     if (!to) continue;
+    placed += 1;
+    if (tokenRule && getRebootTokenForPoint(to, options.boardRects, options.rebootTokens)) onTokenBoard += 1;
     const tile = tileMap.get(tileKey(to.x, to.y));
     if (isActiveLaserSquare(tile)) boardLaser += 1;
     if (hasFeature(tile, "radiation")) radiation += 1;
@@ -119,6 +127,8 @@ function getRouteFeatures(tileMap, route, options) {
     edge,
     radiation,
     repulsorNear,
+    placed,
+    onTokenBoard,
     checkpoints: (route.checkpointHits ?? []).length
   };
   routeCache.set(route, result);
@@ -130,7 +140,7 @@ function getRouteFeatures(tileMap, route, options) {
 export function summarizeUpgradeCourseFeatures(tileMap, startAnalyses, options = {}) {
   const sums = {
     registers: 0, boardLaser: 0, reboots: 0, pit: 0, edge: 0, radiation: 0,
-    repulsorNear: 0, checkpoints: 0, laserLines: 0, contacts: 0
+    repulsorNear: 0, placed: 0, onTokenBoard: 0, checkpoints: 0, laserLines: 0, contacts: 0
   };
   const routed = (startAnalyses ?? []).filter((analysis) => analysis?.fullCourseRoute?.transitions?.length);
   if (!tileMap || !routed.length) return null;
@@ -166,6 +176,11 @@ export function summarizeUpgradeCourseFeatures(tileMap, startAnalyses, options =
     driftDeck: Boolean(options.driftDeck),
     lessDeadly: Boolean(options.lessDeadlyGame),
     rebootTokens: options.recoveryRule === "reboot_tokens",
+    // Share of the routes' registers on a board with a reboot token (null when
+    // the board layout is not known: treated as every board having one).
+    rebootTokenShare: options.recoveryRule === "reboot_tokens" && (options.boardRects ?? []).length && sums.placed
+      ? sums.onTokenBoard / sums.placed
+      : null,
     // Rule variants that change the prices card values rest on
     // (upgrade-course-values.js variantFactor), and a reboot's price against the
     // standard rules (the model's reboot penalty: More Deadly 12 vs 8).
