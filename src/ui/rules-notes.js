@@ -162,6 +162,21 @@ const RAMP_RULE_IMPACT = Object.freeze([
   }
 ]);
 
+// Squares whose element can turn a robot: gears, conveyor and road corners,
+// buildings with two doorways on adjacent sides.
+function countGyroTurningSquares(tileMap) {
+  let count = 0;
+  for (const tile of tileMap?.values?.() ?? []) {
+    if ((tile.features || []).some((feature) => (
+      feature.type === "gear" ||
+      ((feature.type === "belt" || feature.type === "road") && feature.turn) ||
+      (feature.type === "building" && (feature.sides || []).length === 2 &&
+        feature.sides[0] !== { N: "S", S: "N", E: "W", W: "E" }[feature.sides[1]])
+    ))) count += 1;
+  }
+  return count;
+}
+
 // Open Road with rules that leave a printed element doing nothing: the square
 // is still not plain floor. Said only when both rules are in play and the
 // course has such squares (user 2026-12-15).
@@ -310,6 +325,11 @@ export function getVariantImpactSummary(scenario) {
   }
   if (scenario.setToStun) {
     addImpact("setToStun");
+  }
+  if (scenario.gyroStabilizers) {
+    const turning = countGyroTurningSquares(scenario.goalTileMap);
+    if (turning > 0) addImpact("gyroStabilizers", `${turning} turning square${turning === 1 ? "" : "s"}`);
+    else addIdle("gyroStabilizers", "nothing on this course turns robots");
   }
   if (scenario.recoveryRule === "dynamic_archiving") {
     addImpact("dynamicArchiving");
@@ -1009,6 +1029,24 @@ export function updateRulesNote(scenario) {
     notes.push(extra >= 1 && extra <= 3
       ? `Extra Starting Energy: each robot starts with ${extra} more Energy than usual.`
       : "Extra Starting Energy: each robot starts with more Energy than usual.");
+  }
+
+  if (scenario.gyroStabilizers) {
+    // Road corners and two-door buildings only matter where the course has them.
+    let roadCorners = false;
+    let turningBuildings = false;
+    for (const tile of scenario.goalTileMap?.values?.() ?? []) {
+      for (const feature of tile.features || []) {
+        if (feature.type === "road" && feature.turn) roadCorners = true;
+        if (feature.type === "building" && (feature.sides || []).length === 2 &&
+          feature.sides[0] !== { N: "S", S: "N", E: "W", W: "E" }[feature.sides[1]]) turningBuildings = true;
+      }
+    }
+    const extras = [
+      roadCorners ? "A robot that refuses a road corner during its own move goes on straight." : "",
+      turningBuildings ? "A robot that refuses a building's turn keeps its facing inside the building." : ""
+    ].filter(Boolean).join(" ");
+    notes.push(`Gyro Stabilizers: ${getVariantDefinition("gyroStabilizers").description}${extras ? ` ${extras}` : ""}`);
   }
 
   for (const entry of [...SQUARE_SWAP_IMPACT, ...RAMP_RULE_IMPACT]) {

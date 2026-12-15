@@ -438,6 +438,7 @@ const NEUTRAL_VARIANT_CHANCE = Object.freeze({
   batteryOvercharge: 0.1,
   cheapBatteries: 0.1,
   openRoad: 0.1,
+  gyroStabilizers: 0.1,
   missileBanks: 0.1,
   blankSpam: 0.1,
   extraUpgradeSlot: 0.1,

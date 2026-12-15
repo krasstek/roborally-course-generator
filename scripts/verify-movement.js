@@ -1,4 +1,5 @@
 import { simulateAction } from "../analyze.js";
+import { getTransitionVariants } from "../src/analysis/movement.js";
 
 function tileKey(x, y) {
   return `${x},${y}`;
@@ -1056,9 +1057,68 @@ for (const testCase of sequenceCases) {
   console.error(`  actual:   ${JSON.stringify(outcome.actual)}`);
 }
 
+// Gyro Stabilizers: every board rotation is optional; the register is offered
+// with all rotations taken and with all refused.
+const GYRO = { gyroStabilizers: true, registerIndex: 0 };
+const endStates = (tiles, start, action, options = GYRO) => getTransitionVariants(
+  simulateAction(buildTileMap(tiles), start, action, options)
+).map((t) => `${t.to.x},${t.to.y},${t.to.facing}${t.gyroDeclined ? " refused" : ""}`);
+const gyroChecks = [
+  {
+    name: "gyro: a gear's turn may be refused",
+    run: () => ({
+      actual: endStates([tile(0, 0), gear(1, 0, "cw")], { x: 0, y: 0, facing: "E" }, FORWARD),
+      expected: ["1,0,S", "1,0,E refused"]
+    })
+  },
+  {
+    name: "gyro: a conveyor corner's turn may be refused",
+    run: () => ({
+      actual: endStates([belt(0, 0, "E"), belt(1, 0, "S", 1, "right"), tile(1, 1)], { x: 0, y: 0, facing: "N" }, WAIT),
+      expected: ["1,0,E", "1,0,N refused"]
+    })
+  },
+  {
+    name: "gyro: refusing a road corner in the robot's own move goes on straight",
+    run: () => ({
+      actual: endStates([tile(0, 0), road(1, 0, "S", "right"), tile(1, 1), tile(1, 2), tile(2, 0)], { x: 0, y: 0, facing: "E" }, FORWARD_2),
+      expected: ["1,1,S", "2,0,E refused"]
+    })
+  },
+  {
+    name: "gyro: refusing a building's turn keeps the facing",
+    run: () => ({
+      actual: endStates([tile(0, 0), building(1, 0, ["W", "N"]), tile(1, -1)], { x: 0, y: 0, facing: "E" }, FORWARD),
+      expected: ["1,0,N", "1,0,E refused"]
+    })
+  },
+  {
+    name: "gyro: nothing to refuse, one register; without the rule no choice",
+    run: () => ({
+      actual: [
+        endStates([tile(0, 0), tile(1, 0)], { x: 0, y: 0, facing: "E" }, FORWARD).length,
+        endStates([tile(0, 0), gear(1, 0, "cw")], { x: 0, y: 0, facing: "E" }, FORWARD, { registerIndex: 0 }).length
+      ],
+      expected: [1, 1]
+    })
+  }
+];
+
+for (const check of gyroChecks) {
+  const { actual, expected } = check.run();
+  if (JSON.stringify(actual) === JSON.stringify(expected)) {
+    console.log(`PASS ${check.name}`);
+    continue;
+  }
+  failures += 1;
+  console.error(`FAIL ${check.name}`);
+  console.error(`  expected: ${JSON.stringify(expected)}`);
+  console.error(`  actual:   ${JSON.stringify(actual)}`);
+}
+
 if (failures > 0) {
   process.exitCode = 1;
   console.error(`\n${failures} movement verification case(s) failed.`);
 } else {
-  console.log(`\nAll ${cases.length + sequenceCases.length} movement verification cases passed.`);
+  console.log(`\nAll ${cases.length + sequenceCases.length + gyroChecks.length} movement verification cases passed.`);
 }
