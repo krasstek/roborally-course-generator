@@ -539,7 +539,7 @@ export function finalizeContextualPhysicalTransition(tileMap, transition, option
     pending.state,
     pending.crashPoint,
     recoveryOptions,
-    { offBoard: Boolean(pending.offBoard) }
+    { offBoard: Boolean(pending.offBoard), tileMap }
   );
 
   if (!recovery) {
@@ -568,11 +568,12 @@ export function finalizeContextualPhysicalTransition(tileMap, transition, option
     hazard: Number((
       (transition.hazard || 0) +
       pressureAdjustment +
-      getRebootDamagePenalty(options)
+      getRebootDamagePenalty(options) * (1 + (recovery.extraReboots || 0))
     ).toFixed(2)),
     rebootPenalty: Number((
       (transition.rebootPenalty || 0) +
-      getRebootRoutePenalty()
+      getRebootRoutePenalty(null, options) +
+      (recovery.extraReboots || 0) * REGISTER_TEMPO_COST
     ).toFixed(2)),
     crashed: false,
     rebooted: true
@@ -1096,7 +1097,7 @@ export function moveOneStep(
         state,
         { x: next.x, y: next.y },
         options,
-        { offBoard: Boolean(moveCheck.offBoard) }
+        { offBoard: Boolean(moveCheck.offBoard), tileMap }
       )
       : null;
 
@@ -1279,7 +1280,7 @@ export function resolveCrashOrReboot(tileMap, state, destination, traversed, opt
     state,
     destination,
     options,
-    { offBoard }
+    { offBoard, tileMap }
   );
 
   if (reboot) {
@@ -1669,7 +1670,7 @@ export function resolveCrusherPhase(tileMap, state, options = {}) {
     };
   }
 
-  const reboot = getRebootTransitionCore(state, state, options);
+  const reboot = getRebootTransitionCore(state, state, options, { tileMap });
 
   if (reboot) {
     return {
@@ -1853,7 +1854,7 @@ export function getExpectedTimedAutoKillPenalty(
   // cost used by exact route realization.
   const rebootConsequence = (
     getRebootDamagePenalty(options) +
-    getRebootRoutePenalty()
+    getRebootRoutePenalty(null, options)
   );
   let penalty = rebootConsequence * duty;
 

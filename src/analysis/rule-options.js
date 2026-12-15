@@ -132,7 +132,7 @@ export const ROUTE_ECONOMY_RAW_KEYS = Object.freeze([
 // helper: handled per leg or per start by the caller (Startup Spin-Up only on
 // the opening leg; Virtual Bots and its grace registers per call site), set
 // up the layout or the map before routing (docks, boards, checkpoints), reach
-// routing through another key (Dynamic Archiving and Home Reboot through
+// routing through another key (Dynamic Archiving, Home Reboot and Instant Reboot through
 // recoveryRule), or are not used by route search at all (pricing, timing,
 // variant bookkeeping).
 export const ROUTE_RULE_EXCLUDED_KEYS = Object.freeze([
@@ -148,6 +148,7 @@ export const ROUTE_RULE_EXCLUDED_KEYS = Object.freeze([
   "movingTargets",
   "dynamicArchiving",
   "homeReboot",
+  "instantReboot",
   "noDocks",
   "extraDocks",
   "sandwichedDock",

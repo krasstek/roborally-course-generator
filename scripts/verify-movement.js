@@ -1,4 +1,11 @@
 import { simulateAction } from "../analyze.js";
+import {
+  getInstantRebootLandings,
+  getRebootEndedAbsoluteActions,
+  getRebootRoutePenalty,
+  getTurnEndAfterActionIndexes,
+  rebootEndsTurn
+} from "../src/analysis/reboot-recovery.js";
 
 function tileKey(x, y) {
   return `${x},${y}`;
@@ -1056,9 +1063,103 @@ for (const testCase of sequenceCases) {
   console.error(`  actual:   ${JSON.stringify(outcome.actual)}`);
 }
 
+// Instant Reboot: where the robot comes back, and what it does to the
+// register clock.
+const INSTANT = { recoveryRule: "instant_reboot", registerIndex: 0 };
+const PIT = [{ type: "pit" }];
+const choiceSquares = (result) => [...new Set((result.rebootChoices || []).map((c) => `${c.x},${c.y}`))].sort();
+const choiceFacings = (result) => [...new Set((result.rebootChoices || []).map((c) => c.facing))].sort();
+const instantRebootChecks = [
+  {
+    name: "instant reboot: a pit puts the robot on a neighbouring square that is not a pit",
+    run: () => {
+      // Pit at (1,1); neighbours (1,0), (0,1), (2,1) floor, (1,2) a pit.
+      const result = simulateAction(buildTileMap([
+        tile(1, 0), tile(0, 1), tile(1, 1, PIT), tile(2, 1), tile(1, 2, PIT)
+      ]), { x: 0, y: 1, facing: "E" }, FORWARD, INSTANT);
+      return {
+        actual: { rebooted: result.rebooted, squares: choiceSquares(result), facings: choiceFacings(result), source: result.rebootRecoverySource },
+        expected: { rebooted: true, squares: ["0,1", "1,0", "2,1"], facings: ["E", "N", "S", "W"], source: "instant_reboot" }
+      };
+    }
+  },
+  {
+    name: "instant reboot: off the board edge the robot comes back on the square it left",
+    run: () => {
+      const result = simulateAction(buildTileMap([tile(0, 0), tile(1, 0)]), { x: 1, y: 0, facing: "E" }, FORWARD, INSTANT);
+      return {
+        actual: { rebooted: result.rebooted, squares: choiceSquares(result) },
+        expected: { rebooted: true, squares: ["1,0"] }
+      };
+    }
+  },
+  {
+    name: "instant reboot: with only pits next to it the robot works out over the next ring (one more reboot)",
+    run: () => {
+      // A 3x3 pit field with floor around it; destroyed in the middle (1,1).
+      const tiles = [];
+      for (let y = -1; y <= 3; y += 1) {
+        for (let x = -1; x <= 3; x += 1) {
+          const inField = x >= 0 && x <= 2 && y >= 0 && y <= 2;
+          tiles.push(tile(x, y, inField ? PIT : []));
+        }
+      }
+      const landings = getInstantRebootLandings({ x: 1, y: 0, facing: "S" }, { x: 1, y: 1 }, {}, { tileMap: buildTileMap(tiles) });
+      return {
+        actual: { extraReboots: landings.extraReboots, squares: landings.points.map((p) => `${p.x},${p.y}`).sort() },
+        expected: { extraReboots: 1, squares: ["-1,1", "1,-1", "1,3", "3,1"] }
+      };
+    }
+  },
+  {
+    name: "instant reboot: the turn goes on and only the next register is lost",
+    run: () => {
+      const instant = { rebooted: true, rebootRecoverySource: "instant_reboot" };
+      const normal = { rebooted: true, rebootRecoverySource: "board_reboot_token" };
+      const turnEnds = getTurnEndAfterActionIndexes([normal, {}, instant]);
+      return {
+        actual: {
+          endsTurn: rebootEndsTurn(instant),
+          normalEndsTurn: rebootEndsTurn(normal),
+          afterRegister2: getRebootEndedAbsoluteActions(2, instant),
+          afterRegister5: getRebootEndedAbsoluteActions(5, instant),
+          normalAfterRegister2: getRebootEndedAbsoluteActions(2, normal),
+          turnEnds: [...turnEnds],
+          instantIndexes: [...(turnEnds.instantReboots?.keys() ?? [])],
+          penaltyRegister2: getRebootRoutePenalty(2, INSTANT),
+          penaltyRegister5: getRebootRoutePenalty(5, INSTANT)
+        },
+        expected: {
+          endsTurn: false,
+          normalEndsTurn: true,
+          afterRegister2: 3,
+          afterRegister5: 5,
+          normalAfterRegister2: 5,
+          turnEnds: [0],
+          instantIndexes: [2],
+          penaltyRegister2: 6.4,
+          penaltyRegister5: 0
+        }
+      };
+    }
+  }
+];
+
+for (const check of instantRebootChecks) {
+  const { actual, expected } = check.run();
+  if (JSON.stringify(actual) === JSON.stringify(expected)) {
+    console.log(`PASS ${check.name}`);
+    continue;
+  }
+  failures += 1;
+  console.error(`FAIL ${check.name}`);
+  console.error(`  expected: ${JSON.stringify(expected)}`);
+  console.error(`  actual:   ${JSON.stringify(actual)}`);
+}
+
 if (failures > 0) {
   process.exitCode = 1;
   console.error(`\n${failures} movement verification case(s) failed.`);
 } else {
-  console.log(`\nAll ${cases.length + sequenceCases.length} movement verification cases passed.`);
+  console.log(`\nAll ${cases.length + sequenceCases.length + instantRebootChecks.length} movement verification cases passed.`);
 }

@@ -127,7 +127,7 @@ export function getLegacyRealizedDirectDamageScoreForRoute(tileMap, route, optio
       }
 
       elapsedAbsoluteActions = transition?.rebooted
-        ? getRebootEndedAbsoluteActions(absoluteAction)
+        ? getRebootEndedAbsoluteActions(absoluteAction, transition)
         : absoluteAction;
       previousAbsoluteAction = Math.max(previousAbsoluteAction, elapsedAbsoluteActions);
     }

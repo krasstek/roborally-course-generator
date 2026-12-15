@@ -76,7 +76,9 @@ import {
 import {
   getRebootEndedAbsoluteActions,
   getRegisterPosition,
-  getTransitionAbsoluteAction
+  getTransitionAbsoluteAction,
+  getRebootLostRegistersForTransition,
+  rebootEndsTurn
 } from "./reboot-recovery.js";
 import {
   FULL_COURSE_LATER_LEG_TRAFFIC_WEIGHT,
@@ -229,7 +231,7 @@ function getDamageEconomyTransitionRecords(tileMap, route, legs, options) {
         pitStopPicks
       });
       elapsedAbsoluteActions = transition?.rebooted
-        ? getRebootEndedAbsoluteActions(absoluteAction)
+        ? getRebootEndedAbsoluteActions(absoluteAction, transition)
         : absoluteAction;
       previousAbsoluteAction = Math.max(previousAbsoluteAction, elapsedAbsoluteActions);
     }
@@ -545,7 +547,7 @@ export function summarizeDamageEconomyFoundationForRoute(
         // registers are abstract disposal capacity for SPAM plausibly already in
         // hand. This removes only pre-existing SPAM from the persistent burden.
         // It does NOT clear circulating/deck SPAM wholesale.
-        rebootSpamDisposalCapacity = Math.max(0, REGISTER_COUNT - register);
+        rebootSpamDisposalCapacity = getRebootLostRegistersForTransition(transition, absoluteAction);
         rebootSpamRemoved = Math.min(
           state.spamTotal,
           spamInHandRemaining,
@@ -1103,7 +1105,7 @@ export function summarizeRegisterEquivalentLedger(
           elapsed + 1
         );
         elapsed = transition?.rebooted
-          ? getRebootEndedAbsoluteActions(absoluteAction)
+          ? getRebootEndedAbsoluteActions(absoluteAction, transition)
           : absoluteAction;
       }
       const last = legTransitions.at(-1);
@@ -1121,7 +1123,7 @@ export function summarizeRegisterEquivalentLedger(
     for (const transition of transitions) {
       lastAbsolute = getRegisterEquivalentLedgerAbsoluteAction(transition, elapsed + 1);
       elapsed = transition?.rebooted
-        ? getRebootEndedAbsoluteActions(lastAbsolute)
+        ? getRebootEndedAbsoluteActions(lastAbsolute, transition)
         : lastAbsolute;
     }
     if (lastAbsolute !== null) checkpointActions.add(lastAbsolute);
@@ -1303,16 +1305,16 @@ export function summarizeRegisterEquivalentLedger(
     }
 
     if (transition?.rebooted) {
-      turn.lostRegisterTempoRE += Math.max(0, REGISTER_COUNT - register);
+      turn.lostRegisterTempoRE += getRebootLostRegistersForTransition(transition, absoluteAction);
     }
-    if (transition?.rebooted || register === REGISTER_COUNT) {
+    if (rebootEndsTurn(transition) || register === REGISTER_COUNT) {
       flushDeclinedHazards();
       homingMissileActivatedSpacesThisTurn.clear();
       variantMentalEventIdsThisTurn.clear();
     }
 
     elapsedAbsolute = transition?.rebooted
-      ? getRebootEndedAbsoluteActions(absoluteAction)
+      ? getRebootEndedAbsoluteActions(absoluteAction, transition)
       : absoluteAction;
   });
   flushDeclinedHazards();
@@ -1568,7 +1570,7 @@ function getFirstComeContacts(tileMap, route, contactSquares) {
       for (const key of contactSquares(tileMap, transition)) {
         if (!contacts.has(key)) contacts.set(key, absoluteAction);
       }
-      elapsed = transition?.rebooted ? getRebootEndedAbsoluteActions(absoluteAction) : absoluteAction;
+      elapsed = transition?.rebooted ? getRebootEndedAbsoluteActions(absoluteAction, transition) : absoluteAction;
       previousAbsoluteAction = Math.max(previousAbsoluteAction, elapsed);
     }
   }
@@ -1987,13 +1989,13 @@ export function summarizeRENativeRouteUncertaintyEvidence(
     const turnNumber = Math.floor(
       (Math.max(1, executedAbsoluteAction) - 1) / REGISTER_COUNT
     ) + 1;
-    const closesTurn = Boolean(transition?.rebooted) ||
+    const closesTurn = rebootEndsTurn(transition) ||
       getRegisterPosition(executedAbsoluteAction) === REGISTER_COUNT;
     const isLast = index === transitions.length - 1;
     if (closesTurn || isLast) applyTurnEvidence(turnNumber);
 
     elapsedAbsoluteActions = transition?.rebooted
-      ? getRebootEndedAbsoluteActions(executedAbsoluteAction)
+      ? getRebootEndedAbsoluteActions(executedAbsoluteAction, transition)
       : executedAbsoluteAction;
     const afterElapsedRegisters = getTrafficForecastElapsedRegisters(
       elapsedAbsoluteActions,

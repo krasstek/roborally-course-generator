@@ -276,6 +276,7 @@ export function serializeScenario(scenario) {
     virtualBots: scenario.virtualBots,
     moreDeadlyGame: scenario.moreDeadlyGame,
     homeReboot: scenario.homeReboot,
+    instantReboot: scenario.instantReboot,
     cuttingFloor: scenario.cuttingFloor,
     flamingOil: scenario.flamingOil,
     repulsorOverdrive: scenario.repulsorOverdrive,
@@ -507,6 +508,7 @@ export function buildSavedScenarioPresentationShell(assets, snapshot, status = "
     startupSpinUp,
     virtualBots,
     homeReboot: Boolean(snapshot.homeReboot || recoveryRule === "home_reboot"),
+    instantReboot: recoveryRule === "instant_reboot",
     cuttingFloor: Boolean(snapshot.cuttingFloor),
     moreDeadlyGame: Boolean(snapshot.moreDeadlyGame),
     flamingOil: Boolean(snapshot.flamingOil),
@@ -564,6 +566,7 @@ export function buildSavedScenarioPresentationShell(assets, snapshot, status = "
       flagCount: playableCheckpoints.length,
       classicSharedDeck: Boolean(snapshot.classicSharedDeck),
       homeReboot: Boolean(snapshot.homeReboot || recoveryRule === "home_reboot"),
+      instantReboot: recoveryRule === "instant_reboot",
       cuttingFloor: Boolean(snapshot.cuttingFloor),
       startupSpinUp,
       virtualBots,
@@ -850,6 +853,7 @@ export async function hydrateScenarioFromSnapshot(assets, snapshot, control = {}
   const criticalHaywire = Boolean(snapshot.criticalHaywire);
   const permanentShutdown = Boolean(snapshot.permanentShutdown);
   const homeReboot = Boolean(snapshot.homeReboot || recoveryRule === "home_reboot");
+  const instantReboot = recoveryRule === "instant_reboot";
   const cuttingFloor = Boolean(snapshot.cuttingFloor);
   const startupSpinUp = Boolean(snapshot.startupSpinUp);
   const virtualBots = Boolean(snapshot.virtualBots);
@@ -872,7 +876,8 @@ export async function hydrateScenarioFromSnapshot(assets, snapshot, control = {}
     actFastMode,
     extraStartingEnergyLevel,
     recoveryRule,
-    homeReboot
+    homeReboot,
+    instantReboot
   });
   const placements = snapshot.placements;
   const checkpoints = snapshot.checkpoints;
@@ -1327,6 +1332,7 @@ export async function hydrateScenarioFromSnapshot(assets, snapshot, control = {}
     startupSpinUp,
     virtualBots,
     homeReboot,
+    instantReboot,
     cuttingFloor,
     upgradeWorld,
     lighterGame,
@@ -1383,6 +1389,7 @@ export async function hydrateScenarioFromSnapshot(assets, snapshot, control = {}
       flagCount: playableCheckpoints.length,
       classicSharedDeck,
       homeReboot,
+      instantReboot,
       cuttingFloor,
           startupSpinUp,
       virtualBots,

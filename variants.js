@@ -60,6 +60,7 @@ const VARIANT_COMPLEXITY = {
   classicSharedDeck: 1,
   dynamicArchiving: 1,
   homeReboot: 0,
+  instantReboot: 1,
   hazardousFlags: 1,
   movingTargets: 2,
   lessForeshadowing: 1,
@@ -115,7 +116,7 @@ export const VARIANT_EXCLUSIVE_GROUPS = Object.freeze({
   }),
   recoveryRule: Object.freeze({
     label: "recovery rule",
-    description: "Dynamic Archiving and Home Reboot are mutually exclusive recovery rules; only one can be active on a generated course."
+    description: "Dynamic Archiving, Home Reboot and Instant Reboot are mutually exclusive recovery rules; only one can be active on a generated course."
   })
 });
 
@@ -810,6 +811,27 @@ const VARIANT_DEFINITION_ROWS = [
     }
   },
   {
+    id: "instantReboot",
+    label: "Instant Reboot",
+    category: VARIANT_CATEGORIES.robots,
+    controlId: "variant-instant-reboot",
+    defaultState: "off",
+    description: "A destroyed robot reboots at once on a square next to where it was destroyed (not a pit), facing any direction; a robot that left the board comes back on the square it left from. It takes the reboot damage, discards its card in the next register and goes on with the rest of its program. If every square next to it is a pit, it is placed on one of them and reboots from there next turn.",
+    cost: VARIANT_COMPLEXITY.instantReboot,
+    complexityRationale: "Replaces the reboot procedure: a nearby square and facing to pick, and the next card to skip, each time a robot is destroyed.",
+    recoveryRuleValue: "instant_reboot",
+    mentalEvent: {
+      cadence: "once-per-game-turn",
+      trigger: "reboot-rule-relevant",
+      eventType: "variant-rule:instant-reboot",
+      rationale: "Count one memory event in a turn where the robot is destroyed: it picks its square and facing and must skip its next card."
+    },
+    exclusiveGroups: ["recoveryRule"],
+    applyBundle: (bundle) => {
+      bundle.recoveryRule = "instant_reboot";
+    }
+  },
+  {
     id: "hazardousFlags",
     label: "Hazardous Checkpoints",
     category: VARIANT_CATEGORIES.factoryFloor,
@@ -1106,7 +1128,10 @@ export function getVariantMentalEventRule(variantId) {
 export function getActiveVariantMentalEventRules(activeVariants = {}) {
   return VARIANT_DEFINITIONS
     .filter((variant) => (
-      Boolean(activeVariants?.[variant.id]) &&
+      (
+        Boolean(activeVariants?.[variant.id]) ||
+        Boolean(variant.recoveryRuleValue && activeVariants?.recoveryRule === variant.recoveryRuleValue)
+      ) &&
       ["once-per-game-turn", "once-per-register"].includes(variant?.mentalEvent?.cadence) &&
       variant?.mentalEvent?.trigger
     ))

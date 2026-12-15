@@ -1,6 +1,6 @@
 // Robo Rally Course Randomizer - reboot recovery (tokens, home reboot, lost registers) and register-position helpers
 import { getDamageDeckPressureMultipliers } from "../../feature-weights.js";
-import { cloneState, tileKey } from "./board-geometry.js";
+import { cloneState, hasActiveFeature, isPit, tileKey } from "./board-geometry.js";
 import {
   MORE_DEADLY_REBOOT_DAMAGE_PENALTY,
   REBOOT_AVERAGE_LOST_REGISTERS,
@@ -49,6 +49,61 @@ export function getHomeRebootChoices(rebootTokens = []) {
   return rebootTokens.flatMap((token) => getRebootChoicesForPoint(token));
 }
 
+const NEIGHBOUR_STEPS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+
+function isInstantRebootLanding(tileMap, point, options) {
+  const tile = tileMap?.get?.(tileKey(point.x, point.y));
+  return Boolean(tile) && !isPit(tile) && !hasActiveFeature(tile, "trapdoor", options);
+}
+
+// Instant Reboot: the robot comes back on a square next to where it was
+// destroyed (a pit's neighbour, or the neighbour of the square a crusher or
+// similar destroyed it on), in any facing; off the board edge it comes back on
+// the square it was on. A neighbour must be on the course and not a pit. With
+// no such neighbour (a robot dropped into the middle of a pit field) it reboots
+// again next turn on the next ring out: `extraReboots` counts those.
+export function getInstantRebootLandings(state, crashPoint, options = {}, { offBoard = false, tileMap = null } = {}) {
+  if (!state) return null;
+  if (offBoard) {
+    return { points: [{ x: state.x, y: state.y }], extraReboots: 0 };
+  }
+  const centre = crashPoint ?? state;
+  const seen = new Set([tileKey(centre.x, centre.y)]);
+  let ring = [centre];
+  for (let depth = 0; depth < 4 && ring.length; depth += 1) {
+    const next = [];
+    const points = [];
+    for (const point of ring) {
+      for (const [dx, dy] of NEIGHBOUR_STEPS) {
+        const candidate = { x: point.x + dx, y: point.y + dy };
+        const key = tileKey(candidate.x, candidate.y);
+        if (seen.has(key) || !tileMap?.get?.(key)) continue;
+        seen.add(key);
+        if (isInstantRebootLanding(tileMap, candidate, options)) points.push(candidate);
+        else next.push(candidate);
+      }
+    }
+    if (points.length) return { points, extraReboots: depth };
+    ring = next;
+  }
+  return null;
+}
+
+// Registers a reboot takes away: the rest of the program normally, only the
+// next register under Instant Reboot (none when it happens in register 5).
+export function getRebootLostRegistersForTransition(transition, actionCount) {
+  if (transition?.rebootRecoverySource === "instant_reboot") {
+    return getRegisterPosition(actionCount) < REGISTER_COUNT ? 1 : 0;
+  }
+  return getRebootLostRegisters(actionCount);
+}
+
+// Whether a reboot ends the robot's turn (it does, except under Instant Reboot,
+// where the program goes on after the one lost register).
+export function rebootEndsTurn(transition) {
+  return Boolean(transition?.rebooted) && transition.rebootRecoverySource !== "instant_reboot";
+}
+
 // v48zo cheap recovery split: pressure/scoring callers need only the recovery
 // coordinate, while an actual reboot also needs the four facing choices. Keep the
 // generalized recovery semantics in one point resolver, then materialize choices
@@ -92,6 +147,14 @@ export function resolveRebootRecoveryPoint(state, crashPoint, options = {}, { of
     };
   }
 
+  if (options.recoveryRule === "instant_reboot") {
+    const point = offBoard ? state : (crashPoint ?? state);
+    return {
+      source: "instant_reboot",
+      point: { x: point.x, y: point.y }
+    };
+  }
+
   if (options.recoveryRule === "dynamic_archiving") {
     const archive = options.dynamicArchivePoint;
     if (!archive) return null;
@@ -119,6 +182,17 @@ export function resolveRebootRecovery(state, crashPoint, options = {}, recoveryO
     recoveryOptions
   );
   if (!resolved) return null;
+
+  if (options.recoveryRule === "instant_reboot") {
+    const landings = getInstantRebootLandings(state, crashPoint, options, recoveryOptions);
+    if (!landings) return null;
+    return {
+      ...resolved,
+      point: landings.points[0],
+      extraReboots: landings.extraReboots,
+      choices: landings.points.flatMap((point) => getRebootChoicesForPoint(point))
+    };
+  }
 
   const choices = options.recoveryRule === "home_reboot"
     ? getHomeRebootChoices(options.rebootTokens)
@@ -164,8 +238,9 @@ export function getRebootTransitionCore(state, crashPoint, options = {}, recover
     },
     rebootChoices: recovery.choices,
     rebootRecoverySource: recovery.source,
-    hazard: getRebootDamagePenalty(options),
-    rebootPenalty: getRebootRoutePenalty(),
+    hazard: getRebootDamagePenalty(options) * (1 + (recovery.extraReboots || 0)),
+    rebootPenalty: getRebootRoutePenalty(null, options) +
+      (recovery.extraReboots || 0) * REGISTER_TEMPO_COST,
     crashed: false,
     rebooted: true
   };
@@ -208,10 +283,10 @@ export function getRebootLostRegisters(actionCount) {
   return REGISTER_COUNT - getRegisterPosition(actionCount);
 }
 
-export function getRebootEndedAbsoluteActions(actionCount) {
+export function getRebootEndedAbsoluteActions(actionCount, transition = null) {
   const executed = Math.max(0, Math.floor(Number(actionCount) || 0));
   if (executed <= 0) return 0;
-  return executed + getRebootLostRegisters(executed);
+  return executed + getRebootLostRegistersForTransition(transition, executed);
 }
 
 export function getTransitionAbsoluteAction(transition, fallbackAbsoluteAction) {
@@ -235,25 +310,37 @@ export function getElapsedAbsoluteActionsAfterTransitions(
     const transition = safeTransitions[index];
     const executed = getTransitionAbsoluteAction(transition, elapsed + 1);
     elapsed = transition?.rebooted
-      ? getRebootEndedAbsoluteActions(executed)
+      ? getRebootEndedAbsoluteActions(executed, transition)
       : executed;
   }
   return elapsed;
 }
 
 
+// Indexes of the actions after which a reboot ends the turn. Instant Reboots
+// do not end it; they ride along as `instantReboots` (index -> transition) so
+// card scoring can still skip their lost register.
 export function getTurnEndAfterActionIndexes(transitions = []) {
   const out = new Set();
+  out.instantReboots = null;
   (Array.isArray(transitions) ? transitions : []).forEach((transition, index) => {
-    if (transition?.rebooted) out.add(index);
+    if (rebootEndsTurn(transition)) out.add(index);
+    else if (transition?.rebooted) {
+      out.instantReboots ??= new Map();
+      out.instantReboots.set(index, transition);
+    }
   });
   return out;
 }
 
-export function getRebootRoutePenalty(actionCount = null) {
+// Instant Reboot loses one register except in register 5: 0.8 on average.
+const INSTANT_REBOOT_AVERAGE_LOST_REGISTERS = (REGISTER_COUNT - 1) / REGISTER_COUNT;
+
+export function getRebootRoutePenalty(actionCount = null, options = null) {
+  const instant = options?.recoveryRule === "instant_reboot";
   const lostRegisters = Number.isFinite(actionCount)
-    ? getRebootLostRegisters(actionCount)
-    : REBOOT_AVERAGE_LOST_REGISTERS;
+    ? (instant ? (getRegisterPosition(actionCount) < REGISTER_COUNT ? 1 : 0) : getRebootLostRegisters(actionCount))
+    : (instant ? INSTANT_REBOOT_AVERAGE_LOST_REGISTERS : REBOOT_AVERAGE_LOST_REGISTERS);
 
   // Search and replay price only the concrete skipped-register tempo here.
   // Direct reboot damage remains separate hazard/damage guidance and final mental

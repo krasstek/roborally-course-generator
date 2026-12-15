@@ -78,7 +78,9 @@ import {
   getRebootEndedAbsoluteActions,
   getRebootRoutePenalty,
   getTransitionAbsoluteAction,
-  getTurnEndAfterActionIndexes
+  getTurnEndAfterActionIndexes,
+  getRebootLostRegistersForTransition,
+  rebootEndsTurn
 } from "./reboot-recovery.js";
 import { getRENativeProductionTrafficForecastProfile } from "./route-evaluation.js";
 import {
@@ -1653,16 +1655,16 @@ export function* enumeratePhysicalTimingLegTemplatesSteps(
             blockStartedAt = profileNow();
             const executedAbsoluteAction = current.absoluteActions + 1;
             const nextAbsoluteActions = transition.rebooted
-              ? getRebootEndedAbsoluteActions(executedAbsoluteAction)
+              ? getRebootEndedAbsoluteActions(executedAbsoluteAction, transition)
               : executedAbsoluteAction;
-            const finalizedDemandStep = transition.rebooted
+            const finalizedDemandStep = rebootEndsTurn(transition)
               ? closeEstimatedProgramDemandForEndedTurn(demandStep, options)
               : demandStep;
-            const finalizedForecastFrontier = transition.rebooted && forecastStep.feasible
+            const finalizedForecastFrontier = rebootEndsTurn(transition) && forecastStep.feasible
               ? getMemoizedClosedEstimatedForecastFrontier(forecastStep.frontier)
               : forecastStep.frontier;
             const transitionRebootPenalty = transition.rebooted
-              ? getRebootRoutePenalty(executedAbsoluteAction)
+              ? getRebootRoutePenalty(executedAbsoluteAction, options)
               : (transition.rebootPenalty || 0);
             profile.destinationBuildMs += profileNow() - blockStartedAt;
 
@@ -2613,7 +2615,7 @@ export function enumerateContextualLegRoutes(
         const actionPenalty = getRouteAwareActionPenalty(action, options);
         const executedAbsoluteAction = current.absoluteActions + 1;
         const nextAbsoluteActions = transition.rebooted
-          ? getRebootEndedAbsoluteActions(executedAbsoluteAction)
+          ? getRebootEndedAbsoluteActions(executedAbsoluteAction, transition)
           : executedAbsoluteAction;
         const destinations = transition.rebootChoices?.length
           ? transition.rebootChoices
@@ -2630,9 +2632,9 @@ export function enumerateContextualLegRoutes(
 
             blockStartedAt = profileNow();
             const transitionRebootPenalty = transition.rebooted
-              ? getRebootRoutePenalty(executedAbsoluteAction)
+              ? getRebootRoutePenalty(executedAbsoluteAction, options)
               : (transition.rebootPenalty || 0);
-            const nextProgramCardState = transition.rebooted
+            const nextProgramCardState = rebootEndsTurn(transition)
               ? closeCompactProgramCardStateForEndedTurn(cardOption.state, options)
               : cardOption.state;
             profile.destinationBuildMs += profileNow() - blockStartedAt;
@@ -3006,7 +3008,7 @@ export function replayContextualRouteEnergyForContext(
     chopShopEnergyChoices += step.chopShopChoice === "energy" ? 1 : 0;
     energy = step.reserveAfter;
     elapsedAbsoluteActions = transition?.rebooted
-      ? getRebootEndedAbsoluteActions(executedAbsoluteAction)
+      ? getRebootEndedAbsoluteActions(executedAbsoluteAction, transition)
       : executedAbsoluteAction;
   }
 
@@ -3089,7 +3091,7 @@ export function rebaseContextualCachedRoute(
       absoluteAction: executedAbsoluteAction
     };
     rebasedElapsedAbsoluteActions = transition?.rebooted
-      ? getRebootEndedAbsoluteActions(executedAbsoluteAction)
+      ? getRebootEndedAbsoluteActions(executedAbsoluteAction, transition)
       : executedAbsoluteAction;
     return rebased;
   });
@@ -3198,7 +3200,7 @@ export function buildEstimatedPhysicalRouteFromTransitions(
     transition.absoluteAction = executedAbsoluteAction;
     const currentTarget = getDynamicGoalPosition(dynamicGoal, absoluteActionsBefore) ?? goal;
     const transitionRebootPenalty = transition?.rebooted
-      ? getRebootRoutePenalty(executedAbsoluteAction)
+      ? getRebootRoutePenalty(executedAbsoluteAction, options)
       : (transition?.rebootPenalty || 0);
     const actionPenalty = action ? getRouteAwareActionPenalty(action, options) : 0;
     const transitionConveyorComplexity = scoreTransitionConveyorComplexity(
@@ -3249,7 +3251,7 @@ export function buildEstimatedPhysicalRouteFromTransitions(
       variantMentalEventIdsThisTurn.clear();
     }
     elapsedAbsoluteActions = transition?.rebooted
-      ? getRebootEndedAbsoluteActions(executedAbsoluteAction)
+      ? getRebootEndedAbsoluteActions(executedAbsoluteAction, transition)
       : executedAbsoluteAction;
   });
 
@@ -3501,7 +3503,7 @@ export function replayDynamicArchivingEstimatedLegPhysics(
       options
     );
     elapsedAbsoluteActions = transition.rebooted
-      ? getRebootEndedAbsoluteActions(executedAbsoluteAction)
+      ? getRebootEndedAbsoluteActions(executedAbsoluteAction, transition)
       : executedAbsoluteAction;
   }
 
@@ -3614,7 +3616,7 @@ export function realizeEstimatedLegsWithCardSolution(
         absoluteAction: executedAbsoluteAction
       };
       elapsedAbsoluteActions = transition?.rebooted
-        ? getRebootEndedAbsoluteActions(executedAbsoluteAction)
+        ? getRebootEndedAbsoluteActions(executedAbsoluteAction, transition)
         : executedAbsoluteAction;
       return realizedTransition;
     });
@@ -4106,7 +4108,7 @@ export function summarizeRouteAgainUsage(route, options = {}) {
         programCardId: literalCards?.[index] ?? null
       });
       elapsedAbsoluteActions = transition?.rebooted
-        ? getRebootEndedAbsoluteActions(absoluteAction)
+        ? getRebootEndedAbsoluteActions(absoluteAction, transition)
         : absoluteAction;
     });
     [...byTurn.entries()]

@@ -17,7 +17,7 @@ import {
   getProgramCardModelProfile,
   getProgramDeck
 } from "./program-availability.js";
-import { getRebootEndedAbsoluteActions } from "./reboot-recovery.js";
+import { getRebootEndedAbsoluteActions, rebootEndsTurn } from "./reboot-recovery.js";
 
 export const APPROX_PROGRAM_DEMAND_RADIX = REGISTER_COUNT + 1;
 export const APPROX_PROGRAM_DEMAND_WEIGHTS = Object.freeze((() => {
@@ -343,14 +343,14 @@ export function walkEstimatedProgramDemand(
     penalty += step.penalty;
     const executedAbsoluteAction = workingAbsoluteActions + 1;
     const rebooted = Boolean(transitions?.[index]?.rebooted);
-    if (rebooted) step = closeEstimatedProgramDemandForEndedTurn(step, options);
+    if (rebootEndsTurn(transitions?.[index])) step = closeEstimatedProgramDemandForEndedTurn(step, options);
     previousDemandCode = step.previousDemandCode;
     demandCode = step.demandCode;
     previousAgainUsed = step.previousAgainUsed;
     currentAgainUsed = step.currentAgainUsed;
     previousActionId = step.previousActionId;
     workingAbsoluteActions = rebooted
-      ? getRebootEndedAbsoluteActions(executedAbsoluteAction)
+      ? getRebootEndedAbsoluteActions(executedAbsoluteAction, transitions?.[index])
       : executedAbsoluteAction;
   }
   return {

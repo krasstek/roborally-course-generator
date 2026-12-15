@@ -254,7 +254,7 @@ export function scoreImmediateTransitionContribution(transition, actionId, histo
     Math.max(0, Number(absoluteActionCount) || 0) + 1
   );
   const transitionRebootPenalty = transition.rebooted
-    ? getRebootRoutePenalty(executedAbsoluteAction)
+    ? getRebootRoutePenalty(executedAbsoluteAction, options)
     : (transition.rebootPenalty || 0);
   const neutralPowerUpBenchmark = Boolean(
     options.neutralPowerUpBenchmark && action.id === "WAIT"
@@ -294,7 +294,7 @@ export function measureInsertedNeutralPowerUpCost(tileMap, route, insertionIndex
     );
     actionAbsoluteActions.push(executedAbsoluteAction);
     routeElapsedAbsoluteActions = transition?.rebooted
-      ? getRebootEndedAbsoluteActions(executedAbsoluteAction)
+      ? getRebootEndedAbsoluteActions(executedAbsoluteAction, transition)
       : executedAbsoluteAction;
   });
   let checkpointIndex = checkpointHits.filter((hit) => Number(hit?.action) <= insertionIndex).length;
@@ -458,7 +458,7 @@ export function summarizePowerUpOpportunityBenchmark(tileMap, startAnalyses = []
       );
       actionAbsoluteActions.push(executedAbsoluteAction);
       routeElapsedAbsoluteActions = transition?.rebooted
-        ? getRebootEndedAbsoluteActions(executedAbsoluteAction)
+        ? getRebootEndedAbsoluteActions(executedAbsoluteAction, transition)
         : executedAbsoluteAction;
     });
     const opportunitySampleLimit = Math.max(1, Math.floor(options.powerUpBenchmarkSamplesPerRoute ?? 5));
@@ -961,7 +961,7 @@ export function enumerateRoutes(tileMap, start, goal, options = {}) {
         const scarceReusePenalty = cardEvaluation.penalty;
         const executedAbsoluteAction = current.absoluteActions + 1;
         const nextAbsoluteActions = transition.rebooted
-          ? getRebootEndedAbsoluteActions(executedAbsoluteAction)
+          ? getRebootEndedAbsoluteActions(executedAbsoluteAction, transition)
           : executedAbsoluteAction;
         const nextActionHistory = getProgramHistoryWindow([...current.actionHistory, action.id]);
         const nextActionAbsoluteHistory = [
@@ -979,7 +979,7 @@ export function enumerateRoutes(tileMap, start, goal, options = {}) {
             options
           );
           const transitionRebootPenalty = transition.rebooted
-            ? getRebootRoutePenalty(executedAbsoluteAction)
+            ? getRebootRoutePenalty(executedAbsoluteAction, options)
             : (transition.rebootPenalty || 0);
           const transitionForDestination = {
             ...(transition.rebootChoices?.length
@@ -1440,7 +1440,7 @@ export function enumerateFullCourseRoutes(tileMap, start, flags, options = {}) {
         const scarceReusePenalty = cardEvaluation.penalty;
         const executedAbsoluteAction = current.absoluteActions + 1;
         const nextAbsoluteActions = transition.rebooted
-          ? getRebootEndedAbsoluteActions(executedAbsoluteAction)
+          ? getRebootEndedAbsoluteActions(executedAbsoluteAction, transition)
           : executedAbsoluteAction;
         const nextActionHistory = getProgramHistoryWindow([...current.actionHistory, action.id]);
         const nextActionAbsoluteHistory = [
@@ -1458,7 +1458,7 @@ export function enumerateFullCourseRoutes(tileMap, start, flags, options = {}) {
             options
           );
           const transitionRebootPenalty = transition.rebooted
-            ? getRebootRoutePenalty(executedAbsoluteAction)
+            ? getRebootRoutePenalty(executedAbsoluteAction, options)
             : (transition.rebootPenalty || 0);
           const transitionForDestination = {
             ...(transition.rebootChoices?.length

@@ -662,6 +662,8 @@ export function computeRETurnVariantDifficultyAccounting(rawTurnRE, preferences 
     mechanical("dynamicArchiving", "chronological archive state owns later reboot destination");
   } else if (preferences.recoveryRule === "home_reboot") {
     mechanical("homeReboot", "ordinary reboot procedure uses the home-dock reboot destination");
+  } else if (preferences.recoveryRule === "instant_reboot") {
+    mechanical("instantReboot", "reboot next to the destroying square, one lost register, the program goes on");
   }
   if (preferences.competitiveMode) {
     mechanical(

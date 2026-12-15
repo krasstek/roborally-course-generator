@@ -461,6 +461,7 @@ const NEUTRAL_VARIANT_CHANCE = Object.freeze({
   repairStations: 0.15,
   movingTargets: 0.14,
   homeReboot: 0.12,
+  instantReboot: 0.1,
   lessForeshadowing: 0.16,
   driftDeck: 0.15,
   staggeredBoards: 0.37,

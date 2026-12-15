@@ -693,9 +693,9 @@ export const CALIBRATION_TOGGLE_VARIANT_IDS = Object.freeze([
   "dynamicArchiving", "homeReboot", "hazardousFlags", "repairStations",
   "factoryRejects", "startupSpinUp", "lessForeshadowing", "classicSharedDeck",
   "payToWin", "subsidizedStarts", "blankSpam", "extraUpgradeSlot", "stockBots", "cheapBatteries", "openRoad",
-  "extraStartingEnergy"
+  "extraStartingEnergy", "instantReboot"
 ]);
-const RECOVERY_RULE_BY_VARIANT = { dynamicArchiving: "dynamic_archiving", homeReboot: "home_reboot" };
+const RECOVERY_RULE_BY_VARIANT = { dynamicArchiving: "dynamic_archiving", homeReboot: "home_reboot", instantReboot: "instant_reboot" };
 
 // The first variant of `order` that can be switched on this course: switching off
 // an active one is always possible; switching one on must not conflict with the

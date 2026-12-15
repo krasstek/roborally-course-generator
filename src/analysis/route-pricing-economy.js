@@ -123,7 +123,7 @@ export function evaluateRouteStartingEconomyPotentialR(tileMap, route, options =
       reserve = step.reserveAfter;
     }
     elapsed = transition?.rebooted
-      ? getRebootEndedAbsoluteActions(absoluteAction)
+      ? getRebootEndedAbsoluteActions(absoluteAction, transition)
       : absoluteAction;
   }
   const result = Number(potential.toFixed(6));
@@ -213,7 +213,7 @@ export function summarizeFixedRouteUpgradeEconomyActivity(
       received = step.reserveAfter;
     }
     elapsed = transition?.rebooted
-      ? getRebootEndedAbsoluteActions(absoluteAction)
+      ? getRebootEndedAbsoluteActions(absoluteAction, transition)
       : absoluteAction;
     const actionCount = index + 1;
     if (actionCount < route.transitions.length && actionCount % registersPerTurn === 0) {

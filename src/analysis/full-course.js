@@ -3306,7 +3306,7 @@ export function* analyzeFullCourseContextualSteps(
               elapsed + 1
             );
             elapsed = transition?.rebooted
-              ? getRebootEndedAbsoluteActions(absoluteAction)
+              ? getRebootEndedAbsoluteActions(absoluteAction, transition)
               : absoluteAction;
 
             const turn = Math.floor(

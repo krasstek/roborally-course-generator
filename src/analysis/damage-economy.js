@@ -38,7 +38,9 @@ import {
 import {
   getRebootEndedAbsoluteActions,
   getRegisterPosition,
-  getTransitionAbsoluteAction
+  getTransitionAbsoluteAction,
+  getRebootLostRegistersForTransition,
+  rebootEndsTurn
 } from "./reboot-recovery.js";
 
 // DAMAGE_CONTROL_RE_OWNER_BEGIN
@@ -1124,7 +1126,7 @@ export function getDamageEconomySelectedProgramTurns(legs = []) {
         programCardId: transition?.programCard ?? transition?.action ?? null
       });
       elapsedAbsoluteActions = transition?.rebooted
-        ? getRebootEndedAbsoluteActions(absoluteAction)
+        ? getRebootEndedAbsoluteActions(absoluteAction, transition)
         : absoluteAction;
     });
   }
@@ -1957,7 +1959,7 @@ export function replayDamageEconomyShutdownEquivalentScore({
       );
 
       if (transition?.rebooted) {
-        const rebootSpamDisposalCapacity = Math.max(0, REGISTER_COUNT - register);
+        const rebootSpamDisposalCapacity = getRebootLostRegistersForTransition(transition, absoluteAction);
         const rebootSpamRemoved = Math.min(
           state.spamTotal,
           spamInHandRemaining,

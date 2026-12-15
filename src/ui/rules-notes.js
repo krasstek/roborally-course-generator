@@ -317,6 +317,9 @@ export function getVariantImpactSummary(scenario) {
   if (scenario.recoveryRule === "home_reboot") {
     addImpact("homeReboot");
   }
+  if (scenario.recoveryRule === "instant_reboot") {
+    addImpact("instantReboot");
+  }
   if (scenario.hazardousFlags) {
     if (hasHazardousFlagsEffect(scenario)) {
       addImpact("hazardousFlags");
@@ -491,6 +494,8 @@ export function isVariantGuidanceSourceActive(scenario, variantId, activation = 
     variantId === "dynamicArchiving" && scenario.recoveryRule === "dynamic_archiving"
   ) || (
     variantId === "homeReboot" && scenario.recoveryRule === "home_reboot"
+  ) || (
+    variantId === "instantReboot" && scenario.recoveryRule === "instant_reboot"
   );
 }
 
@@ -498,6 +503,7 @@ export function isVariantGuidanceTargetActive(scenario, variantId) {
   if (!scenario || !variantId) return false;
   if (variantId === "dynamicArchiving") return scenario.recoveryRule === "dynamic_archiving";
   if (variantId === "homeReboot") return scenario.recoveryRule === "home_reboot";
+  if (variantId === "instantReboot") return scenario.recoveryRule === "instant_reboot";
   return Boolean(scenario[variantId]);
 }
 
@@ -766,6 +772,10 @@ export function updateRulesNote(scenario) {
       "Home Reboot: a robot reboots at the token on the dock where its starting Archive Token was placed.",
       { source: "previous-editions" }
     ));
+  }
+
+  if (scenario.recoveryRule === "instant_reboot") {
+    notes.push(`Instant Reboot: ${getVariantDefinition("instantReboot").description}`);
   }
 
   const actFastRuleText = getActFastRuleText(scenario.actFastMode);

@@ -13,7 +13,7 @@ import {
   REGISTER_TEMPO_COST,
   SHARED_DECK_ALPHA_INCREMENT_PER_ADDITIONAL_PLAYER
 } from "./constants.js";
-import { getRebootEndedAbsoluteActions } from "./reboot-recovery.js";
+import { getRebootEndedAbsoluteActions, rebootEndsTurn } from "./reboot-recovery.js";
 import { analysisTelemetryNow } from "./telemetry.js";
 import { CARD_TABLE } from "./card-table.js";
 import { getTurnEndAfterActionIndexes } from "./reboot-recovery.js";
@@ -1203,8 +1203,9 @@ export function walkEstimatedCardForecast(
     );
     const executedAbsoluteAction = workingAbsoluteActions + 1;
     const rebooted = Boolean(transitions?.[index]?.rebooted);
+    const endsTurn = rebootEndsTurn(transitions?.[index]);
     workingAbsoluteActions = rebooted
-      ? getRebootEndedAbsoluteActions(executedAbsoluteAction)
+      ? getRebootEndedAbsoluteActions(executedAbsoluteAction, transitions?.[index])
       : executedAbsoluteAction;
     if (!next.feasible) {
       feasible = false;
@@ -1212,7 +1213,7 @@ export function walkEstimatedCardForecast(
       failureIndex = index;
       break;
     }
-    frontier = rebooted
+    frontier = endsTurn
       ? closeEstimatedCardForecastFrontierForEndedTurn(next.frontier, options)
       : next.frontier;
   }
@@ -1290,6 +1291,7 @@ export function scoreCompactProgramCardSequenceUntilFailure(
   const forcedTurnEnds = turnEndAfterActionIndexes instanceof Set
     ? turnEndAfterActionIndexes
     : new Set(Array.isArray(turnEndAfterActionIndexes) ? turnEndAfterActionIndexes : []);
+  const instantReboots = turnEndAfterActionIndexes?.instantReboots ?? null;
 
   for (let actionIndex = 0; actionIndex < actions.length; actionIndex += 1) {
     const actionId = actions[actionIndex];
@@ -1393,8 +1395,9 @@ export function scoreCompactProgramCardSequenceUntilFailure(
     frontier = next;
     const executedAbsoluteAction = workingAbsoluteActions + 1;
     const forceTurnEnd = forcedTurnEnds.has(actionIndex);
-    workingAbsoluteActions = forceTurnEnd
-      ? getRebootEndedAbsoluteActions(executedAbsoluteAction)
+    const instantReboot = instantReboots?.get(actionIndex) ?? null;
+    workingAbsoluteActions = forceTurnEnd || instantReboot
+      ? getRebootEndedAbsoluteActions(executedAbsoluteAction, instantReboot)
       : executedAbsoluteAction;
     currentTurnActions = (forceTurnEnd || workingAbsoluteActions % REGISTER_COUNT === 0)
       ? []

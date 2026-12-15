@@ -96,7 +96,8 @@ export function getConstructionGuidanceActiveVariantIds(preferences = {}) {
   return VARIANT_DEFINITIONS.map((variant) => variant.id).filter((id) => (
     Boolean(preferences[id]) ||
     (id === "dynamicArchiving" && recoveryRule === "dynamic_archiving") ||
-    (id === "homeReboot" && recoveryRule === "home_reboot")
+    (id === "homeReboot" && recoveryRule === "home_reboot") ||
+    (id === "instantReboot" && recoveryRule === "instant_reboot")
   ));
 }
 

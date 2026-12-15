@@ -14,7 +14,7 @@ import {
   getEstimatedProgramDemandStep
 } from "./program-demand.js";
 import { getObservationalMentalRegisterEquivalents } from "./re-ledger.js";
-import { getRebootEndedAbsoluteActions } from "./reboot-recovery.js";
+import { getRebootEndedAbsoluteActions, rebootEndsTurn } from "./reboot-recovery.js";
 import { summarizeRegisterEquivalentLedger } from "./route-evaluation.js";
 import {
   evaluateProgramAction,
@@ -60,14 +60,14 @@ export function summarizeEstimatedProgramDemandByTurn(
     );
 
     const rebooted = Boolean(transitions?.[index]?.rebooted);
-    if (rebooted) step = closeEstimatedProgramDemandForEndedTurn(step, options);
+    if (rebootEndsTurn(transitions?.[index])) step = closeEstimatedProgramDemandForEndedTurn(step, options);
     previousDemandCode = step.previousDemandCode;
     demandCode = step.demandCode;
     previousAgainUsed = step.previousAgainUsed;
     currentAgainUsed = step.currentAgainUsed;
     previousActionId = step.previousActionId;
     workingAbsoluteActions = rebooted
-      ? getRebootEndedAbsoluteActions(executedAbsoluteAction)
+      ? getRebootEndedAbsoluteActions(executedAbsoluteAction, transitions?.[index])
       : executedAbsoluteAction;
   }
 
@@ -120,14 +120,14 @@ export function summarizeEstimatedProgramFrontierByTurn(
       (Math.max(1, executedAbsoluteAction) - 1) / REGISTER_COUNT
     ) + 1;
     const rebooted = Boolean(transitions?.[index]?.rebooted);
-    frontier = rebooted
+    frontier = rebootEndsTurn(transitions?.[index])
       ? closeEstimatedCardForecastFrontierForEndedTurn(next.frontier, options)
       : next.frontier;
     workingAbsoluteActions = rebooted
-      ? getRebootEndedAbsoluteActions(executedAbsoluteAction)
+      ? getRebootEndedAbsoluteActions(executedAbsoluteAction, transitions?.[index])
       : executedAbsoluteAction;
 
-    const closesTurn = rebooted || workingAbsoluteActions % REGISTER_COUNT === 0;
+    const closesTurn = rebootEndsTurn(transitions?.[index]) || workingAbsoluteActions % REGISTER_COUNT === 0;
     const isLastAction = index === (actionIds || []).length - 1;
     if (closesTurn || isLastAction) {
       const bestPenalty = frontier.reduce(
@@ -213,7 +213,7 @@ export function summarizeEstimatedProgramUnionFrontierByTurn(
       );
 
       for (const cardOption of cardOptions) {
-        const nextState = rebooted
+        const nextState = rebootEndsTurn(transitions?.[index])
           ? closeCompactProgramCardStateForEndedTurn(cardOption.state, options)
           : cardOption.state;
         if (!nextState || nextState.feasible === false) continue;
@@ -239,9 +239,9 @@ export function summarizeEstimatedProgramUnionFrontierByTurn(
       (Math.max(1, executedAbsoluteAction) - 1) / REGISTER_COUNT
     ) + 1;
     workingAbsoluteActions = rebooted
-      ? getRebootEndedAbsoluteActions(executedAbsoluteAction)
+      ? getRebootEndedAbsoluteActions(executedAbsoluteAction, transitions?.[index])
       : executedAbsoluteAction;
-    const closesTurn = rebooted || workingAbsoluteActions % REGISTER_COUNT === 0;
+    const closesTurn = rebootEndsTurn(transitions?.[index]) || workingAbsoluteActions % REGISTER_COUNT === 0;
     const isLastAction = index === (actionIds || []).length - 1;
     currentTurnActions = closesTurn ? [] : nextTurnActions;
 

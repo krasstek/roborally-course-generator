@@ -79,7 +79,7 @@ export function getRouteLegIndexForAbsoluteAction(route, absoluteAction) {
       if (executed === target) return legIndex;
       if (executed <= target) nearestIndex = legIndex;
       elapsed = transition?.rebooted
-        ? getRebootEndedAbsoluteActions(executed)
+        ? getRebootEndedAbsoluteActions(executed, transition)
         : executed;
     }
   }
@@ -751,7 +751,7 @@ export function getRegisterTimeline(route) {
       elapsedAbsoluteActions + 1
     );
     elapsedAbsoluteActions = transition?.rebooted
-      ? getRebootEndedAbsoluteActions(absoluteRegister)
+      ? getRebootEndedAbsoluteActions(absoluteRegister, transition)
       : absoluteRegister;
 
     // Squares the robot occupies during its programmed move this register
@@ -1230,7 +1230,7 @@ export function getDisplacementConsequenceScore(
       if (moveCheck.crash) {
         const pitEquivalent =
           damageUnit * 2 +
-          getRebootRoutePenalty() * 0.45;
+          getRebootRoutePenalty(null, options) * 0.45;
         worst = Math.max(worst, pitEquivalent);
       }
       continue;
@@ -1247,7 +1247,7 @@ export function getDisplacementConsequenceScore(
     if (moveCheck.crash || features.some((feature) => feature.type === "pit")) {
       // Normal pits deal two damage, plus a substantial but discounted reboot /
       // lost-program cost because an involuntary fall can occasionally help.
-      consequence += damageUnit * 2 + getRebootRoutePenalty() * 0.45;
+      consequence += damageUnit * 2 + getRebootRoutePenalty(null, options) * 0.45;
     } else {
       for (const feature of features) {
         if (
@@ -2101,7 +2101,7 @@ export function advanceTrafficForecastConfidenceForTransition(
   // registers of that program contain no further route actions/interactions, but
   // they are still elapsed forecast time before next-turn R1. Apply only that
   // time decay here; do not invent hazard, board-chaos or traffic events.
-  const elapsedAfterReboot = getRebootEndedAbsoluteActions(executed);
+  const elapsedAfterReboot = getRebootEndedAbsoluteActions(executed, transition);
   const beforeGap = getTrafficForecastElapsedRegisters(executed, options);
   const afterGap = getTrafficForecastElapsedRegisters(elapsedAfterReboot, options);
   const gapExponent = Math.max(
@@ -2153,7 +2153,7 @@ export function summarizeIntrinsicRouteForecastConfidence(route, options = {}) {
       options
     );
     elapsedAbsoluteActions = transition?.rebooted
-      ? getRebootEndedAbsoluteActions(executedAbsoluteAction)
+      ? getRebootEndedAbsoluteActions(executedAbsoluteAction, transition)
       : executedAbsoluteAction;
   }
 

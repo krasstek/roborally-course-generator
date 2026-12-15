@@ -11,7 +11,9 @@ import { clamp } from "../shared/math.js";
 import {
   getRebootEndedAbsoluteActions,
   getRegisterPosition,
-  getTransitionAbsoluteAction
+  getTransitionAbsoluteAction,
+  getRebootLostRegistersForTransition,
+  rebootEndsTurn
 } from "./reboot-recovery.js";
 import {
   HOMING_MISSILE_ONE_DAMAGE_REFERENCE_RE,
@@ -147,6 +149,8 @@ function getRuleSquaresTouched(tileMap, transition, options = {}) {
   }
   // Open Road: the move took its extra square (movement.js).
   if (options.openRoad && transition.openRoad) touched.add("openRoad");
+  // Instant Reboot: the robot was destroyed and came back at once.
+  if (options.recoveryRule === "instant_reboot" && transition.rebooted) touched.add("instantReboot");
   return touched;
 }
 
@@ -181,6 +185,8 @@ export function getVariantMentalPlanningEventsForTransition(
     } else if (rule.trigger === "walled-in-relevant") {
       applicable = Boolean(mechanicContext?.walledInRelevant);
     } else if (rule.trigger === "square-swap-relevant") {
+      applicable = Boolean(mechanicContext?.ruleSquaresTouched?.has(rule.variantId));
+    } else if (rule.trigger === "reboot-rule-relevant") {
       applicable = Boolean(mechanicContext?.ruleSquaresTouched?.has(rule.variantId));
     } else if (rule.trigger === "ramp-rule-relevant") {
       applicable = Boolean(mechanicContext?.ruleSquaresTouched?.has(rule.variantId));
@@ -751,7 +757,7 @@ export function getSearchIntrinsicMentalTransitionStep(
   const beforeRE = getObservationalMentalRegisterEquivalents(beforeCount);
   const afterRE = getObservationalMentalRegisterEquivalents(afterCount);
   const deltaRE = Math.max(0, afterRE - beforeRE);
-  const closesTurn = Boolean(transition?.rebooted) ||
+  const closesTurn = rebootEndsTurn(transition) ||
     getRegisterPosition(safeAbsoluteAction) === REGISTER_COUNT;
   return {
     eventWeight: Number(eventWeight.toFixed(4)),
@@ -832,7 +838,7 @@ export function replaySearchIntrinsicMentalForContext(
       homingMissileActivatedSpacesThisTurn.clear();
     }
     elapsedAbsoluteActions = transition?.rebooted
-      ? getRebootEndedAbsoluteActions(absoluteAction)
+      ? getRebootEndedAbsoluteActions(absoluteAction, transition)
       : absoluteAction;
   });
 
