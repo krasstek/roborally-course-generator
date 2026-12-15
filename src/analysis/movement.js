@@ -24,6 +24,7 @@ import {
   hasExplicitTiming,
   hasKnownRegisterTiming,
   getRoad,
+  isOpenRoadSquare,
   getSpaceBridge,
   getSpaceBridgeSquares,
   hasRampForDir,
@@ -2064,6 +2065,8 @@ export function simulateAction(tileMap, startState, action, options = {}) {
   let rebooted = false;
   let repulsed = false;
   let walledInRelevant = false;
+  // Open Road gave this move its extra square (the rule-memory event, re-ledger.js).
+  let openRoadUsed = false;
   let rebootChoices = null;
   let rebootRecoverySource = null;
   let pendingReboot = null;
@@ -2146,12 +2149,17 @@ export function simulateAction(tileMap, startState, action, options = {}) {
     const onTar = isTar(startTile);
     const cardMoveDistance = Math.max(1, action.steps ?? 1);
     // A Move card (forward or Move Back, not a drift) started on a road while
-    // facing its arrow moves one square further (mandatory).
+    // facing its arrow moves one square further (mandatory). Open Road: so does
+    // one started on any plain-floor square, in any facing.
     const startRoad = getRoad(startTile);
-    const roadBonus = startRoad && startRoad.dir === state.facing &&
-      (action.relative === "forward" || action.relative === "back")
+    const movesAlongRoad = action.relative === "forward" || action.relative === "back";
+    const openRoadBonus = movesAlongRoad && !startRoad && options.openRoad && isOpenRoadSquare(startTile);
+    const roadBonus = movesAlongRoad && (
+      (startRoad && startRoad.dir === state.facing) || openRoadBonus
+    )
       ? 1
       : 0;
+    if (openRoadBonus) openRoadUsed = true;
     let remainingSteps = Math.max(0, cardMoveDistance + roadBonus - (
       (onOil ? 1 : 0) +
       (onWater ? 1 : 0) +
@@ -2213,7 +2221,8 @@ export function simulateAction(tileMap, startState, action, options = {}) {
           blocked: step.blocked,
           rebooted: step.rebooted,
           repulsed: Boolean(step.repulsed),
-          walledInRelevant
+          walledInRelevant,
+          ...(openRoadUsed ? { openRoad: true } : {})
         };
       }
 
@@ -2289,7 +2298,8 @@ export function simulateAction(tileMap, startState, action, options = {}) {
           traversed, conveyorSteps, hazard, rebootPenalty, distance, forcedDistance,
           crashed: oilSlide.crashed, blocked: oilSlide.blocked, rebooted: oilSlide.rebooted,
           repulsed,
-          walledInRelevant
+          walledInRelevant,
+          ...(openRoadUsed ? { openRoad: true } : {})
         };
       }
     }
@@ -2518,6 +2528,7 @@ export function simulateAction(tileMap, startState, action, options = {}) {
     blocked,
     rebooted,
     repulsed,
-    walledInRelevant
+    walledInRelevant,
+    ...(openRoadUsed ? { openRoad: true } : {})
   };
 }

@@ -9,6 +9,7 @@ function buildTileMap(tiles) {
 
   for (const tile of tiles) {
     map.set(tileKey(tile.x, tile.y), {
+      ...tile,
       x: tile.x,
       y: tile.y,
       features: tile.features ?? []
@@ -183,6 +184,97 @@ function jumpRamp(x, y, dir) {
 function row(fromX, toX, y = 0) {
   return Array.from({ length: toX - fromX + 1 }, (_, index) => tile(fromX + index, y));
 }
+
+// Open Road: squares carry the set of their printed floor (board.js).
+function floor(x, y, features = [], floorSet = "roborally", extra = {}) {
+  return { x, y, features, floorSet, ...extra };
+}
+function floorRow(fromX, toX, y = 0) {
+  return Array.from({ length: toX - fromX + 1 }, (_, index) => floor(fromX + index, y));
+}
+const OPEN_ROAD = { openRoad: true };
+
+const openRoadCases = [
+  {
+    name: "Open Road: a Move started on plain floor goes one further, any facing",
+    tiles: floorRow(0, 4),
+    start: { x: 0, y: 0, facing: "E" },
+    action: FORWARD,
+    options: OPEN_ROAD,
+    expected: { x: 2, y: 0, facing: "E", turnedSteps: 0 }
+  },
+  {
+    name: "Open Road: only the starting square counts (Move 3 goes four)",
+    tiles: floorRow(0, 5),
+    start: { x: 0, y: 0, facing: "E" },
+    action: FORWARD_3,
+    options: OPEN_ROAD,
+    expected: { x: 4, y: 0, facing: "E", turnedSteps: 0 }
+  },
+  {
+    name: "Open Road: Back Up goes one further",
+    tiles: floorRow(0, 4),
+    start: { x: 3, y: 0, facing: "E" },
+    action: BACK,
+    options: OPEN_ROAD,
+    expected: { x: 1, y: 0, facing: "E", turnedSteps: 0 }
+  },
+  {
+    name: "Open Road: off without the rule",
+    tiles: floorRow(0, 4),
+    start: { x: 0, y: 0, facing: "E" },
+    action: FORWARD,
+    expected: { x: 1, y: 0, facing: "E", turnedSteps: 0 }
+  },
+  {
+    name: "Open Road: walls, lasers and pushers leave the floor plain",
+    tiles: [floor(0, 0, [{ type: "wall", sides: ["N"] }, { type: "laser", dir: "N" }, { type: "push", sides: ["S"], timing: [2, 4] }]), ...floorRow(1, 4)],
+    start: { x: 0, y: 0, facing: "E" },
+    action: FORWARD,
+    options: OPEN_ROAD,
+    expected: { x: 2, y: 0, facing: "E", turnedSteps: 0 }
+  },
+  {
+    name: "Open Road: a conveyor square is not plain floor",
+    tiles: [floor(0, 0, [{ type: "belt", dir: "N", speed: 1 }]), ...floorRow(1, 4)],
+    start: { x: 0, y: 0, facing: "E" },
+    action: FORWARD,
+    options: OPEN_ROAD,
+    expected: { x: 1, y: 0, facing: "E", turnedSteps: 0 }
+  },
+  {
+    name: "Open Road: a Transformers floor does not count",
+    tiles: [floor(0, 0, [], "transformers"), ...floorRow(1, 4)],
+    start: { x: 0, y: 0, facing: "E" },
+    action: FORWARD,
+    options: OPEN_ROAD,
+    expected: { x: 1, y: 0, facing: "E", turnedSteps: 0 }
+  },
+  {
+    name: "Open Road: a start space does not count",
+    tiles: [floor(0, 0, [], "roborally", { startSpace: true }), ...floorRow(1, 4)],
+    start: { x: 0, y: 0, facing: "E" },
+    action: FORWARD,
+    options: OPEN_ROAD,
+    expected: { x: 1, y: 0, facing: "E", turnedSteps: 0 }
+  },
+  {
+    name: "Open Road: a drift gets no extra square",
+    tiles: [...floorRow(0, 4), ...floorRow(0, 4, 1)],
+    start: { x: 0, y: 0, facing: "N" },
+    action: DRIFT_RIGHT,
+    options: { ...OPEN_ROAD, driftDeck: true },
+    expected: { x: 1, y: 0, facing: "N", turnedSteps: 0 }
+  },
+  {
+    name: "Open Road: a Transformers road keeps its own arrow rule",
+    tiles: [floor(0, 0, [{ type: "road", dir: "N" }], "transformers"), ...floorRow(1, 4)],
+    start: { x: 0, y: 0, facing: "E" },
+    action: FORWARD,
+    options: OPEN_ROAD,
+    expected: { x: 1, y: 0, facing: "E", turnedSteps: 0 }
+  }
+];
 
 const transformersCases = [
   {
@@ -507,6 +599,7 @@ const tarCases = [
 
 const cases = [
   ...transformersCases,
+  ...openRoadCases,
   ...tarCases,
   {
     name: "climbing a ramp with one move left spends the move without moving",

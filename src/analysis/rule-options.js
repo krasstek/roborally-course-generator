@@ -103,7 +103,9 @@ export const ROUTE_RULE_BOOLEAN_KEYS = Object.freeze([
   "blankSpam",
   // Ramp rules change movement (movement.js).
   "steepRamps",
-  "turboRamps"
+  "turboRamps",
+  // Open Road: a Move started on plain floor goes one further (movement.js).
+  "openRoad"
 ]);
 
 // Energy and upgrade economy settings, passed as given.

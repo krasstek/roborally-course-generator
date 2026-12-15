@@ -47,6 +47,7 @@ const VARIANT_COMPLEXITY = {
   perilsOfTheWarp: 1,
   batteryOvercharge: 1,
   cheapBatteries: 1,
+  openRoad: 1,
   missileBanks: 1,
   blankSpam: 1,
   extraUpgradeSlot: 1,
@@ -704,6 +705,35 @@ const VARIANT_DEFINITION_ROWS = [
       reason: "Cheap Batteries needs at least one selected board with a battery."
     },
     applyBundle: applyBooleanField("cheapBatteries")
+  },
+  {
+    // Settled with the user 2026-11-18 (ROADMAP §15 V24); the plain-floor test
+    // is isOpenRoadSquare (board-geometry.js), the move in movement.js.
+    id: "openRoad",
+    label: "Open Road",
+    category: VARIANT_CATEGORIES.factoryFloor,
+    controlId: "variant-open-road",
+    defaultState: "off",
+    description: "Every square of plain floor is a road in every direction: a Move or Back Up card started there moves the robot one square further, whatever its facing. Walls, ledges, repulsors, lasers, randomizers, flamethrowers, crushers and pushers do not stop a square counting; any other element, a start space or a square of a Transformers board does.",
+    cost: VARIANT_COMPLEXITY.openRoad,
+    complexityRationale: "One persistent rule changes how most of the floor moves robots.",
+    mentalEvent: {
+      cadence: "once-per-game-turn",
+      trigger: "square-swap-relevant",
+      eventType: "variant-rule:openRoad",
+      rationale: "Remember once in a turn that a Move or Back Up started on plain floor goes one square further."
+    },
+    availability: {
+      type: "expansionOtherThanSelected",
+      expansionId: "transformers",
+      reason: "Requires a set other than Robo Rally: Transformers in the selected sets."
+    },
+    constructionRequirement: {
+      type: "boardFromOtherExpansion",
+      expansionId: "transformers",
+      reason: "Open Road needs at least one selected board from a set other than Robo Rally: Transformers."
+    },
+    applyBundle: applyBooleanField("openRoad")
   },
   {
     id: "missileBanks",

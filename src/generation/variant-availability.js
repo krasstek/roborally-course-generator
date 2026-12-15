@@ -115,6 +115,9 @@ export function isHazardousFlagEligibleUnderlyingFeature(feature, options = {}) 
 
 export function boardPieceSatisfiesConstructionRequirement(piece, requirement, options = {}) {
   if (!piece || !requirement) return false;
+  if (requirement.type === "boardFromOtherExpansion") {
+    return (piece.printed ?? piece).expansionId !== requirement.expansionId;
+  }
   // Requirements name printed elements; a square-swapped piece keeps its
   // printed original (square-swaps.js).
   const features = ((piece.printed ?? piece).tiles || []).flatMap((tile) => tile.features || []);
@@ -330,6 +333,13 @@ export function getVariantUnavailabilityReason(variantId, preferences = {}, piec
       : availabilityRule.reason;
   }
 
+  if (availabilityRule.type === "expansionOtherThanSelected") {
+    const selected = getSelectedExpansionIds(preferences);
+    return !selected || [...selected].some((id) => id !== availabilityRule.expansionId)
+      ? null
+      : availabilityRule.reason;
+  }
+
   if (availabilityRule.type === "expansionSelected") {
     return getSelectedExpansionIds(preferences)?.has(availabilityRule.expansionId) === false
       ? availabilityRule.reason
@@ -427,6 +437,7 @@ const NEUTRAL_VARIANT_CHANCE = Object.freeze({
   perilsOfTheWarp: 0.1,
   batteryOvercharge: 0.1,
   cheapBatteries: 0.1,
+  openRoad: 0.1,
   missileBanks: 0.1,
   blankSpam: 0.1,
   extraUpgradeSlot: 0.1,

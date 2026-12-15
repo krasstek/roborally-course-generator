@@ -1,5 +1,6 @@
 // Robo Rally Course Randomizer - rules notes under the map, variant impact summary and legend
 import { buildResolvedMap } from "../../board.js";
+import { isOpenRoadSquare } from "../analysis/board-geometry.js";
 import {
   VARIANT_DEFINITIONS,
   getVariantDefinition,
@@ -152,8 +153,29 @@ const RAMP_RULE_IMPACT = Object.freeze([
   { id: "perilsOfTheWarp", types: ["portal", "teleporter", "spaceBridge"], one: "warp square", many: "warp squares" },
   { id: "batteryOvercharge", types: ["battery"], one: "battery", many: "batteries" },
   { id: "cheapBatteries", types: ["battery"], one: "battery", many: "batteries" },
-  { id: "missileBanks", types: ["homingMissile"], one: "homing missile", many: "homing missiles" }
+  { id: "missileBanks", types: ["homingMissile"], one: "homing missile", many: "homing missiles" },
+  {
+    id: "openRoad",
+    count: (tileMap) => [...tileMap.values()].filter(isOpenRoadSquare).length,
+    one: "plain floor square",
+    many: "plain floor squares"
+  }
 ]);
+
+// Open Road with rules that leave a printed element doing nothing: the square
+// is still not plain floor. Said only when both rules are in play and the
+// course has such squares (user 2026-12-15).
+function getOpenRoadPairText(scenario) {
+  const map = scenario.goalTileMap;
+  const parts = [];
+  if (scenario.factoryStoodStill && countFeatureTypeInTileMap(map, "stoppedConveyor") > 0) {
+    parts.push("A stopped conveyor is not plain floor.");
+  }
+  if (scenario.cheapBatteries && countFeatureTypeInTileMap(map, "battery") > 0) {
+    parts.push("A battery whose cube has been taken is not plain floor.");
+  }
+  return parts.length ? ` ${parts.join(" ")}` : "";
+}
 
 // The course's Energy spaces, in one list shared by the Special Rules texts;
 // the same feature types the energy model reads (energy-economy.js).
@@ -989,7 +1011,8 @@ export function updateRulesNote(scenario) {
   for (const entry of [...SQUARE_SWAP_IMPACT, ...RAMP_RULE_IMPACT]) {
     if (scenario[entry.id]) {
       const variant = getVariantDefinition(entry.id);
-      notes.push(`${variant?.label ?? entry.id}: ${variant?.description ?? ""}`);
+      const pairText = entry.id === "openRoad" ? getOpenRoadPairText(scenario) : "";
+      notes.push(`${variant?.label ?? entry.id}: ${variant?.description ?? ""}${pairText}`);
     }
   }
 

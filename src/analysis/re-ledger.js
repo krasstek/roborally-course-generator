@@ -145,6 +145,8 @@ function getRuleSquaresTouched(tileMap, transition, options = {}) {
       if (rampRule && options[rampRule]) touched.add(rampRule);
     }
   }
+  // Open Road: the move took its extra square (movement.js).
+  if (options.openRoad && transition.openRoad) touched.add("openRoad");
   return touched;
 }
 

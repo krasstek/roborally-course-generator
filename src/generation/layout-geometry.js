@@ -389,8 +389,7 @@ export function cloneTileMap(tileMap) {
 
   for (const [key, tile] of tileMap.entries()) {
     copy.set(key, {
-      x: tile.x,
-      y: tile.y,
+      ...tile,
       features: tile.features.map((feature) => structuredClone(feature))
     });
   }

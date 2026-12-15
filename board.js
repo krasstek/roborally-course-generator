@@ -565,6 +565,11 @@ export function buildResolvedMap(placements, pieces) {
           features: []
         });
       }
+      // The set whose printed floor shows on the square (Open Road skips
+      // Transformers floors, movement.js); tokens on top leave it.
+      if (!placement.overlay || piece.mergeMode !== "add") {
+        tileMap.get(key).floorSet = piece.expansionId ?? null;
+      }
     }
 
     for (const tile of placed.tiles) {
@@ -579,6 +584,10 @@ export function buildResolvedMap(placements, pieces) {
       tileMap.get(key).features.push(...tile.features);
     }
 
+    for (const start of placed.starts) {
+      const startTile = tileMap.get(`${start.x},${start.y}`);
+      if (startTile) startTile.startSpace = true;
+    }
     starts.push(...placed.starts);
   }
 
