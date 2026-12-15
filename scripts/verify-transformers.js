@@ -7,7 +7,7 @@ import {
   getDamageEconomyCombinedClogSummary,
   getDamageEconomyRealizedDamageForTransition
 } from "../src/analysis/damage-economy.js";
-import { getEnergonContactSquares, getRouteEnergyShadowStep } from "../src/analysis/energy-economy.js";
+import { claimCheapBatteryForTransition, getEnergonContactSquares, getRouteEnergyShadowStep } from "../src/analysis/energy-economy.js";
 import { getTransitionVariants, simulateAction } from "../src/analysis/movement.js";
 import { getIncomingRobotLaserDirection, hasLineOfSight } from "../src/analysis/traffic.js";
 
@@ -221,6 +221,41 @@ const cases = [
     name: "Battery Overcharge: ending on a battery gives 2 Energy",
     check: () => energyStep(row(3, { 1: battery }), 1, {}, { batteryOvercharge: true }).batteryEnergyGain === 2 &&
       energyStep(row(3, { 1: battery }), 1).batteryEnergyGain === 1
+  },
+  {
+    name: "Cheap Batteries: first stop takes the cube, staying on the battery gets nothing",
+    check: () => {
+      const map = row(3, { 1: battery });
+      const cheap = { cheapBatteries: true };
+      const arrive = energyStep(map, 1, { from: { x: 0, y: 0 } }, cheap);
+      const stay = energyStep(map, 1, { from: { x: 1, y: 0 } }, cheap);
+      const normalStay = energyStep(map, 1, { from: { x: 1, y: 0 } });
+      return arrive.batteryEnergyGain === 1 && stay.batteryEnergyGain === 0 &&
+        stay.rewardRegisterEquivalents === 0 && normalStay.batteryEnergyGain === 1;
+    }
+  },
+  {
+    name: "Cheap Batteries: a claim chance scales the cube and the Upgrade World card",
+    check: () => {
+      const map = row(3, { 1: battery });
+      const full = energyStep(map, 1, { batteryClaim: 1 }, { cheapBatteries: true, upgradeWorld: true });
+      const part = energyStep(map, 1, { batteryClaim: 0.25 }, { cheapBatteries: true, upgradeWorld: true });
+      const none = energyStep(map, 1, { batteryClaim: 0 }, { cheapBatteries: true, upgradeWorld: true });
+      return Math.abs(part.rewardRegisterEquivalents - 0.25 * full.rewardRegisterEquivalents) < 1e-5 &&
+        part.reserveAfter === 3 && full.reserveAfter === 4 && full.extraCardDraws === 1 &&
+        part.extraCardDraws === 0 && none.rewardRegisterEquivalents === 0;
+    }
+  },
+  {
+    name: "Cheap Batteries: a replayed route takes each battery's cube once",
+    check: () => {
+      const map = row(3, { 1: battery });
+      const taken = new Set();
+      const first = claimCheapBatteryForTransition(map, { to: { x: 1, y: 0 } }, taken, { cheapBatteries: true }, () => 0.4);
+      const again = claimCheapBatteryForTransition(map, { to: { x: 1, y: 0 } }, taken, { cheapBatteries: true }, () => 0.4);
+      const off = claimCheapBatteryForTransition(map, { to: { x: 1, y: 0 } }, new Set(), {});
+      return first.batteryClaim === 0.4 && again.batteryClaim === 0 && off.batteryClaim === undefined;
+    }
   },
   {
     name: "Battery Overcharge: ending on a battery deals 1, passing it nothing",

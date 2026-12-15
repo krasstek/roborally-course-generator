@@ -14,7 +14,8 @@ import {
   getInitialRouteEnergyShadowReserve,
   getRouteEnergyDominanceBoundConfig,
   getRouteEnergyDominanceRewardUpperBound,
-  getRouteEnergyShadowStep
+  getRouteEnergyShadowStep,
+  claimCheapBatteryForTransition
 } from "./energy-economy.js";
 import { clamp } from "../shared/math.js";
 import {
@@ -2973,8 +2974,10 @@ export function replayContextualRouteEnergyForContext(
   let chopShopEnergyChoices = 0;
 
   let elapsedAbsoluteActions = Math.max(0, Number(context.absoluteActions) || 0);
+  // Cheap Batteries: each battery's cube once per replayed route.
+  const batteriesTaken = new Set();
   for (let index = 0; index < (route.transitions || []).length; index += 1) {
-    const transition = route.transitions[index];
+    const transition = claimCheapBatteryForTransition(tileMap, route.transitions[index], batteriesTaken, options);
     if (!transition?.to || !transition?.action) continue;
     const executedAbsoluteAction = getTransitionAbsoluteAction(
       transition,

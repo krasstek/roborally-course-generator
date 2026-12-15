@@ -42,6 +42,7 @@ import {
 import { getRebootExposureSum } from "./movement.js";
 import {
   getEnergonContactSquares,
+  claimCheapBatteryForTransition,
   getInitialRouteEnergyShadowReserve,
   getRouteEnergyShadowStep,
   PIT_STOP_PICKS
@@ -1168,6 +1169,11 @@ export function summarizeRegisterEquivalentLedger(
     ? getEnergonWinProbabilities(tileMap, route, trafficContext, options)
     : null;
   const energonTaken = new Set();
+  // Cheap Batteries: each battery's cube once per route, by the same chance.
+  const cheapBatteryWinProbabilities = options.cheapBatteries
+    ? getCheapBatteryWinProbabilities(tileMap, route, trafficContext, options)
+    : null;
+  const batteriesTaken = new Set();
   let activeHomingMissileTurn = initialAbsoluteAction > 0
     ? Math.floor((initialAbsoluteAction - 1) / REGISTER_COUNT) + 1
     : 1;
@@ -1214,6 +1220,15 @@ export function summarizeRegisterEquivalentLedger(
             return energonWinProbabilities.get(key) ?? 1;
           })
         : null;
+      const claimedTransition = cheapBatteryWinProbabilities
+        ? claimCheapBatteryForTransition(
+          tileMap,
+          transition,
+          batteriesTaken,
+          options,
+          (key) => cheapBatteryWinProbabilities.get(key) ?? 1
+        )
+        : transition;
       const energyStep = getRouteEnergyShadowStep(
         tileMap,
         transition.to,
@@ -1224,11 +1239,11 @@ export function summarizeRegisterEquivalentLedger(
         options,
         Number.isInteger(pitStopEnergyPicks) || energonClaims
           ? {
-            ...transition,
+            ...claimedTransition,
             ...(Number.isInteger(pitStopEnergyPicks) ? { pitStopEnergyPicks } : {}),
             ...(energonClaims ? { energonClaims } : {})
           }
-          : transition
+          : claimedTransition
       );
       turn.energyRE -= Math.max(
         0,
@@ -1540,8 +1555,9 @@ function buildDamageEconomyRobotShotProfile(tileMap, route, otherRoute) {
 // traffic model. Nearby/displacement and competition are still calculated to
 // advance confidence exactly as production does, but they are NOT converted to
 // damage here. This preserves congestion/interference as their own consequences.
-// Absolute register of a route's first contact with each Energon square.
-function getEnergonFirstContacts(tileMap, route) {
+// Absolute register of a route's first contact with each first-come square
+// (contactSquares(tileMap, transition): the keys a transition takes from).
+function getFirstComeContacts(tileMap, route, contactSquares) {
   const contacts = new Map();
   const legs = Array.isArray(route?.legRoutes) && route.legRoutes.length ? route.legRoutes : [route];
   let previousAbsoluteAction = 0;
@@ -1549,7 +1565,7 @@ function getEnergonFirstContacts(tileMap, route) {
     let elapsed = Math.max(0, Number(leg?.absoluteStartAction) || previousAbsoluteAction);
     for (const transition of leg?.transitions || []) {
       const absoluteAction = getTransitionAbsoluteAction(transition, elapsed + 1);
-      for (const key of getEnergonContactSquares(tileMap, transition)) {
+      for (const key of contactSquares(tileMap, transition)) {
         if (!contacts.has(key)) contacts.set(key, absoluteAction);
       }
       elapsed = transition?.rebooted ? getRebootEndedAbsoluteActions(absoluteAction) : absoluteAction;
@@ -1559,12 +1575,29 @@ function getEnergonFirstContacts(tileMap, route) {
   return contacts;
 }
 
+// Cheap Batteries: a battery's cube is taken by ending a register on it.
+function getCheapBatteryStopSquares(tileMap, transition) {
+  const to = transition?.to;
+  if (!to || transition?.rebooted || transition?.crashed) return [];
+  const key = tileKey(to.x, to.y);
+  return (tileMap.get(key)?.features || []).some((feature) => feature.type === "battery") ? [key] : [];
+}
+
 // Energon is first come, first served: the chance this route reaches each cube
 // first, against the other robots' routes weighted by how likely each is
 // played (the same traffic field as robot lasers). Earlier wins, later loses,
 // the same register is a coin flip. Without a traffic field: 1.
 export function getEnergonWinProbabilities(tileMap, route, trafficContext = null, options = {}) {
-  const focusContacts = getEnergonFirstContacts(tileMap, route);
+  return getFirstComeWinProbabilities(tileMap, route, trafficContext, options, getEnergonContactSquares);
+}
+
+// Cheap Batteries: the same first-come chance for each battery's one cube.
+export function getCheapBatteryWinProbabilities(tileMap, route, trafficContext = null, options = {}) {
+  return getFirstComeWinProbabilities(tileMap, route, trafficContext, options, getCheapBatteryStopSquares);
+}
+
+function getFirstComeWinProbabilities(tileMap, route, trafficContext, options, contactSquares) {
+  const focusContacts = getFirstComeContacts(tileMap, route, contactSquares);
   const probabilities = new Map([...focusContacts.keys()].map((key) => [key, 1]));
   const analyses = Array.isArray(trafficContext?.analyses)
     ? trafficContext.analyses.filter((analysis) => analysis?.fullCourseRoute)
@@ -1593,7 +1626,7 @@ export function getEnergonWinProbabilities(tileMap, route, trafficContext = null
   for (const entry of otherEntries) {
     const weight = clamp(Number(entry?.occupancyWeight) || 0, 0, 1);
     if (weight <= 0) continue;
-    const otherContacts = getEnergonFirstContacts(tileMap, entry.route);
+    const otherContacts = getFirstComeContacts(tileMap, entry.route, contactSquares);
     for (const [key, focusAction] of focusContacts) {
       const otherAction = otherContacts.get(key);
       if (otherAction === undefined || otherAction > focusAction) continue;

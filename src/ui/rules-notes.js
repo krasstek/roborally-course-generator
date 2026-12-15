@@ -151,6 +151,7 @@ const RAMP_RULE_IMPACT = Object.freeze([
   // Not a ramp rule, but counted and worded the same way.
   { id: "perilsOfTheWarp", types: ["portal", "teleporter", "spaceBridge"], one: "warp square", many: "warp squares" },
   { id: "batteryOvercharge", types: ["battery"], one: "battery", many: "batteries" },
+  { id: "cheapBatteries", types: ["battery"], one: "battery", many: "batteries" },
   { id: "missileBanks", types: ["homingMissile"], one: "homing missile", many: "homing missiles" }
 ]);
 
@@ -685,8 +686,13 @@ export function updateRulesNote(scenario) {
     const nonArchiveText = nonArchiveLabels.length
       ? ` ${capitalizeRuleNoteBody(formatList(nonArchiveLabels))} ${nonArchiveLabels.length === 1 && !/s$/.test(nonArchiveLabels[0]) ? "is not an archive space" : "are not archive spaces"}.`
       : "";
+    // Rule pairs are explained only when both are in play (user 2026-12-15).
+    const emptyBatteryText = scenario.cheapBatteries &&
+      countFeatureTypeInTileMap(scenario.goalTileMap, "battery") > 0
+      ? " A battery whose cube has been taken still archives."
+      : "";
     notes.push(appendRuleReference(
-      `Dynamic Archiving: do not use reboot tokens. A robot archives when it ends a register on a checkpoint or battery space${scenario.batteryPitStops ? " (batteries working as pit stops included)" : ""}.${nonArchiveText}`,
+      `Dynamic Archiving: do not use reboot tokens. A robot archives when it ends a register on a checkpoint or battery space${scenario.batteryPitStops ? " (batteries working as pit stops included)" : ""}.${nonArchiveText}${emptyBatteryText}`,
       { page: 32 }
     ));
   }
@@ -1033,8 +1039,12 @@ export function updateRulesNote(scenario) {
   }
 
   if (scenario.upgradeWorld) {
+    const cheapBatteryText = scenario.cheapBatteries &&
+      countFeatureTypeInTileMap(scenario.goalTileMap, "battery") > 0
+      ? " A battery gives its upgrade card only with its Energy cube."
+      : "";
     notes.push(appendRuleReference(
-      "Upgrade World: in addition to their usual effect, robots draw one upgrade card when activating batteries and chop shops.",
+      `Upgrade World: in addition to their usual effect, robots draw one upgrade card when activating batteries and chop shops.${cheapBatteryText}`,
       { source: "previous-editions", relation: "altered" }
     ));
   }

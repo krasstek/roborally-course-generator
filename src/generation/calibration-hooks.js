@@ -692,7 +692,7 @@ export const CALIBRATION_TOGGLE_VARIANT_IDS = Object.freeze([
   "cuttingFloor", "flamingOil", "repulsorOverdrive", "setToKill", "setToStun",
   "dynamicArchiving", "homeReboot", "hazardousFlags", "repairStations",
   "factoryRejects", "startupSpinUp", "lessForeshadowing", "classicSharedDeck",
-  "payToWin", "subsidizedStarts", "blankSpam", "extraUpgradeSlot", "stockBots",
+  "payToWin", "subsidizedStarts", "blankSpam", "extraUpgradeSlot", "stockBots", "cheapBatteries",
   "extraStartingEnergy"
 ]);
 const RECOVERY_RULE_BY_VARIANT = { dynamicArchiving: "dynamic_archiving", homeReboot: "home_reboot" };

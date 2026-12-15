@@ -46,6 +46,7 @@ const VARIANT_COMPLEXITY = {
   shallowPits: 1,
   perilsOfTheWarp: 1,
   batteryOvercharge: 1,
+  cheapBatteries: 1,
   missileBanks: 1,
   blankSpam: 1,
   extraUpgradeSlot: 1,
@@ -679,6 +680,30 @@ const VARIANT_DEFINITION_ROWS = [
       reason: "Battery Overcharge needs at least one selected board with a battery."
     },
     applyBundle: applyBooleanField("batteryOvercharge")
+  },
+  {
+    // Robo Rally 2016's batteries (user 2026-12-15): only the cube put on at
+    // setup, first come first served (energy-economy.js, route-evaluation.js).
+    id: "cheapBatteries",
+    label: "Cheap Batteries",
+    category: VARIANT_CATEGORIES.factoryFloor,
+    controlId: "variant-cheap-batteries",
+    defaultState: "off",
+    description: "During setup, put one Energy cube on each battery. The first robot to end a register on a battery takes its cube; after that the battery gives no Energy.",
+    cost: VARIANT_COMPLEXITY.cheapBatteries,
+    complexityRationale: "One persistent rule changes what an existing board element gives; the cubes on the board show what is left.",
+    incompatibleWith: ["batteryOvercharge", "batteryPitStops", "lighterGame"],
+    availability: {
+      type: "featureTypeAvailable",
+      featureType: "battery",
+      reason: "Requires batteries in the selected sets."
+    },
+    constructionRequirement: {
+      type: "boardFeatureAnyOf",
+      featureTypes: ["battery"],
+      reason: "Cheap Batteries needs at least one selected board with a battery."
+    },
+    applyBundle: applyBooleanField("cheapBatteries")
   },
   {
     id: "missileBanks",

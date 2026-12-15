@@ -1,5 +1,6 @@
 // Robo Rally Course Randomizer - fixed-route upgrade economy: upgrade value of an already-found route at a starting Energy (priced starts) and its upgrade-phase activity (wall-clock length)
 import {
+  claimCheapBatteryForTransition,
   getRouteEnergyEconomyConfig,
   getRouteEnergyShadowStep
 } from "./energy-economy.js";
@@ -63,7 +64,8 @@ export function getFixedRoutePricingEconomySignature(options = {}) {
     Number(options.routeEnergyHorizonTurns) || 0,
     options.upgradeWorld ? 1 : 0,
     options.lighterGame ? 1 : 0,
-    options.stockBots ? "stock" : options.extraUpgradeSlot ? "slot4" : "std"
+    options.stockBots ? "stock" : options.extraUpgradeSlot ? "slot4" : "std",
+    options.cheapBatteries ? 1 : 0
   ].join(":");
 }
 
@@ -101,7 +103,10 @@ export function evaluateRouteStartingEconomyPotentialR(tileMap, route, options =
   ];
   let reserve = startingEnergy;
   let elapsed = Math.max(0, Number(route.absoluteStartAction) || 0);
-  for (const transition of route.transitions) {
+  // Cheap Batteries: each battery's cube once (no traffic here: taken in full).
+  const batteriesTaken = new Set();
+  for (const routeTransition of route.transitions) {
+    const transition = claimCheapBatteryForTransition(tileMap, routeTransition, batteriesTaken, options);
     const absoluteAction = getTransitionAbsoluteAction(transition, elapsed + 1);
     if (transition?.to && transition?.action) {
       const step = getRouteEnergyShadowStep(
@@ -190,8 +195,9 @@ export function summarizeFixedRouteUpgradeEconomyActivity(
 
   phase(1);
   let elapsed = Math.max(0, Number(route.absoluteStartAction) || 0);
+  const batteriesTaken = new Set();
   for (let index = 0; index < route.transitions.length; index += 1) {
-    const transition = route.transitions[index];
+    const transition = claimCheapBatteryForTransition(tileMap, route.transitions[index], batteriesTaken, options);
     const absoluteAction = getTransitionAbsoluteAction(transition, elapsed + 1);
     if (transition?.to && transition?.action) {
       const step = getRouteEnergyShadowStep(

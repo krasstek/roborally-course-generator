@@ -97,6 +97,8 @@ export const ROUTE_RULE_BOOLEAN_KEYS = Object.freeze([
   "shallowPits",
   "perilsOfTheWarp",
   "batteryOvercharge",
+  // Cheap Batteries: one cube per battery (energy-economy.js).
+  "cheapBatteries",
   "missileBanks",
   "blankSpam",
   // Ramp rules change movement (movement.js).

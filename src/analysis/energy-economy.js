@@ -269,6 +269,37 @@ export function getBatteryEnergyGain(options = {}) {
   return options.batteryOvercharge ? 2 : 1;
 }
 
+// Cheap Batteries (variant batch 3): each battery gives only the one Energy
+// cube put on it at setup, to the first robot that ends a register there. The
+// course ledger and pricing pass transition.batteryClaim: the chance this
+// robot takes the cube (first come, first served against the other robots'
+// routes, route-evaluation.js), 0 once it has taken it. The search has no
+// per-battery state: it credits the cube in full (as Energon), except to a
+// robot that stays on the battery, which has already taken it.
+export function getBatteryClaimProbability(transition, destination, options = {}) {
+  if (!options.cheapBatteries) return 1;
+  if (Number.isFinite(transition?.batteryClaim)) return clamp(transition.batteryClaim, 0, 1);
+  const from = transition?.from;
+  if (from && destination && from.x === destination.x && from.y === destination.y) return 0;
+  return 1;
+}
+
+// Cheap Batteries, for loops that replay a whole route: a battery's cube goes
+// to the route once. Returns the transition with batteryClaim set (0 when this
+// route took the battery's cube before, else winChance(key), 1 by default) and
+// marks the battery taken. Unchanged without the rule or off a battery.
+export function claimCheapBatteryForTransition(tileMap, transition, takenBatteries, options = {}, winChance = null) {
+  if (!options.cheapBatteries || !transition?.to) return transition;
+  if (Number.isFinite(transition.batteryClaim)) return transition;
+  const key = tileKey(transition.to.x, transition.to.y);
+  const tile = tileMap.get(key);
+  if (!(tile?.features || []).some((feature) => feature.type === "battery")) return transition;
+  if (takenBatteries.has(key)) return { ...transition, batteryClaim: 0 };
+  takenBatteries.add(key);
+  const chance = winChance ? winChance(key) : 1;
+  return { ...transition, batteryClaim: Number.isFinite(chance) ? chance : 1 };
+}
+
 export function getRouteEnergyDominanceBoundConfig(options = {}) {
   if (!isRouteAwareBatteryScoringActive(options)) {
     return { active: false, energyCubeScore: 0, unknownCardScore: 0, upgradeWorld: false };
@@ -426,26 +457,33 @@ export function getRouteEnergyShadowStep(
   let extraCardDraws = 0;
   let chopShopChoice = null;
 
-  if (onBattery) {
+  // Cheap Batteries: a battery gives only the one cube put on it at setup.
+  const batteryClaim = onBattery ? getBatteryClaimProbability(transition, destination, options) : 0;
+  if (batteryClaim > 0) {
     const energyPackage = applyFlattenedRouteEnergyGain(
       energy,
       getBatteryEnergyGain(options),
       nextAbsoluteActionCount,
       options
     );
-    batteryRewardR += energyPackage.rewardR;
-    batteryEnergyGain += energyPackage.realizedEnergyGain;
-    energy = energyPackage.energy;
+    batteryRewardR += energyPackage.rewardR * batteryClaim;
+    // As with Energon: the reserve takes the cube when it is more likely won.
+    const kept = batteryClaim >= 0.5;
+    if (kept) {
+      batteryEnergyGain += energyPackage.realizedEnergyGain;
+      energy = energyPackage.energy;
+    }
 
     // Upgrade World adds an unknown card to a Battery activation.  Value the
     // expectation immediately; do not turn it into persistent search state.
+    // Under Cheap Batteries the card comes with the cube only.
     if (options.upgradeWorld) {
       batteryRewardR += getFlattenedUnknownUpgradeCardValueR(
-        energy,
+        kept ? energy : energyPackage.energy,
         nextAbsoluteActionCount,
         options
-      );
-      extraCardDraws += 1;
+      ) * batteryClaim;
+      if (kept) extraCardDraws += 1;
     }
   }
 
