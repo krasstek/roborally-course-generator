@@ -1186,21 +1186,31 @@ export function moveOneStep(
   let nextFacing = state.facing;
   let turned = false;
 
+  // Gyro Stabilizers: every rotation by a board element is optional. The
+  // register is simulated as usual (each rotation noted on the probe) and, if
+  // any happened, once more with all of them declined (simulateAction).
+  const declineRotations = Boolean(options.gyroDeclineRotations);
+  const rotationProbe = options.gyroRotationProbe ?? null;
+
   if (mode === "belt" && belt) {
     const entrySide = OPPOSITE[dir];
-    const beltTurnRotation = getBeltTurnRotation(belt, entrySide);
+    const beltTurnRotation = declineRotations ? null : getBeltTurnRotation(belt, entrySide);
     nextFacing = beltTurnRotation ? rotateFacing(state.facing, beltTurnRotation) : state.facing;
     turned = Boolean(beltTurnRotation);
+    if (turned && rotationProbe) rotationProbe.rotated = true;
   }
 
   // A road corner rotates a robot whose programmed move enters it along the
   // road (same entry rule as a conveyor turn); the rest of the move follows the
   // new facing. Pushes and conveyors never rotate on roads.
   const road = mode === "manual" ? getRoad(nextTile) : null;
-  if (road?.turn) {
+  // Declined under Gyro Stabilizers: the move goes on straight (user ruling
+  // 2026-12-15).
+  if (road?.turn && !declineRotations) {
     const roadTurnRotation = getBeltTurnRotation(road, OPPOSITE[dir]);
     if (roadTurnRotation) {
       nextFacing = rotateFacing(nextFacing, roadTurnRotation);
+      if (rotationProbe) rotationProbe.rotated = true;
     }
   }
 
@@ -1211,9 +1221,10 @@ export function moveOneStep(
   const building = getBuilding(nextTile);
   const doorways = building?.sides || [];
   const entrySide = OPPOSITE[dir];
-  if (doorways.length === 2 && doorways.includes(entrySide)) {
+  if (doorways.length === 2 && doorways.includes(entrySide) && !declineRotations) {
     const exitDoorway = doorways.find((side) => side !== entrySide);
     if (exitDoorway !== OPPOSITE[entrySide]) {
+      if (rotationProbe && nextFacing !== exitDoorway) rotationProbe.rotated = true;
       nextFacing = exitDoorway;
     }
   }
@@ -2030,6 +2041,9 @@ export function getEndOfRegisterFeaturePenalty(tileMap, state, options = {}) {
 }
 
 export function simulateAction(tileMap, startState, action, options = {}) {
+  const gyroBaseOptions = options;
+  const gyroProbe = options.gyroStabilizers && !options.gyroDeclineRotations ? { rotated: false } : null;
+  if (gyroProbe) options = { ...options, gyroRotationProbe: gyroProbe };
   const physicalMissProfile =
     options.contextualPhysicalMissProfile &&
     typeof options.contextualPhysicalMissProfile === "object"
@@ -2495,10 +2509,11 @@ export function simulateAction(tileMap, startState, action, options = {}) {
   }
 
   let gearTurned = false;
-  if (!crashed && !rebooted) {
+  if (!crashed && !rebooted && !options.gyroDeclineRotations) {
     const facingBeforeGear = state.facing;
     const rotated = applyEndOfStepRotation(tileMap, state);
     gearTurned = rotated.facing !== facingBeforeGear;
+    if (gearTurned && gyroProbe) gyroProbe.rotated = true;
     state.x = rotated.x;
     state.y = rotated.y;
     state.facing = rotated.facing;
@@ -2549,9 +2564,31 @@ export function simulateAction(tileMap, startState, action, options = {}) {
     delete state.firePitLock;
   }
 
+  // Complete alternative registers the search may take instead: space-bridge
+  // hops (Transformers) and, under Gyro Stabilizers, the register with every
+  // board rotation declined (kept only if it ends differently). Flat list: an
+  // alternative's own alternatives are lifted to this level.
+  const flattenAlternatives = (alternative) => {
+    if (!alternative?.bridgeAlternatives?.length) return [alternative];
+    const { bridgeAlternatives: nested, ...own } = alternative;
+    return [own, ...nested];
+  };
   const bridgeAlternatives = bridgeHopTargets
-    .map((target) => simulateAction(tileMap, startState, action, { ...options, spaceBridgeHop: target }))
-    .filter((alternative) => alternative?.spaceBridgeHop && !alternative.blocked && !alternative.crashed);
+    .map((target) => simulateAction(tileMap, startState, action, { ...gyroBaseOptions, spaceBridgeHop: target }))
+    .filter((alternative) => alternative?.spaceBridgeHop && !alternative.blocked && !alternative.crashed)
+    .flatMap(flattenAlternatives);
+  if (gyroProbe?.rotated) {
+    const declined = simulateAction(tileMap, startState, action, { ...gyroBaseOptions, gyroDeclineRotations: true });
+    const differs = declined && (
+      declined.to.x !== state.x || declined.to.y !== state.y ||
+      declined.to.facing !== state.facing || Boolean(declined.rebooted) !== Boolean(rebooted)
+    );
+    if (differs && !declined.blocked && !declined.crashed) {
+      for (const alternative of flattenAlternatives(declined)) {
+        bridgeAlternatives.push({ ...alternative, gyroDeclined: true });
+      }
+    }
+  }
 
   return {
     action: action.id,

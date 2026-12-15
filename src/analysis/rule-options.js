@@ -105,7 +105,9 @@ export const ROUTE_RULE_BOOLEAN_KEYS = Object.freeze([
   "steepRamps",
   "turboRamps",
   // Open Road: a Move started on plain floor goes one further (movement.js).
-  "openRoad"
+  "openRoad",
+  // Gyro Stabilizers: board rotations optional (movement.js simulateAction).
+  "gyroStabilizers"
 ]);
 
 // Energy and upgrade economy settings, passed as given.

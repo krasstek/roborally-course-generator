@@ -48,6 +48,7 @@ const VARIANT_COMPLEXITY = {
   batteryOvercharge: 1,
   cheapBatteries: 1,
   openRoad: 1,
+  gyroStabilizers: 1,
   missileBanks: 1,
   blankSpam: 1,
   extraUpgradeSlot: 1,
@@ -735,6 +736,21 @@ const VARIANT_DEFINITION_ROWS = [
       reason: "Open Road needs at least one selected board from a set other than Robo Rally: Transformers."
     },
     applyBundle: applyBooleanField("openRoad")
+  },
+  {
+    id: "gyroStabilizers",
+    label: "Gyro Stabilizers",
+    category: VARIANT_CATEGORIES.robots,
+    controlId: "variant-gyro-stabilizers",
+    defaultState: "off",
+    description: "Turns caused by board elements are optional: a robot may refuse being turned by a gear, a conveyor, a road corner or a building doorway.",
+    cost: VARIANT_COMPLEXITY.gyroStabilizers,
+    complexityRationale: "One persistent rule: each element turn becomes a choice, which mostly makes plans simpler (keep facing).",
+    mentalEvent: {
+      cadence: "none",
+      rationale: "Refusing a turn is the simple plan (keep the facing); the rotations a robot takes stay in the ledger as before, so no separate memory event."
+    },
+    applyBundle: applyBooleanField("gyroStabilizers")
   },
   {
     id: "missileBanks",

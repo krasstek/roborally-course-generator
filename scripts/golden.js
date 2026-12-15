@@ -98,6 +98,7 @@ const CASES = [
   { name: "forced-dynamic-archiving", variants: { dynamicArchiving: "forced" } },
   { name: "forced-home-reboot", variants: { homeReboot: "forced" } },
   { name: "forced-instant-reboot", variants: { instantReboot: "forced" } },
+  { name: "forced-gyro-stabilizers", expansions: ["roborally", "transformers"], variants: { gyroStabilizers: "forced" } },
   { name: "forced-no-docks", variants: { noDocks: "forced" } },
   { name: "forced-virtual-bots", variants: { virtualBots: "forced" } },
   { name: "forced-pay-to-win", variants: { payToWin: "forced" } },

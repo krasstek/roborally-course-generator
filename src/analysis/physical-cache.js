@@ -59,6 +59,7 @@ export function getContextualPhysicalOptionSignature(options = {}) {
     options.steepRamps ? 1 : 0,
     options.turboRamps ? 1 : 0,
     options.openRoad ? 1 : 0,
+    options.gyroStabilizers ? 1 : 0,
     options.perilsOfTheWarp ? 1 : 0,
     options.playerCount ?? "",
     rebootTokens,

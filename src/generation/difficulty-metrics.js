@@ -550,6 +550,7 @@ export function computeRETurnVariantDifficultyAccounting(rawTurnRE, preferences 
   if (preferences.steepRamps) mechanical("steepRamps", "movement: a ramp climb costs two extra moves; once-per-turn rule-memory event when the route touches a ramp");
   if (preferences.turboRamps) mechanical("turboRamps", "movement: jumps one square longer; once-per-turn rule-memory event when the route touches a jump ramp");
   if (preferences.openRoad) mechanical("openRoad", "movement: a Move or Back Up started on plain floor goes one square further; once-per-turn rule-memory event when a move uses it");
+  if (preferences.gyroStabilizers) mechanical("gyroStabilizers", "movement: each register also simulated with every board rotation refused; the search takes either");
   if (preferences.perilsOfTheWarp) mechanical("perilsOfTheWarp", "damage economy: 1 damage per portal, teleporter or space bridge use; once-per-turn rule-memory event when the route takes that damage");
   if (preferences.batteryOvercharge) mechanical("batteryOvercharge", "Energy economy: 2 Energy per battery activation; damage economy: 1 damage with it; once-per-turn rule-memory event");
   if (preferences.cheapBatteries) mechanical("cheapBatteries", "Energy economy: each battery's one cube, by the chance of ending a register there first (traffic field); no Energy after it");
@@ -1089,6 +1090,7 @@ export function computeVariantDifficultyAccounting(raw, preferences = {}, sequen
   if (preferences.steepRamps) mechanical("steepRamps", "movement: a ramp climb costs two extra moves; once-per-turn rule-memory event when the route touches a ramp");
   if (preferences.turboRamps) mechanical("turboRamps", "movement: jumps one square longer; once-per-turn rule-memory event when the route touches a jump ramp");
   if (preferences.openRoad) mechanical("openRoad", "movement: a Move or Back Up started on plain floor goes one square further; once-per-turn rule-memory event when a move uses it");
+  if (preferences.gyroStabilizers) mechanical("gyroStabilizers", "movement: each register also simulated with every board rotation refused; the search takes either");
   if (preferences.perilsOfTheWarp) mechanical("perilsOfTheWarp", "damage economy: 1 damage per portal, teleporter or space bridge use; once-per-turn rule-memory event when the route takes that damage");
   if (preferences.batteryOvercharge) mechanical("batteryOvercharge", "Energy economy: 2 Energy per battery activation; damage economy: 1 damage with it; once-per-turn rule-memory event");
   if (preferences.cheapBatteries) mechanical("cheapBatteries", "Energy economy: each battery's one cube, by the chance of ending a register there first (traffic field); no Energy after it");
