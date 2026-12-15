@@ -1084,6 +1084,32 @@ const instantRebootChecks = [
     }
   },
   {
+    name: "instant reboot: board elements act in the lost register (a conveyor carries the robot; one back into the pit is dropped)",
+    run: () => {
+      // Pit (1,0). Neighbours: (0,0) floor, (1,1) conveyor south to (1,2),
+      // (2,0) conveyor west into the pit.
+      const result = simulateAction(buildTileMap([
+        tile(0, 0), tile(1, 0, PIT), belt(1, 1, "S"), tile(1, 2), belt(2, 0, "W")
+      ]), { x: 0, y: 0, facing: "E" }, FORWARD, INSTANT);
+      return {
+        actual: { squares: choiceSquares(result) },
+        expected: { squares: ["0,0", "1,2"] }
+      };
+    }
+  },
+  {
+    name: "instant reboot: no lost register after a reboot in register 5",
+    run: () => {
+      const result = simulateAction(buildTileMap([
+        tile(0, 0), tile(1, 0, PIT), belt(1, 1, "S"), tile(1, 2), belt(2, 0, "W")
+      ]), { x: 0, y: 0, facing: "E" }, FORWARD, { ...INSTANT, registerIndex: 4 });
+      return {
+        actual: { squares: choiceSquares(result) },
+        expected: { squares: ["0,0", "1,1", "2,0"] }
+      };
+    }
+  },
+  {
     name: "instant reboot: off the board edge the robot comes back on the square it left",
     run: () => {
       const result = simulateAction(buildTileMap([tile(0, 0), tile(1, 0)]), { x: 1, y: 0, facing: "E" }, FORWARD, INSTANT);
@@ -1127,7 +1153,8 @@ const instantRebootChecks = [
           turnEnds: [...turnEnds],
           instantIndexes: [...(turnEnds.instantReboots?.keys() ?? [])],
           penaltyRegister2: getRebootRoutePenalty(2, INSTANT),
-          penaltyRegister5: getRebootRoutePenalty(5, INSTANT)
+          penaltyRegister5: getRebootRoutePenalty(5, INSTANT),
+          averageRiskPenalty: getRebootRoutePenalty(null, INSTANT)
         },
         expected: {
           endsTurn: false,
@@ -1138,7 +1165,8 @@ const instantRebootChecks = [
           turnEnds: [0],
           instantIndexes: [2],
           penaltyRegister2: 6.4,
-          penaltyRegister5: 0
+          penaltyRegister5: 0,
+          averageRiskPenalty: 8.96
         }
       };
     }

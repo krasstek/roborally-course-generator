@@ -186,11 +186,16 @@ export function resolveRebootRecovery(state, crashPoint, options = {}, recoveryO
   if (options.recoveryRule === "instant_reboot") {
     const landings = getInstantRebootLandings(state, crashPoint, options, recoveryOptions);
     if (!landings) return null;
+    const placed = landings.points.flatMap((point) => getRebootChoicesForPoint(point));
+    // The lost register: no card, board elements still act (movement.js).
+    const choices = recoveryOptions.playLostRegister
+      ? recoveryOptions.playLostRegister(placed)
+      : placed;
     return {
       ...resolved,
-      point: landings.points[0],
+      point: { x: choices[0].x, y: choices[0].y },
       extraReboots: landings.extraReboots,
-      choices: landings.points.flatMap((point) => getRebootChoicesForPoint(point))
+      choices
     };
   }
 
@@ -333,8 +338,15 @@ export function getTurnEndAfterActionIndexes(transitions = []) {
   return out;
 }
 
-// Instant Reboot loses one register except in register 5: 0.8 on average.
-const INSTANT_REBOOT_AVERAGE_LOST_REGISTERS = (REGISTER_COUNT - 1) / REGISTER_COUNT;
+// Instant Reboot, as a risk (an unplanned reboot): the lost register (0.8 on
+// average: none in register 5) plus half of the registers after it, whose cards
+// were programmed for another square (1.2 on average; half saved by the free
+// choice of square and facing) = 1.4. A reboot on the route itself is planned:
+// its exact cost is the one lost register (getRebootRoutePenalty(actionCount)).
+const INSTANT_REBOOT_AVERAGE_LOST_REGISTERS = (
+  (REGISTER_COUNT - 1) / REGISTER_COUNT +
+  0.5 * ([1, 2, 3, 4, 5].reduce((sum, position) => sum + Math.max(0, REGISTER_COUNT - position - 1), 0) / REGISTER_COUNT)
+);
 
 export function getRebootRoutePenalty(actionCount = null, options = null) {
   const instant = options?.recoveryRule === "instant_reboot";

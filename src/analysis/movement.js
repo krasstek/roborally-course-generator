@@ -539,7 +539,7 @@ export function finalizeContextualPhysicalTransition(tileMap, transition, option
     pending.state,
     pending.crashPoint,
     recoveryOptions,
-    { offBoard: Boolean(pending.offBoard), tileMap }
+    { offBoard: Boolean(pending.offBoard), tileMap, playLostRegister: getInstantRebootLostRegisterPlayer(tileMap, recoveryOptions) }
   );
 
   if (!recovery) {
@@ -577,6 +577,53 @@ export function finalizeContextualPhysicalTransition(tileMap, transition, option
     ).toFixed(2)),
     crashed: false,
     rebooted: true
+  };
+}
+
+// Instant Reboot's lost register: the robot plays no card, but the board
+// elements of that register act on it (conveyors, gears, pushers...). Each
+// square it could come back on is played through that register once; a choice
+// that loses the robot again there is dropped (it would pick another square).
+// With nothing else to move it a register of board elements moves the robot
+// the same way whatever its facing, and turns it by the same amount, so one
+// simulation per square serves all four facings. No lost register after a
+// reboot in register 5. Returns the choices as they stand after the register.
+const LOST_REGISTER_ACTION = Object.freeze({ id: "LOST_REGISTER", type: "wait" });
+
+function getInstantRebootLostRegisterPlayer(tileMap, options = {}) {
+  if (options.recoveryRule !== "instant_reboot" || options.instantRebootInLostRegister) return null;
+  if (!Number.isInteger(options.registerIndex)) return null;
+  const registerIndex = ((options.registerIndex % REGISTER_COUNT) + REGISTER_COUNT) % REGISTER_COUNT;
+  if (registerIndex >= REGISTER_COUNT - 1) return null;
+  return (choices) => {
+    const lostOptions = {
+      ...options,
+      registerIndex: registerIndex + 1,
+      contextualDeferRebootRecovery: false,
+      contextualPhysicalMissProfile: null,
+      instantRebootInLostRegister: true
+    };
+    const bySquare = new Map();
+    const out = [];
+    const seen = new Set();
+    for (const choice of choices) {
+      const squareKey = tileKey(choice.x, choice.y);
+      let played = bySquare.get(squareKey);
+      if (played === undefined) {
+        const result = simulateAction(tileMap, { x: choice.x, y: choice.y, facing: "N" }, LOST_REGISTER_ACTION, lostOptions);
+        played = !result || result.rebooted || result.crashed
+          ? null
+          : { x: result.to.x, y: result.to.y, turn: (ROTATION_ORDER.indexOf(result.to.facing) + ROTATION_ORDER.length) % ROTATION_ORDER.length };
+        bySquare.set(squareKey, played);
+      }
+      if (!played) continue;
+      const facing = ROTATION_ORDER[(ROTATION_ORDER.indexOf(choice.facing) + played.turn) % ROTATION_ORDER.length];
+      const key = `${played.x},${played.y},${facing}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ x: played.x, y: played.y, facing });
+    }
+    return out.length ? out : choices;
   };
 }
 
@@ -1097,7 +1144,7 @@ export function moveOneStep(
         state,
         { x: next.x, y: next.y },
         options,
-        { offBoard: Boolean(moveCheck.offBoard), tileMap }
+        { offBoard: Boolean(moveCheck.offBoard), tileMap, playLostRegister: getInstantRebootLostRegisterPlayer(tileMap, options) }
       )
       : null;
 
@@ -1280,7 +1327,7 @@ export function resolveCrashOrReboot(tileMap, state, destination, traversed, opt
     state,
     destination,
     options,
-    { offBoard, tileMap }
+    { offBoard, tileMap, playLostRegister: getInstantRebootLostRegisterPlayer(tileMap, options) }
   );
 
   if (reboot) {
@@ -1670,7 +1717,7 @@ export function resolveCrusherPhase(tileMap, state, options = {}) {
     };
   }
 
-  const reboot = getRebootTransitionCore(state, state, options, { tileMap });
+  const reboot = getRebootTransitionCore(state, state, options, { tileMap, playLostRegister: getInstantRebootLostRegisterPlayer(tileMap, options) });
 
   if (reboot) {
     return {
