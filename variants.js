@@ -725,10 +725,13 @@ const VARIANT_DEFINITION_ROWS = [
       eventType: "variant-rule:openRoad",
       rationale: "Remember once in a turn that a Move or Back Up started on plain floor goes one square further."
     },
+    // It refers to the Transformers road rules, so Transformers must be among
+    // the selected sets (user 2026-12-15), and its plain floor comes from the
+    // other sets' boards.
     availability: {
-      type: "expansionOtherThanSelected",
+      type: "expansionAndOtherSelected",
       expansionId: "transformers",
-      reason: "Requires a set other than Robo Rally: Transformers in the selected sets."
+      reason: "Requires Robo Rally: Transformers and another set in the selected sets."
     },
     constructionRequirement: {
       type: "boardFromOtherExpansion",

@@ -333,9 +333,12 @@ export function getVariantUnavailabilityReason(variantId, preferences = {}, piec
       : availabilityRule.reason;
   }
 
-  if (availabilityRule.type === "expansionOtherThanSelected") {
+  if (availabilityRule.type === "expansionAndOtherSelected") {
     const selected = getSelectedExpansionIds(preferences);
-    return !selected || [...selected].some((id) => id !== availabilityRule.expansionId)
+    return !selected || (
+      selected.has(availabilityRule.expansionId) &&
+      [...selected].some((id) => id !== availabilityRule.expansionId)
+    )
       ? null
       : availabilityRule.reason;
   }
