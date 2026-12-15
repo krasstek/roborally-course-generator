@@ -1125,21 +1125,33 @@ export function getVariantMentalEventRule(variantId) {
   return getVariantDefinition(variantId)?.mentalEvent ?? null;
 }
 
+// Runs for every simulated register (mental ledger), so the rules that can
+// raise an event are picked once and the result is kept per options object.
+let MENTAL_EVENT_VARIANTS = null;
+const ACTIVE_MENTAL_EVENT_RULES = new WeakMap();
+
 export function getActiveVariantMentalEventRules(activeVariants = {}) {
-  return VARIANT_DEFINITIONS
+  const cacheable = activeVariants && typeof activeVariants === "object";
+  if (cacheable) {
+    const cached = ACTIVE_MENTAL_EVENT_RULES.get(activeVariants);
+    if (cached) return cached;
+  }
+  MENTAL_EVENT_VARIANTS ??= VARIANT_DEFINITIONS.filter((variant) => (
+    ["once-per-game-turn", "once-per-register"].includes(variant?.mentalEvent?.cadence) &&
+    variant?.mentalEvent?.trigger
+  ));
+  const rules = MENTAL_EVENT_VARIANTS
     .filter((variant) => (
-      (
-        Boolean(activeVariants?.[variant.id]) ||
-        Boolean(variant.recoveryRuleValue && activeVariants?.recoveryRule === variant.recoveryRuleValue)
-      ) &&
-      ["once-per-game-turn", "once-per-register"].includes(variant?.mentalEvent?.cadence) &&
-      variant?.mentalEvent?.trigger
+      Boolean(activeVariants?.[variant.id]) ||
+      Boolean(variant.recoveryRuleValue && activeVariants?.recoveryRule === variant.recoveryRuleValue)
     ))
     .map((variant) => ({
       variantId: variant.id,
       label: variant.label,
       ...variant.mentalEvent
     }));
+  if (cacheable) ACTIVE_MENTAL_EVENT_RULES.set(activeVariants, rules);
+  return rules;
 }
 
 export function getVariantRequirementIds(variantId) {
