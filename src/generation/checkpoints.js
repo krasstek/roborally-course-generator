@@ -748,6 +748,9 @@ export function applyFlagOverrides(tileMap, goals, options = {}) {
       type: "checkpoint",
       id: index + 1
     });
+    // Open Road (board-geometry.js isOpenRoadSquare): a checkpoint covers its
+    // square unless Hazardous Checkpoints keeps the floor below in play.
+    tile.checkpointShowsFloor = hazardousFlags;
 
     next.set(key, tile);
   });

@@ -251,12 +251,28 @@ const openRoadCases = [
     expected: { x: 1, y: 0, facing: "E", turnedSteps: 0 }
   },
   {
-    name: "Open Road: a start space does not count",
+    name: "Open Road: a start space counts",
     tiles: [floor(0, 0, [], "roborally", { startSpace: true }), ...floorRow(1, 4)],
     start: { x: 0, y: 0, facing: "E" },
     action: FORWARD,
     options: OPEN_ROAD,
+    expected: { x: 2, y: 0, facing: "E", turnedSteps: 0 }
+  },
+  {
+    name: "Open Road: a checkpoint square does not count",
+    tiles: [floor(0, 0, [{ type: "checkpoint", id: 1 }]), ...floorRow(1, 4)],
+    start: { x: 0, y: 0, facing: "E" },
+    action: FORWARD,
+    options: OPEN_ROAD,
     expected: { x: 1, y: 0, facing: "E", turnedSteps: 0 }
+  },
+  {
+    name: "Open Road: under Hazardous Checkpoints a checkpoint on plain floor counts",
+    tiles: [floor(0, 0, [{ type: "checkpoint", id: 1 }], "roborally", { checkpointShowsFloor: true }), ...floorRow(1, 4)],
+    start: { x: 0, y: 0, facing: "E" },
+    action: FORWARD,
+    options: OPEN_ROAD,
+    expected: { x: 2, y: 0, facing: "E", turnedSteps: 0 }
   },
   {
     name: "Open Road: a drift gets no extra square",

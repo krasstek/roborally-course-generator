@@ -174,6 +174,9 @@ function getOpenRoadPairText(scenario) {
   if (scenario.cheapBatteries && countFeatureTypeInTileMap(map, "battery") > 0) {
     parts.push("A battery whose cube has been taken is not plain floor.");
   }
+  if (scenario.hazardousFlags) {
+    parts.push("A checkpoint on plain floor counts, as its square stays in play.");
+  }
   return parts.length ? ` ${parts.join(" ")}` : "";
 }
 

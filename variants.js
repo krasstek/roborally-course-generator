@@ -714,7 +714,7 @@ const VARIANT_DEFINITION_ROWS = [
     category: VARIANT_CATEGORIES.factoryFloor,
     controlId: "variant-open-road",
     defaultState: "off",
-    description: "Every square of plain floor is a road in every direction: a Move or Back Up card started there moves the robot one square further, whatever its facing. Walls, ledges, repulsors, lasers, randomizers, flamethrowers, crushers and pushers do not stop a square counting; any other element, a start space or a square of a Transformers board does.",
+    description: "Every square of plain floor is a road in every direction: a Move or Back Up card started there moves the robot one square further, whatever its facing. Start spaces count, and so do squares with walls, ledges, repulsors, lasers, randomizers, flamethrowers, crushers or pushers; a checkpoint, any other element or a square of a Transformers board does not.",
     cost: VARIANT_COMPLEXITY.openRoad,
     complexityRationale: "One persistent rule changes how most of the floor moves robots.",
     mentalEvent: {

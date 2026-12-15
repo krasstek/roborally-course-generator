@@ -584,10 +584,6 @@ export function buildResolvedMap(placements, pieces) {
       tileMap.get(key).features.push(...tile.features);
     }
 
-    for (const start of placed.starts) {
-      const startTile = tileMap.get(`${start.x},${start.y}`);
-      if (startTile) startTile.startSpace = true;
-    }
     starts.push(...placed.starts);
   }
 

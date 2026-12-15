@@ -236,18 +236,23 @@ export function getRoad(tile) {
 // Open Road (variant batch 3, settled with the user 2026-11-18): a square counts
 // when its printed floor is the plain floor. Edge elements (walls of every
 // colour, ledges, repulsors), lasers, randomizers, flamethrowers, crushers and
-// pushers show the floor underneath; so do checkpoints and tokens put on top
-// (Energon, mines). Any other element, a start space or a Transformers board's
-// floor does not count.
+// pushers show the floor underneath; so do start spaces and tokens put on top
+// (Energon, mines) (user 2026-12-15). A checkpoint covers the square unless
+// Hazardous Checkpoints keeps the floor below in play (checkpoints.js sets
+// checkpointShowsFloor). Any other element or a Transformers board's floor
+// does not count.
 const OPEN_ROAD_FLOOR_TYPES = new Set([
   "wall", "greenWall", "redWall", "ledge", "repulsor",
   "laser", "scramblerBeam", "randomizer", "flamethrower", "crusher", "push",
-  "checkpoint", "energon", "mine"
+  "energon", "mine"
 ]);
 
 export function isOpenRoadSquare(tile) {
-  if (!tile?.floorSet || tile.floorSet === "transformers" || tile.startSpace) return false;
-  return (tile.features || []).every((feature) => OPEN_ROAD_FLOOR_TYPES.has(feature.type));
+  if (!tile?.floorSet || tile.floorSet === "transformers") return false;
+  return (tile.features || []).every((feature) => (
+    OPEN_ROAD_FLOOR_TYPES.has(feature.type) ||
+    (feature.type === "checkpoint" && tile.checkpointShowsFloor)
+  ));
 }
 
 export function isFirePit(tile) {
