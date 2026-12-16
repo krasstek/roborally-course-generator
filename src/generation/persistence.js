@@ -39,7 +39,6 @@ import {
 } from "./labels.js";
 import { overlayFitsWithinBoards } from "./construction-cleanup.js";
 import {
-  compareWholeCourseBoardAblationStates,
   summarizeWholeCourseBoardAblationState
 } from "./fingerprints.js";
 import { buildBoardRects, getDockTileKeys, pointOnRect } from "./layout-geometry.js";
@@ -1438,37 +1437,6 @@ export const HYDRATION_ONLY_SCENARIO_FIELDS = [
 // boards against the routes it found; the final evaluation re-routes the course,
 // which can leave such a board behind. A dock that touches only this board keeps
 // it, so starts are never left floating.
-export function getUnusedBoardIndices(evaluated, snapshot, pieceMap) {
-  const boards = evaluated?.metrics?.boardGameplayRelevance?.boards ?? [];
-  const unused = boards
-    .filter((board) => (
-      !board.directRouteUse &&
-      !(board.checkpointIndices?.length) &&
-      !board.structuralProtected &&
-      (board.relevanceStatus === "no-current-evidence" || board.relevanceStatus === "ablation-clear")
-    ))
-    .map((board) => board.boardIndex);
-  if (!unused.length) return [];
-  const boardPlacements = snapshot.placements.filter((placement) => (
-    pieceMap[placement.pieceId]?.kind !== "dock" && !placement.overlay
-  ));
-  const rects = buildBoardRects(boardPlacements, pieceMap);
-  const touches = (key, rect) => {
-    const [x, y] = key.split(",").map(Number);
-    return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => pointOnRect({ x: x + dx, y: y + dy }, rect));
-  };
-  const dockKeySets = getDockPlacementsFromScenarioPlacements(snapshot.placements, pieceMap)
-    .map((dock) => [...getDockTileKeys(dock, pieceMap)]);
-  return unused.filter((boardIndex) => {
-    const rect = rects[boardIndex];
-    if (!rect) return false;
-    return !dockKeySets.some((keys) => (
-      keys.some((key) => touches(key, rect)) &&
-      !rects.some((other, index) => index !== boardIndex && !unused.includes(index) && keys.some((key) => touches(key, other)))
-    ));
-  });
-}
-
 // Rules on in both courses that can matter on `before` but not on `after`
 // (same test as generation's applyCourseVariantAvailability).
 export function getRulesLosingApplicability(assets, before, after) {
@@ -1562,41 +1530,120 @@ async function evaluateFinalSnapshot(assets, snapshot, candidate, preferences, r
   const evaluated = await evaluate(snapshot, routedFirstLeg);
   if (!evaluated) return null;
 
-  // A board the course does not use at all is dropped silently. The reduced
-  // course is evaluated once more and kept only when it matches the original by
-  // the same test generation's board cleanup uses (routes, starts, failures,
-  // difficulty, length, fairness, traffic); otherwise the board does affect the
-  // course after all, and stays.
-  const unusedBoardIndices = getUnusedBoardIndices(evaluated, snapshot, assets.pieceMap);
-  const reducedSnapshot = unusedBoardIndices.length
-    ? removeBoardsFromSnapshot(snapshot, unusedBoardIndices, assets.pieceMap)
-    : null;
-  if (!reducedSnapshot) return evaluated;
-  let reduced = null;
+  // Boards with no checkpoint and no route through them (user 2026-12-16).
+  // Tried one at a time, the board furthest from the routes first; the course
+  // without it is measured again and kept when it still serves the request
+  // (isBoardDropAcceptable). An Allowed rule whose only element sat on the
+  // board goes with it; a Must rule keeps the board. A board that carries a
+  // dock touching no other board stays (its starts would be cut off).
+  let current = evaluated;
+  let currentSnapshot = snapshot;
+  const triedPieceKeys = new Set();
   const phaseBeforeBoardCheck = setRouteSearchPhase("unused-board");
   try {
-    reduced = await evaluate(reducedSnapshot, null);
-  } catch (error) {
-    // Over generation's re-route cap, or too few starts survive routing without
-    // the board: the board simply stays.
-    if (error?.code === "RE_ROUTE_WORK_BUDGET_EXCEEDED" || error?.code === "CONTEXTUAL_START_CAPACITY_LOST") {
-      return evaluated;
+    for (let round = 0; round < 6; round += 1) {
+      const candidateIndex = getEmptyBoardDropCandidates(current, currentSnapshot, assets.pieceMap)
+        .find((boardIndex) => !triedPieceKeys.has(getBoardPlacementKey(currentSnapshot, boardIndex, assets.pieceMap)));
+      if (candidateIndex === undefined) break;
+      triedPieceKeys.add(getBoardPlacementKey(currentSnapshot, candidateIndex, assets.pieceMap));
+      let reducedSnapshot = removeBoardsFromSnapshot(currentSnapshot, [candidateIndex], assets.pieceMap);
+      if (!reducedSnapshot) continue;
+      let reduced = null;
+      try {
+        reduced = await evaluate(reducedSnapshot, null);
+        const lostRules = reduced ? getRulesLosingApplicability(assets, current, reduced) : [];
+        if (lostRules.some((ruleId) => isVariantForced(current.preferences ?? {}, ruleId))) continue;
+        if (lostRules.length) {
+          reducedSnapshot = { ...reducedSnapshot, ...Object.fromEntries(lostRules.map((ruleId) => [ruleId, false])) };
+          reduced = await evaluate(reducedSnapshot, null);
+        }
+      } catch (error) {
+        // Over generation's re-route cap, or too few starts survive routing
+        // without the board: the board simply stays.
+        if (error?.code === "RE_ROUTE_WORK_BUDGET_EXCEEDED" || error?.code === "CONTEXTUAL_START_CAPACITY_LOST") continue;
+        throw error;
+      }
+      if (!reduced || !isBoardDropAcceptable(current, reduced)) continue;
+      current = reduced;
+      currentSnapshot = reducedSnapshot;
     }
-    throw error;
   } finally {
     setRouteSearchPhase(phaseBeforeBoardCheck);
   }
-  if (!reduced) return evaluated;
-  // The dropped board may hold the only element a drawn rule acts on (oil for
-  // Flaming Oil, fire pits for Lava Pits...); generation never accepts a rule
-  // that does nothing, so the board stays.
-  if (getRulesLosingApplicability(assets, evaluated, reduced).length) return evaluated;
-  const comparison = compareWholeCourseBoardAblationStates(
-    summarizeWholeCourseBoardAblationState(evaluated.sequence, evaluated.metrics),
-    summarizeWholeCourseBoardAblationState(reduced.sequence, reduced.metrics)
+  return current;
+}
+
+function getBoardPlacementKey(snapshot, boardIndex, pieceMap) {
+  const placement = snapshot.placements.filter((entry) => (
+    pieceMap[entry.pieceId]?.kind !== "dock" && !entry.overlay
+  ))[boardIndex];
+  return placement ? `${placement.pieceId}@${placement.x},${placement.y}` : `#${boardIndex}`;
+}
+
+// Boards with no checkpoint and no selected route on them, furthest from the
+// routes first. Sandwich boards (a hard gate) and boards carrying a dock that
+// touches no other board are left out.
+export function getEmptyBoardDropCandidates(evaluated, snapshot, pieceMap) {
+  const boards = (evaluated?.metrics?.boardGameplayRelevance?.boards ?? [])
+    .filter((board) => !board.directRouteUse && !(board.checkpointIndices?.length) && !board.structuralProtected);
+  if (!boards.length) return [];
+  const boardPlacements = snapshot.placements.filter((placement) => (
+    pieceMap[placement.pieceId]?.kind !== "dock" && !placement.overlay
+  ));
+  if (boardPlacements.length <= 1) return [];
+  const rects = buildBoardRects(boardPlacements, pieceMap);
+  const touches = (key, rect) => {
+    const [x, y] = key.split(",").map(Number);
+    return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => pointOnRect({ x: x + dx, y: y + dy }, rect));
+  };
+  const dockKeySets = getDockPlacementsFromScenarioPlacements(snapshot.placements, pieceMap)
+    .map((dock) => [...getDockTileKeys(dock, pieceMap)]);
+  return boards
+    .filter((board) => {
+      const rect = rects[board.boardIndex];
+      if (!rect) return false;
+      return !dockKeySets.some((keys) => (
+        keys.some((key) => touches(key, rect)) &&
+        !rects.some((other, index) => index !== board.boardIndex && keys.some((key) => touches(key, other)))
+      ));
+    })
+    .sort((left, right) => (
+      (Number(right.minimumTrackedRouteDistance) || 0) - (Number(left.minimumTrackedRouteDistance) || 0) ||
+      left.boardIndex - right.boardIndex
+    ))
+    .map((board) => board.boardIndex);
+}
+
+// The course without a board still serves the request (user 2026-12-16): the
+// same starts and start prices, no new hard failure, the balance still in its
+// band, and difficulty and length still in the requested bands (or, when
+// already outside, no further off). Other shifts are accepted: the course is
+// measured again without the board.
+export function isBoardDropAcceptable(before, after) {
+  const beforeState = summarizeWholeCourseBoardAblationState(before.sequence, before.metrics);
+  const afterState = summarizeWholeCourseBoardAblationState(after.sequence, after.metrics);
+  const sameList = (left = [], right = []) => (
+    left.length === right.length && left.every((value, index) => value === right[index])
   );
-  if (comparison.materialDifference) return evaluated;
-  return reduced;
+  if (!sameList(beforeState.usableStartIndices, afterState.usableStartIndices)) return false;
+  if (!sameList(beforeState.competitiveSelectedIndices, afterState.competitiveSelectedIndices)) return false;
+  if ((beforeState.pricingSignature ?? "") !== (afterState.pricingSignature ?? "")) return false;
+  if (afterState.hardFailures.some((failure) => !beforeState.hardFailures.includes(failure))) return false;
+  if (before.metrics?.acceptable && !after.metrics?.acceptable) return false;
+  const beforeBalance = before.metrics?.fairnessAcceptance;
+  const afterBalance = after.metrics?.fairnessAcceptance;
+  if (beforeBalance?.ordinaryAcceptable !== false && afterBalance?.ordinaryAcceptable === false) return false;
+  const targetHolds = (valueKey, bandKey, fitKey) => {
+    const band = before.metrics?.[bandKey];
+    const value = Number(before.metrics?.[valueKey]);
+    const afterValue = Number(after.metrics?.[valueKey]);
+    if (!band || !Number.isFinite(value) || !Number.isFinite(afterValue)) return true;
+    const inBand = (entry) => entry >= band.min && entry < band.maxExclusive;
+    if (inBand(value)) return inBand(afterValue);
+    return (Number(after.metrics?.[fitKey]) || 0) <= (Number(before.metrics?.[fitKey]) || 0) + 1e-9;
+  };
+  return targetHolds("difficultyTurnRE", "difficultyTargetBand", "difficultyFit") &&
+    targetHolds("lengthWallClockTurnIndex", "lengthTargetBand", "lengthFit");
 }
 
 // Screening's evaluation: the candidate's own routes, so any re-route here (the
