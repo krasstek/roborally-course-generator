@@ -440,7 +440,8 @@ export async function generateScenarioForPreferences(assets, preferences, option
     return Boolean(
       scenario?.metrics?.acceptable &&
       scenario.metrics.exactTargetMatch &&
-      getAcceptableScenarioScore(scenario) <= CLEAN_MATCH_FIT_SCORE
+      // The fit score alone: the unused-area ranking term must not delay the stop.
+      Number(scenario.metrics.fitScore) <= CLEAN_MATCH_FIT_SCORE
     );
   }
 

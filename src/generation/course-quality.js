@@ -466,6 +466,79 @@ export function getBoardFootprintUseProfile(
   };
 }
 
+// Squares of the main boards inside a fitted outline (convex hull) around the
+// offered starts' selected routes, against all main-board squares.
+export function getRouteOutlineUseProfile(usableStarts = [], boardPlacements = [], pieceMap = {}) {
+  const points = [];
+  for (const route of getSelectedFullCourseRoutes(usableStarts)) {
+    const legs = route?.legRoutes?.length ? route.legRoutes : [route];
+    for (const leg of legs) {
+      (leg?.path ?? []).forEach((point) => {
+        if (point && Number.isFinite(point.x) && Number.isFinite(point.y)) points.push(point);
+      });
+    }
+  }
+  const rects = boardPlacements.map((placement) => {
+    const piece = pieceMap[placement.pieceId];
+    if (!piece) return null;
+    const dims = rotatedDimensions(piece, placement.rotation ?? 0);
+    return { x: placement.x, y: placement.y, width: dims.width, height: dims.height };
+  }).filter(Boolean);
+  const boardSquares = rects.reduce((sum, rect) => sum + rect.width * rect.height, 0);
+  if (!boardSquares || !points.length) {
+    return { active: false, boardSquares, insideSquares: 0, outsideShare: 0 };
+  }
+  const outline = getConvexHull(points);
+  let insideSquares = 0;
+  rects.forEach((rect) => {
+    for (let x = rect.x; x < rect.x + rect.width; x += 1) {
+      for (let y = rect.y; y < rect.y + rect.height; y += 1) {
+        if (pointInConvexHull(outline, x, y)) insideSquares += 1;
+      }
+    }
+  });
+  return {
+    active: true,
+    boardSquares,
+    insideSquares,
+    outsideShare: Number((1 - insideSquares / boardSquares).toFixed(4))
+  };
+}
+
+function getConvexHull(points) {
+  const unique = [...new Map(points.map((point) => [`${point.x},${point.y}`, point])).values()]
+    .sort((left, right) => left.x - right.x || left.y - right.y);
+  if (unique.length < 3) return unique;
+  const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const half = (list) => {
+    const hull = [];
+    for (const point of list) {
+      while (hull.length >= 2 && cross(hull.at(-2), hull.at(-1), point) <= 0) hull.pop();
+      hull.push(point);
+    }
+    hull.pop();
+    return hull;
+  };
+  return [...half(unique), ...half([...unique].reverse())];
+}
+
+function pointInConvexHull(hull, x, y) {
+  if (!hull.length) return false;
+  if (hull.length < 3) {
+    const [a, b = a] = hull;
+    const cross = (b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x);
+    return cross === 0 &&
+      x >= Math.min(a.x, b.x) && x <= Math.max(a.x, b.x) &&
+      y >= Math.min(a.y, b.y) && y <= Math.max(a.y, b.y);
+  }
+  for (let index = 0; index < hull.length; index += 1) {
+    const a = hull[index];
+    const b = hull[(index + 1) % hull.length];
+    if ((b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x) < 0) return false;
+  }
+  return true;
+}
+
 export function getBoardGameplayRelevanceProfile(
   sequence,
   boardPlacements = [],

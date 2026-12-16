@@ -252,6 +252,13 @@ export const CHECKPOINT_ONE_PUSH_PENALTY = 3;
 // penalty at all; the generation loop stops on the first one (2026-10-28).
 export const CLEAN_MATCH_FIT_SCORE = 1e-6;
 
+// Unused table area (user 2026-12-16, roadmap §0 item 3): share of board squares
+// outside a fitted outline (convex hull) of the offered starts' routes, times
+// this weight, is added when ranking finished candidates (never to the fit score
+// that decides acceptance, nor to the clean-match early stop). Stronger under
+// Tight Board Spread. Hand-set until the calibration rerun.
+export const UNUSED_AREA_RANKING_WEIGHT = Object.freeze({ random: 6, tight: 15 });
+
 // Extra Docks remains a special forced-request fallback until the later variant
 // policy audit. Ordinary quality mismatches no longer acquire fallback cliffs.
 export const FALLBACK_SOFT_FAILURE_PENALTIES = new Map([
