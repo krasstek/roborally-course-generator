@@ -258,6 +258,10 @@ export const CLEAN_MATCH_FIT_SCORE = 1e-6;
 // that decides acceptance, nor to the clean-match early stop). Stronger under
 // Tight Board Spread. Hand-set until the calibration rerun.
 export const UNUSED_AREA_RANKING_WEIGHT = Object.freeze({ random: 6, tight: 15 });
+// Under Tight a clean match stops the run only when at most this share of the
+// board squares lies outside the routes' outline (user 2026-12-16; Tight
+// courses measured p25 0.32, median 0.44, p75 0.61).
+export const TIGHT_CLEAN_MATCH_MAX_OUTSIDE_SHARE = 0.5;
 
 // Extra Docks remains a special forced-request fallback until the later variant
 // policy audit. Ordinary quality mismatches no longer acquire fallback cliffs.
