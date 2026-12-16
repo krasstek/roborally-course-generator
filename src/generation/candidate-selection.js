@@ -26,13 +26,18 @@ export function getFallbackScenarioScore(scenario) {
   if (!isViableFallbackScenario(scenario)) return Infinity;
   const fitScore = Number(scenario?.metrics?.fitScore);
   if (!Number.isFinite(fitScore)) return Infinity;
-  return fitScore + getFallbackHardFailurePenalty(scenario);
+  return fitScore + getFallbackHardFailurePenalty(scenario) + getUnusedAreaRankingPenalty(scenario);
+}
+
+// Unused table area only ranks finished candidates; it never decides acceptance.
+export function getUnusedAreaRankingPenalty(scenario) {
+  return Math.max(0, Number(scenario?.metrics?.unusedAreaRankingPenalty) || 0);
 }
 
 export function getAcceptableScenarioScore(scenario) {
   if (!scenario?.metrics?.acceptable) return Infinity;
   const fitScore = Number(scenario.metrics.fitScore);
-  return Number.isFinite(fitScore) ? fitScore : Infinity;
+  return Number.isFinite(fitScore) ? fitScore + getUnusedAreaRankingPenalty(scenario) : Infinity;
 }
 
 export function getNearBestCandidateBin(candidates = []) {

@@ -19,6 +19,7 @@ import {
 } from "./candidate-selection.js";
 import {
   CLEAN_MATCH_FIT_SCORE,
+  TIGHT_CLEAN_MATCH_MAX_OUTSIDE_SHARE,
   DIAGNOSTIC_DIFFICULTIES,
   DIAGNOSTIC_LENGTHS,
   DIAGNOSTIC_PLAYER_COUNTS,
@@ -53,7 +54,7 @@ import {
   normalizeGenerationMode
 } from "./generation-modes.js";
 import { evaluateFinishedCourse, evaluateQualityRoutedCourse, evaluateTrimmedFinishedCourse } from "./persistence.js";
-import { resolveAnyPreferencesForGeneration } from "./preferences.js";
+import { BOARD_SPREAD_MODES, normalizeBoardSpread, resolveAnyPreferencesForGeneration } from "./preferences.js";
 import { getNearestTargetBand } from "./target-selection.js";
 import { getDifficultyThresholds, getProductionLengthThresholds } from "./targets.js";
 import { withGenerationRandomSeed } from "./random.js";
@@ -440,7 +441,14 @@ export async function generateScenarioForPreferences(assets, preferences, option
     return Boolean(
       scenario?.metrics?.acceptable &&
       scenario.metrics.exactTargetMatch &&
-      getAcceptableScenarioScore(scenario) <= CLEAN_MATCH_FIT_SCORE
+      // The fit score alone; under Tight the table must also be well used
+      // (user 2026-12-16), elsewhere unused area only ranks candidates.
+      Number(scenario.metrics.fitScore) <= CLEAN_MATCH_FIT_SCORE &&
+      (
+        normalizeBoardSpread(preferences.boardSpread) !== BOARD_SPREAD_MODES.tight ||
+        !scenario.metrics.routeOutlineUse?.active ||
+        scenario.metrics.routeOutlineUse.outsideShare <= TIGHT_CLEAN_MATCH_MAX_OUTSIDE_SHARE
+      )
     );
   }
 

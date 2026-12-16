@@ -11,11 +11,13 @@ import {
   FORCED_ECONOMY_NO_EFFECT_FIT_PENALTY,
   MIN_LENGTH_RAW,
   NORMAL_EFFECTIVE_RE_SCORE_PER_RE,
-  SOFT_CANDIDATE_RETENTION_LIMIT
+  SOFT_CANDIDATE_RETENTION_LIMIT,
+  UNUSED_AREA_RANKING_WEIGHT
 } from "./config.js";
 import { collectUsedBoardIndices } from "./construction-cleanup.js";
 import {
   getBoardFootprintUseProfile,
+  getRouteOutlineUseProfile,
   getBoardGameplayRelevanceProfile,
   getFinalLegAnticlimax,
   getIntermediateCheckpointPacing,
@@ -57,6 +59,7 @@ import {
   getProductionLengthThresholds
 } from "./targets.js";
 import { isVariantForced } from "./variant-availability.js";
+import { BOARD_SPREAD_MODES, normalizeBoardSpread } from "./preferences.js";
 import { getNearestTargetBand } from "./target-selection.js";
 
 
@@ -406,6 +409,17 @@ export function classifyCandidate(sequence, preferences, context = {}) {
       boardCleanupAuditTrail: context.boardCleanupAuditTrail ?? []
     }
   );
+  const routeOutlineUse = getRouteOutlineUseProfile(
+    preferences.competitiveMode ? reachableStarts : usableStarts,
+    context.boardPlacements ?? [],
+    context.pieceMap ?? {}
+  );
+  const unusedAreaWeight = normalizeBoardSpread(preferences.boardSpread) === BOARD_SPREAD_MODES.tight
+    ? UNUSED_AREA_RANKING_WEIGHT.tight
+    : UNUSED_AREA_RANKING_WEIGHT.random;
+  const unusedAreaRankingPenalty = routeOutlineUse.active
+    ? Number((routeOutlineUse.outsideShare * unusedAreaWeight).toFixed(3))
+    : 0;
   // Compatibility alias: older presentation/calibration consumers still read
   // meaningfulBoardUse. v49bv makes its actual semantic ownership explicit.
   const meaningfulBoardUse = boardFootprintUse;
@@ -669,6 +683,8 @@ export function classifyCandidate(sequence, preferences, context = {}) {
     routedCheckpointPacingExpectation,
     boardFootprintUse,
     boardGameplayRelevance,
+    routeOutlineUse,
+    unusedAreaRankingPenalty,
     boardCleanupAuditTrail: Array.isArray(context.boardCleanupAuditTrail)
       ? context.boardCleanupAuditTrail
       : [],
