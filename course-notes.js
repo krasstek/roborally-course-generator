@@ -150,9 +150,9 @@ export function buildCourseNoteFacts(scenario) {
   const sandwichedMissingBoardIndices = new Set(
     metrics.sandwichedDockUse?.missingSideBoardIndices ?? []
   );
-  // Boards no route enters. The final evaluation drops a board whose removal
-  // leaves the course unchanged, so one that remains affects the routes beside
-  // it (or carries the only dock).
+  // Boards no route enters. The final evaluation drops such a board when the
+  // course still serves the request without it, so one that remains guards the
+  // routes beside it (or carries the only dock, or a Must rule's element).
   const zeroRouteInfluenceCount = scenario?.sandwichedDock
     ? 0
     : boardUseBoards.filter((board) => (
@@ -526,8 +526,8 @@ export function getBoardFootprintSentences(notEnteredCount, lightlyUsedCount) {
   const parts = [];
   if (notEnteredCount > 0) {
     parts.push(notEnteredCount === 1
-      ? "One board lies off the paths between checkpoints, but its edges and hazards still matter when robots get pushed."
-      : "Some boards lie off the paths between checkpoints, but their edges and hazards still matter when robots get pushed.");
+      ? "One board lies off the paths between checkpoints, but it keeps robots beside it from falling off the course, and its hazards matter when robots get pushed."
+      : "Some boards lie off the paths between checkpoints, but they keep robots beside them from falling off the course, and their hazards matter when robots get pushed.");
   }
   if (lightlyUsedCount > 0) {
     parts.push(lightlyUsedCount === 1
