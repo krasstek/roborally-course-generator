@@ -835,7 +835,10 @@ export function updateRulesNote(scenario) {
   }
 
   if (scenario.recoveryRule === "instant_reboot") {
-    notes.push(`Instant Reboot: ${getVariantDefinition("instantReboot").description}`);
+    notes.push(appendRuleReference(
+      `Instant Reboot: ${getVariantDefinition("instantReboot").description}`,
+      { edition: "Robo Rally: Transformers", section: "Going Off the Board", page: 22, relation: "patterned" }
+    ));
   }
 
   const actFastRuleText = getActFastRuleText(scenario.actFastMode);
@@ -1032,7 +1035,7 @@ export function updateRulesNote(scenario) {
 
   if (scenario.permanentShutdown) {
     notes.push(appendRuleReference(
-      "Permanent Shutdown: a player who draws a hand of nothing but SPAM has their robot destroyed and is out of the game. The last robot left wins.",
+      "Permanent Shutdown: a player who draws a hand of nothing but SPAM has their robot destroyed and is out of the game. If that leaves only one robot, its player wins at once.",
       { source: "previous-editions", relation: "patterned" }
     ));
   }
