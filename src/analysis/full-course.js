@@ -1,6 +1,6 @@
 // Robo Rally Course Randomizer - full-course analysis: seeded and contextual full-course routing across all legs, cooperative driver, focus payment curves, first-leg pressure, single-leg analysis
 import { pickRouteEconomyOptions, pickRouteRuleOptions } from "./rule-options.js";
-import { buildPortalMap, cloneState, stateKey } from "./board-geometry.js";
+import { buildPortalMap, cloneState, getMineBit, hasMines, stateKey } from "./board-geometry.js";
 import { REGISTER_COUNT, REGISTER_TEMPO_COST, ROTATION_ORDER } from "./constants.js";
 import {
   CONTEXTUAL_BEAM_WIDTH,
@@ -68,7 +68,7 @@ import {
   getTransitionAbsoluteAction,
   getTurnEndAfterActionIndexes
 } from "./reboot-recovery.js";
-import { getExpectedTrafficBreakdown } from "./route-evaluation.js";
+import { getExpectedTrafficBreakdown, getMineLiveProbabilities } from "./route-evaluation.js";
 import { summarizeEnergyCourseWeight } from "./energy-course-weight.js";
 import {
   getFixedRoutePricingBaseRELedger,
@@ -629,6 +629,9 @@ export function* analyzeFullCourseContextualSteps(
   // hard safety ceilings only; the common loop can stop earlier when newly added
   // route evidence does not materially change the rebuilt traffic field.
   let trafficFeedbackStopReason = "not-run";
+  // Mines: starts searched again with likely-gone mines taken as used.
+  let mineSecondSearches = 0;
+  let mineSecondSearchRoutes = 0;
   let trafficFeedbackConvergenceChecks = 0;
   let trafficFeedbackConvergedRounds = 0;
   const trafficFeedbackRoundSummaries = [];
@@ -2473,19 +2476,11 @@ export function* analyzeFullCourseContextualSteps(
     // only that impossible next action for that exact prefix history, and estimate
     // a new suffix to the current flag. Any changed arrival causes later legs to
     // be re-estimated from that point forward.
-    for (const estimatedEntry of estimatedEntries) {
-      const {
-        index: sourceIndex,
-        start,
-        initialContext
-      } = estimatedEntry;
-      if (!estimatedEntry.estimated.complete) {
-        startPartials.push({ index: sourceIndex, start, partials: [] });
-        yield { phase: "realized-start", startIndex: sourceIndex };
-        continue;
-      }
-
-      let estimatedLegs = [...estimatedEntry.estimated.legs];
+    // Exact rolling-card realization of one estimated course, repairing the
+    // first impossible register as described above. The realized partial, or
+    // null. Also used by the mine second search.
+    function* realizeEstimatedCourseWithRepair(courseLegs, start, sourceIndex, initialContext) {
+      let estimatedLegs = [...courseLegs];
       let usedRepair = false;
       const seenCandidates = new Set();
       let realizedPartial = null;
@@ -2720,6 +2715,27 @@ export function* analyzeFullCourseContextualSteps(
         usedRepair = true;
         estimatedLegs = repairedCourse.legs;
       }
+      return realizedPartial;
+    }
+
+    for (const estimatedEntry of estimatedEntries) {
+      const {
+        index: sourceIndex,
+        start,
+        initialContext
+      } = estimatedEntry;
+      if (!estimatedEntry.estimated.complete) {
+        startPartials.push({ index: sourceIndex, start, partials: [] });
+        yield { phase: "realized-start", startIndex: sourceIndex };
+        continue;
+      }
+
+      const realizedPartial = yield* realizeEstimatedCourseWithRepair(
+        estimatedEntry.estimated.legs,
+        start,
+        sourceIndex,
+        initialContext
+      );
 
       if (realizedPartial) {
         startPartials.push({
@@ -4157,6 +4173,82 @@ export function* analyzeFullCourseContextualSteps(
           fieldDelta
         };
       }
+
+      // Mines, second search (user 2026-12-17): a route plans every mine as live
+      // the first time it gets there. Once the other robots' routes are known,
+      // a start whose route sets off a mine that is more likely gone than not
+      // (another robot probably entered it first) is searched again with those
+      // mines already used, so they are gone from its start. The new route joins
+      // the start's candidates; selection compares them as usual.
+      if (hasMines(tileMap)) {
+        const mineAnalyses = makeTrafficTemporaryAnalyses();
+        const mineSelection = selectFullCourseRoutesForStarts(
+          tileMap,
+          mineAnalyses,
+          flags,
+          { ...options, playerCount, fullCourseTrafficPasses: 1 }
+        );
+        const mineFieldStarts = mineSelection.starts.filter(
+          (analysis) => analysis.reachable && analysis.fullCourseRoute
+        );
+        const mineRouteMixtureByIndex = mineSelection.routeMixtureByIndex instanceof Map
+          ? mineSelection.routeMixtureByIndex
+          : null;
+        for (const analysis of mineFieldStarts) {
+          const route = analysis.fullCourseRoute;
+          const hitKeys = new Set();
+          for (const transition of route.transitions || []) {
+            for (const point of transition?.traversed || []) {
+              if (point?.mine) hitKeys.add(`${point.x},${point.y}`);
+            }
+          }
+          if (!hitKeys.size) continue;
+          const live = getMineLiveProbabilities(
+            tileMap,
+            route,
+            {
+              analyses: mineFieldStarts,
+              focusIndex: analysis.index,
+              routeMixtureByIndex: mineRouteMixtureByIndex
+            },
+            { ...options, playerCount }
+          );
+          let goneMask = 0;
+          for (const key of hitKeys) {
+            if ((live.get(key) ?? 1) < 0.5) {
+              const [x, y] = key.split(",").map(Number);
+              goneMask |= getMineBit(tileMap, x, y);
+            }
+          }
+          if (!goneMask) continue;
+          const startEntry = startPartials.find((entry) => entry.index === analysis.index);
+          if (!startEntry) continue;
+          const alreadySearched = startEntry.partials.some((partial) => (
+            ((partial.legs?.[0]?.initialState?.minesUsed || 0) & goneMask) === goneMask
+          ));
+          if (alreadySearched) continue;
+          const initialContext = makeInitialStartContext(startEntry.start);
+          initialContext.state.minesUsed = goneMask;
+          mineSecondSearches += 1;
+          const built = yield* buildEstimatedCourseFrom(
+            [],
+            0,
+            initialContext,
+            startEntry.start,
+            analysis.index
+          );
+          if (!built.complete) continue;
+          const realizedPartial = yield* realizeEstimatedCourseWithRepair(
+            built.legs,
+            startEntry.start,
+            analysis.index,
+            initialContext
+          );
+          if (!realizedPartial) continue;
+          startEntry.partials.push(realizedPartial);
+          mineSecondSearchRoutes += 1;
+        }
+      }
     }
 
     // Only after every start has completed both milestones may the ordinary
@@ -4738,6 +4830,7 @@ export function* analyzeFullCourseContextualSteps(
         cardRepairRoundCapStarts,
         estimatedEnergyGuidance: options.contextualEstimatedEnergyGuidance !== false,
         trafficEpochsExecuted,
+        ...(mineSecondSearches ? { mineSecondSearches, mineSecondSearchRoutes } : {}),
         trafficFeedbackStopReason,
         trafficFeedbackConvergenceChecks,
         trafficFeedbackConvergedRounds,

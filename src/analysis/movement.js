@@ -7,7 +7,9 @@ import {
 import {
   REGISTER_START_FEATURE_RANDOMIZER,
   REGISTER_START_FEATURE_TRAPDOOR,
+  adoptMinesUsed,
   cloneState,
+  getLiveMineBit,
   getBelt,
   getBuilding,
   getFeatureDutyCycle,
@@ -881,6 +883,8 @@ export function slideOnOil(tileMap, state, dir, options = {}) {
     workingState.x = step.state.x;
     workingState.y = step.state.y;
     workingState.facing = step.state.facing;
+    adoptMinesUsed(workingState, step.state);
+    if (step.mineHit) break;
 
     if (!isOil(tileMap.get(tileKey(workingState.x, workingState.y)))) {
       break;
@@ -917,7 +921,8 @@ export function mergeStepOutcome(base, extra) {
     rebootPenalty: (base.rebootPenalty || 0) + (extra.rebootPenalty || 0),
     distance: base.distance + extra.distance,
     forcedDistance: base.forcedDistance + extra.forcedDistance,
-    walledInRelevant: Boolean(base.walledInRelevant || extra.walledInRelevant)
+    walledInRelevant: Boolean(base.walledInRelevant || extra.walledInRelevant),
+    ...(base.mineHit || extra.mineHit ? { mineHit: true } : {})
   };
 }
 
@@ -991,6 +996,33 @@ export function applyEndOfStepRotation(tileMap, state) {
   return {
     ...cloneState(state),
     facing: rotateFacing(state.facing, gear.rotation)
+  };
+}
+
+// A live mine at the square a movement enters (any movement, passing through
+// included): 1 damage, the robot goes back to the square it came from (`origin`,
+// unchanged facing) and that movement ends; the mine is used up. The point is
+// recorded in traversed with `mine: true` for the damage models; the element
+// beneath does nothing (the mine covers it). Null when there is no live mine.
+export function getMineHitOutcome(tileMap, origin, square, options = {}) {
+  const bit = getLiveMineBit(tileMap, origin, square.x, square.y, options);
+  if (!bit) return null;
+  const state = cloneState(origin);
+  state.minesUsed = (state.minesUsed || 0) | bit;
+  return {
+    state,
+    blocked: false,
+    crashed: false,
+    rebooted: false,
+    traversed: [{ x: square.x, y: square.y, mine: true }],
+    conveyorSteps: [],
+    hazard: getFlamethrowerDamagePenalty(options),
+    rebootPenalty: 0,
+    distance: 0,
+    forcedDistance: 0,
+    spentMove: true,
+    rampAscent: false,
+    mineHit: true
   };
 }
 
@@ -1113,6 +1145,9 @@ export function moveOneStep(
         workingState.x = bounce.state.x;
         workingState.y = bounce.state.y;
         workingState.facing = bounce.state.facing;
+        adoptMinesUsed(workingState, bounce.state);
+        // A mine ends the bounce.
+        if (bounce.mineHit) break;
         // Entering tar ends the bounce.
         if (bounce.distance > 0 && isTar(tileMap.get(tileKey(workingState.x, workingState.y)))) break;
       }
@@ -1181,6 +1216,11 @@ export function moveOneStep(
   }
 
   const nextTile = tileMap.get(tileKey(next.x, next.y));
+  const mineHit = getMineHitOutcome(tileMap, state, next, options);
+  if (mineHit) {
+    if (finishProgrammedStepPhase) finishProgrammedStepPhase("physicalMissProgramBlockedMs");
+    return mineHit;
+  }
   const belt = getBelt(nextTile);
   const portalMap = options.portalMap ?? new Map();
   let nextFacing = state.facing;
@@ -1234,6 +1274,7 @@ export function moveOneStep(
     y: next.y,
     facing: nextFacing ?? state.facing
   };
+  adoptMinesUsed(resolvedState, state);
   const portalDestination = resolvePortalDestination(tileMap, resolvedState, portalMap);
 
   if (portalDestination) {
@@ -1269,12 +1310,10 @@ export function moveOneStep(
     ? 0
     : getTilePenalty(nextTile, options) +
       getActiveFlamethrowerEntryPenalty(nextTile, options) +
-      getMineEntryPenalty(nextTile, options) +
       getTimedTraversalFragilityPenalty(nextTile, options)) +
     (portalDestinationTile
       ? getTilePenalty(portalDestinationTile, options) +
         getActiveFlamethrowerEntryPenalty(portalDestinationTile, options) +
-        getMineEntryPenalty(portalDestinationTile, options) +
         getTimedTraversalFragilityPenalty(portalDestinationTile, options) +
         getWarpEntryPenalty(options)
       : 0);
@@ -1416,12 +1455,16 @@ export function resolveTeleporterMove(tileMap, state, action, options = {}) {
   if (!destinationTile || isPit(destinationTile) || hasActiveFeature(destinationTile, "trapdoor", options)) {
     return resolveCrashOrReboot(tileMap, state, destination, traversed, options, steps);
   }
+  // A mine at the landing sends the robot back to the teleporter.
+  const teleportMineHit = getMineHitOutcome(tileMap, state, destination, options);
+  if (teleportMineHit) return teleportMineHit;
 
   const resolvedState = {
     x: destination.x,
     y: destination.y,
     facing: state.facing
   };
+  adoptMinesUsed(resolvedState, state);
   const outcome = {
     state: resolvedState,
     blocked: false,
@@ -1431,7 +1474,6 @@ export function resolveTeleporterMove(tileMap, state, action, options = {}) {
     conveyorSteps: [],
     hazard: getTilePenalty(destinationTile, options) +
       getActiveFlamethrowerEntryPenalty(destinationTile, options) +
-      getMineEntryPenalty(destinationTile, options) +
       getTimedTraversalFragilityPenalty(destinationTile, options) +
       getPitPressurePenalty(tileMap, resolvedState, options) +
       getLedgePressurePenalty(tileMap, resolvedState, options) +
@@ -1483,16 +1525,22 @@ export function resolveJumpRampMove(tileMap, state, dir, squares, options = {}) 
     return resolveCrashOrReboot(tileMap, state, destination, traversed, options, steps);
   }
 
+  // A mine at the landing sends the robot back to the ramp it jumped from.
+  const jumpMineHit = getMineHitOutcome(tileMap, state, destination, options);
+  if (jumpMineHit) return jumpMineHit;
+
   const ledgeDamage = getJumpLedgeDamage(tileMap, state, dir, steps, destinationTile);
   // The damage models read it from the landing point (a jump is not a
   // sequence of adjacent steps they could check for ledges).
   if (ledgeDamage) landing.jumpLedgeDamage = ledgeDamage;
 
   let resolvedState = { x: destination.x, y: destination.y, facing: state.facing };
+  adoptMinesUsed(resolvedState, state);
   let landingTile = destinationTile;
   const portalDestination = resolvePortalDestination(tileMap, destination, options.portalMap ?? new Map());
   if (portalDestination) {
     resolvedState = { x: portalDestination.x, y: portalDestination.y, facing: state.facing };
+    adoptMinesUsed(resolvedState, state);
     landingTile = tileMap.get(tileKey(portalDestination.x, portalDestination.y));
     traversed.push(getWarpPoint(portalDestination.x, portalDestination.y, options));
     if (isPit(landingTile) || hasActiveFeature(landingTile, "trapdoor", options)) {
@@ -1509,7 +1557,6 @@ export function resolveJumpRampMove(tileMap, state, dir, squares, options = {}) 
     conveyorSteps: [],
     hazard: getTilePenalty(landingTile, options) +
       getActiveFlamethrowerEntryPenalty(landingTile, options) +
-      getMineEntryPenalty(landingTile, options) +
       getTimedTraversalFragilityPenalty(landingTile, options) +
       getPitPressurePenalty(tileMap, resolvedState, options) +
       getLedgePressurePenalty(tileMap, resolvedState, options) +
@@ -1615,6 +1662,22 @@ export function resolveConveyorPhase(
     workingState.x = step.state.x;
     workingState.y = step.state.y;
     workingState.facing = step.state.facing;
+    adoptMinesUsed(workingState, step.state);
+    // A mine ends the conveyor move: no further step, no oil slide.
+    if (step.mineHit) {
+      return {
+        state: workingState,
+        traversed,
+        conveyorSteps,
+        hazard,
+        rebootPenalty,
+        distance,
+        forcedDistance,
+        crashed: false,
+        rebooted: false,
+        walledInRelevant
+      };
+    }
     // Entering tar ends the conveyor move (a blue belt's second step too).
     if (step.distance > 0 && isTar(tileMap.get(tileKey(workingState.x, workingState.y)))) break;
   }
@@ -1664,7 +1727,7 @@ export function resolvePushPhase(tileMap, state, options = {}) {
 
   for (const push of pushes) {
     let step = moveOneStep(tileMap, workingState, push.dir, "push", options);
-    if (!step.crashed && !step.blocked && !step.rebooted && step.distance > 0 && !step.repulsed && isOil(tileMap.get(tileKey(step.state.x, step.state.y)))) {
+    if (!step.mineHit && !step.crashed && !step.blocked && !step.rebooted && step.distance > 0 && !step.repulsed && isOil(tileMap.get(tileKey(step.state.x, step.state.y)))) {
       step = mergeStepOutcome(step, slideOnOil(tileMap, step.state, push.dir, options));
     }
     traversed.push(...step.traversed);
@@ -1695,6 +1758,8 @@ export function resolvePushPhase(tileMap, state, options = {}) {
     workingState.x = step.state.x;
     workingState.y = step.state.y;
     workingState.facing = step.state.facing;
+    adoptMinesUsed(workingState, step.state);
+    if (step.mineHit) break;
   }
 
   return {
@@ -2199,6 +2264,7 @@ export function simulateAction(tileMap, startState, action, options = {}) {
       state.x = teleported.state.x;
       state.y = teleported.state.y;
       state.facing = teleported.state.facing;
+      adoptMinesUsed(state, teleported.state);
       if (physicalMissProfile) {
         physicalMissProfile.physicalMissProgramBookkeepingMs +=
           analysisTelemetryNow() - teleporterBookkeepingStartedAt;
@@ -2229,6 +2295,7 @@ export function simulateAction(tileMap, startState, action, options = {}) {
     ));
     let cardSquaresMoved = 0;
     let pendingJump = null;
+    let minedManualMove = false;
     const manualMoveDir = movementDir(state.facing, action.relative);
     const manualDistanceBefore = distance;
     if (physicalMissProfile) {
@@ -2291,6 +2358,12 @@ export function simulateAction(tileMap, startState, action, options = {}) {
       state.x = step.state.x;
       state.y = step.state.y;
       state.facing = step.state.facing;
+      adoptMinesUsed(state, step.state);
+      if (step.mineHit) {
+        // The mine ends the card (no oil slide from the square it went back to).
+        minedManualMove = true;
+        break;
+      }
       if (step.repulsed) {
         repulsed = true;
         if (physicalMissProfile) {
@@ -2322,7 +2395,7 @@ export function simulateAction(tileMap, startState, action, options = {}) {
     }
 
     const oilStartedAt = physicalMissProfile ? analysisTelemetryNow() : 0;
-    if (distance > manualDistanceBefore && isOil(tileMap.get(tileKey(state.x, state.y)))) {
+    if (!minedManualMove && distance > manualDistanceBefore && isOil(tileMap.get(tileKey(state.x, state.y)))) {
       const oilStart = cloneState(state);
       const oilSlide = slideOnOil(tileMap, state, manualMoveDir, options);
       traversed.push(...oilSlide.traversed);
@@ -2334,6 +2407,7 @@ export function simulateAction(tileMap, startState, action, options = {}) {
       state.x = oilSlide.state.x;
       state.y = oilSlide.state.y;
       state.facing = oilSlide.state.facing;
+      adoptMinesUsed(state, oilSlide.state);
       if (oilSlide.distance > 0) {
         boardEvents.push({
           type: "oil",
@@ -2397,6 +2471,7 @@ export function simulateAction(tileMap, startState, action, options = {}) {
   state.x = blue.state.x;
   state.y = blue.state.y;
   state.facing = blue.state.facing;
+  adoptMinesUsed(state, blue.state);
   if (finishPhysicalMissPhase) finishPhysicalMissPhase("physicalMissBlueConveyorMs");
 
   if (!crashed && !rebooted) {
@@ -2420,6 +2495,7 @@ export function simulateAction(tileMap, startState, action, options = {}) {
     state.x = green.state.x;
     state.y = green.state.y;
     state.facing = green.state.facing;
+    adoptMinesUsed(state, green.state);
   }
   if (finishPhysicalMissPhase) finishPhysicalMissPhase("physicalMissGreenConveyorMs");
 
@@ -2451,6 +2527,7 @@ export function simulateAction(tileMap, startState, action, options = {}) {
     state.x = current.state.x;
     state.y = current.state.y;
     state.facing = current.state.facing;
+    adoptMinesUsed(state, current.state);
   }
   if (finishPhysicalMissPhase) finishPhysicalMissPhase("physicalMissCurrentMs");
 
@@ -2471,6 +2548,7 @@ export function simulateAction(tileMap, startState, action, options = {}) {
     state.x = pushed.state.x;
     state.y = pushed.state.y;
     state.facing = pushed.state.facing;
+    adoptMinesUsed(state, pushed.state);
     if (pushed.distance > 0) {
       boardEvents.push({
         type: "pusher",
@@ -2544,6 +2622,7 @@ export function simulateAction(tileMap, startState, action, options = {}) {
     state.x = crushed.state.x;
     state.y = crushed.state.y;
     state.facing = crushed.state.facing;
+    adoptMinesUsed(state, crushed.state);
   }
   if (finishPhysicalMissPhase) finishPhysicalMissPhase("physicalMissCrusherMs");
 
@@ -2556,7 +2635,7 @@ export function simulateAction(tileMap, startState, action, options = {}) {
   const firePitLock = !crashed && !rebooted &&
     registerPosition !== null && registerPosition < REGISTER_COUNT - 1 &&
     (Boolean(startState.firePitLock) || traversed.some((point) => (
-      point && isFirePit(tileMap.get(tileKey(point.x, point.y)))
+      point && !point.mine && isFirePit(tileMap.get(tileKey(point.x, point.y)))
     )));
   if (firePitLock) {
     state.firePitLock = true;

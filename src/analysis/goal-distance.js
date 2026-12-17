@@ -83,7 +83,8 @@ function buildRegisterEdges(tileMap, options) {
         for (const action of actions) {
           let transition = null;
           try {
-            transition = simulateAction(tileMap, { x: tile.x, y: tile.y, facing }, action, { ...options, registerIndex });
+            // Mines taken as gone (minesGone: every bit): a lower bound.
+            transition = simulateAction(tileMap, { x: tile.x, y: tile.y, facing }, action, { ...options, registerIndex, minesGone: -1 });
           } catch {
             continue;
           }

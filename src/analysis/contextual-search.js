@@ -198,8 +198,15 @@ export function getContextualPhysicalRegisterCode(state, absoluteActions) {
   const phase = Math.max(0, Math.floor(Number(absoluteActions) || 0)) % REGISTER_COUNT;
   // A fire-pit-locked state (register-5 card cancelled) is a different state;
   // it takes the fallback id with the phase shifted past the ordinary 0-4.
-  if (state?.firePitLock) {
-    return contextualNumericFallbackId(x, y, facingCode ?? -1, phase + REGISTER_COUNT);
+  if (state?.firePitLock || state?.minesUsed) {
+    // Mines used (Transformers) likewise; the mask is folded into the phase
+    // slot so the interner keys keep one length.
+    return contextualNumericFallbackId(
+      x,
+      y,
+      facingCode ?? -1,
+      phase + (state.firePitLock ? REGISTER_COUNT : 0) + (state.minesUsed || 0) * 2 * REGISTER_COUNT
+    );
   }
   if (
     Number.isInteger(x) && Number.isInteger(y) &&
@@ -1190,6 +1197,8 @@ export function* enumeratePhysicalTimingLegTemplatesSteps(
     : [context.state.facing ?? "E"];
   for (const facing of initialFacings) {
     const initialState = { x: context.state.x, y: context.state.y, facing };
+    // Mines this robot has already set off (or that are taken as gone).
+    if (context.state.minesUsed) initialState.minesUsed = context.state.minesUsed;
     const root = {
       finalState: initialState,
       initialState,
@@ -2234,6 +2243,8 @@ export function enumerateContextualLegRoutes(
       y: context.state.y,
       facing
     };
+    // Mines this robot has already set off (or that are taken as gone).
+    if (context.state.minesUsed) initialState.minesUsed = context.state.minesUsed;
     const initialHistory = getProgramHistoryWindow(context.history);
     const initialProgramCardState = context.programCardState
       ? { ...context.programCardState }

@@ -47,6 +47,7 @@ function damage(map, from, to, traversed, absoluteAction = 2) {
 
 const laser = { type: "laser", dir: "E", damage: 1 };
 const FORWARD = { id: "FORWARD", type: "move", relative: "forward", steps: 1 };
+const MOVE2 = { id: "MOVE2", type: "move", relative: "forward", steps: 2 };
 
 // Energy step for a robot ending the register on square x of the row.
 function energyStep(map, x, transition = {}, extraOptions = {}) {
@@ -263,16 +264,47 @@ const cases = [
       overchargeDamage(row(3, { 1: battery }), 0, 2, [1, 2]) === 0
   },
   {
-    name: "mine: every entry deals 1 damage",
-    check: () => damage(row(3, { 1: [{ type: "mine" }] }), 0, 2, [1, 2]).mineDamageUnits === 1 &&
-      damage(row(3, { 1: [{ type: "mine" }] }), 0, 1, [1]).totalDamageUnits === 1
+    name: "mine: a Move 2 into a mine goes back, deals 1 damage and ends the card",
+    check: () => {
+      const map = row(4, { 1: [{ type: "mine" }] });
+      const t = simulateAction(map, { x: 0, y: 0, facing: "E" }, MOVE2, {});
+      return t.to.x === 0 && t.to.minesUsed > 0 && t.traversed.some((p) => p.mine && p.x === 1) &&
+        getDamageEconomyRealizedDamageForTransition(map, t, {}, 2).mineDamageUnits === 1;
+    }
   },
   {
-    name: "mine: its clog adds one unit to the turn (1 RE on an otherwise clean turn)",
+    name: "mine: once used, the robot passes and the element beneath acts",
+    check: () => {
+      const map = row(4, { 1: [{ type: "mine" }, { type: "belt", dir: "E", speed: 1 }] });
+      const first = simulateAction(map, { x: 0, y: 0, facing: "E" }, FORWARD, {});
+      const second = simulateAction(map, first.to, FORWARD, {});
+      return first.to.x === 0 && second.to.x === 2 && second.to.minesUsed === first.to.minesUsed &&
+        !second.traversed.some((p) => p.mine);
+    }
+  },
+  {
+    name: "mine: a conveyor carrying a robot onto a mine sets it off, the robot goes back",
+    check: () => {
+      const map = row(4, { 0: [{ type: "belt", dir: "E", speed: 1 }], 1: [{ type: "mine" }] });
+      const t = simulateAction(map, { x: 0, y: 0, facing: "N" }, { id: "LEFT", type: "turn", rotation: 0 }, { registerIndex: 0 });
+      return t.to.x === 0 && t.to.minesUsed > 0;
+    }
+  },
+  {
+    name: "mine: one taken as gone by other robots does nothing; damage scales with the live chance",
+    check: () => {
+      const map = row(4, { 1: [{ type: "mine" }] });
+      const gone = simulateAction(map, { x: 0, y: 0, facing: "E" }, MOVE2, { minesGone: 1 });
+      const live = simulateAction(map, { x: 0, y: 0, facing: "E" }, MOVE2, {});
+      const half = getDamageEconomyRealizedDamageForTransition(map, live, { mineLiveProbabilities: new Map([["1,0", 0.5]]) }, 2);
+      return gone.to.x === 2 && half.mineDamageUnits === 0.5;
+    }
+  },
+  {
+    name: "mine: no clog of its own any more",
     check: () => {
       const clean = getDamageEconomyCombinedClogSummary([[1]], [1], 0).clogRegisterEquivalents;
-      const mined = getDamageEconomyCombinedClogSummary([[1]], [1], 0, 2, 2, 1).clogRegisterEquivalents;
-      return clean === 0 && Math.abs(mined - 1) < 1e-9;
+      return clean === 0;
     }
   },
   {

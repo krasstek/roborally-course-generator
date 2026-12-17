@@ -806,6 +806,8 @@ export function enumerateRoutes(tileMap, start, goal, options = {}) {
       y: start.y,
       facing
     };
+    // Mines already set off (or taken as gone) carry over from the start.
+    if (start.minesUsed) initialState.minesUsed = start.minesUsed;
     const initialEconomyState = getInitialRouteEconomyShadowState(options);
     const initialEnergyReserve = initialEconomyState.energy;
     const initialUpgradeCardUnits = initialEconomyState.usefulCardUnits;
