@@ -554,6 +554,7 @@ export function computeRETurnVariantDifficultyAccounting(rawTurnRE, preferences 
   if (preferences.perilsOfTheWarp) mechanical("perilsOfTheWarp", "damage economy: 1 damage per portal, teleporter or space bridge use; once-per-turn rule-memory event when the route takes that damage");
   if (preferences.batteryOvercharge) mechanical("batteryOvercharge", "Energy economy: 2 Energy per battery activation; damage economy: 1 damage with it; once-per-turn rule-memory event");
   if (preferences.cheapBatteries) mechanical("cheapBatteries", "Energy economy: each battery's one cube, by the chance of ending a register there first (traffic field); no Energy after it");
+  if (preferences.energon) mechanical("energon", "layout: Energy cubes placed as tokens from the selected sets' supply; Energy economy: +1 Energy per cube entered, by the chance of getting there first (traffic field)");
   if (preferences.missileBanks) mechanical("missileBanks", "homing missile credit: one damage to each other robot, no target choice");
   if (preferences.setToKill) mechanical(
     "setToKill",
@@ -1094,6 +1095,7 @@ export function computeVariantDifficultyAccounting(raw, preferences = {}, sequen
   if (preferences.perilsOfTheWarp) mechanical("perilsOfTheWarp", "damage economy: 1 damage per portal, teleporter or space bridge use; once-per-turn rule-memory event when the route takes that damage");
   if (preferences.batteryOvercharge) mechanical("batteryOvercharge", "Energy economy: 2 Energy per battery activation; damage economy: 1 damage with it; once-per-turn rule-memory event");
   if (preferences.cheapBatteries) mechanical("cheapBatteries", "Energy economy: each battery's one cube, by the chance of ending a register there first (traffic field); no Energy after it");
+  if (preferences.energon) mechanical("energon", "layout: Energy cubes placed as tokens from the selected sets' supply; Energy economy: +1 Energy per cube entered, by the chance of getting there first (traffic field)");
   if (preferences.missileBanks) mechanical("missileBanks", "homing missile credit: one damage to each other robot, no target choice");
   if (preferences.setToKill) mechanical("setToKill", "robot-laser damage economy: double damage per hit");
   if (preferences.setToStun) mechanical("setToStun", "robot-laser damage economy: SPAM suppressed, Haywire unchanged");

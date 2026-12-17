@@ -58,6 +58,7 @@ export const PIECE_DATA_FILES = [
   "mergers",
   "merry-go-round",
   "mine",
+  "energon",
   "mb-docking-bay-a",
   "mb-docking-bay-b",
   "mb-tile-1a",
@@ -298,7 +299,8 @@ export async function loadAssets() {
   for (const piece of Object.values(pieceMap)) {
     // Decided by content, not by set (user 2026-11-03): every overlay token
     // and every 6x6 board can be placed as an overlay.
-    piece.overlayCapable = piece.kind === "overlay" ||
+    // Energon cubes (cube: true) are placed by their own rule, not as tokens.
+    piece.overlayCapable = (piece.kind === "overlay" && !piece.cube) ||
       (piece.width === 6 && piece.height === 6);
   }
 

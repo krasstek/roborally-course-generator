@@ -14,8 +14,11 @@ export function tileKey(x, y) {
 // firePitLock (Transformers): the robot entered a fire pit in registers 1-4
 // of this turn, so its register-5 card is cancelled. Present only when set,
 // so ordinary states and keys are unchanged.
+// minesUsed (Transformers mines): bit mask of the mines this robot has set off
+// (getMineBit); a used mine is gone and its square acts as printed. Present
+// only when non-zero.
 export function stateKey(state) {
-  return `${state.x},${state.y},${state.facing ?? "E"}${state.firePitLock ? ",L" : ""}`;
+  return `${state.x},${state.y},${state.facing ?? "E"}${state.firePitLock ? ",L" : ""}${state.minesUsed ? `,m${state.minesUsed}` : ""}`;
 }
 
 export function cloneState(state) {
@@ -25,7 +28,54 @@ export function cloneState(state) {
     facing: state.facing ?? "E"
   };
   if (state.firePitLock) copy.firePitLock = true;
+  if (state.minesUsed) copy.minesUsed = state.minesUsed;
   return copy;
+}
+
+// Mines as in play (user 2026-12-17): a robot entering a live mine square by
+// any movement takes 1 damage, is pushed back to the square it came from and
+// that movement ends; the mine is used up and the element beneath acts from
+// then on. Each mine square gets one bit, in key order, so masks are stable
+// across tile maps of the same course.
+const MINE_BITS_CACHE = new WeakMap();
+
+function getMineBits(tileMap) {
+  let bits = MINE_BITS_CACHE.get(tileMap);
+  if (!bits) {
+    const keys = [];
+    for (const [key, tile] of tileMap) {
+      if ((tile?.features || []).some((feature) => feature.type === "mine")) keys.push(key);
+    }
+    keys.sort();
+    bits = new Map(keys.slice(0, 30).map((key, index) => [key, 1 << index]));
+    MINE_BITS_CACHE.set(tileMap, bits);
+  }
+  return bits;
+}
+
+export function getMineBit(tileMap, x, y) {
+  return getMineBits(tileMap).get(tileKey(x, y)) ?? 0;
+}
+
+export function getMineSquareKeys(tileMap) {
+  return [...getMineBits(tileMap).keys()];
+}
+
+export function hasMines(tileMap) {
+  return getMineBits(tileMap).size > 0;
+}
+
+// The bit of a live mine at (x, y) for this robot, else 0. options.minesGone:
+// mask of mines taken as already set off by other robots (second search).
+export function getLiveMineBit(tileMap, state, x, y, options = {}) {
+  const bit = getMineBit(tileMap, x, y);
+  if (!bit) return 0;
+  return ((state?.minesUsed || 0) | (options.minesGone || 0)) & bit ? 0 : bit;
+}
+
+// Keep the mines a sub-move set off on the caller's working state.
+export function adoptMinesUsed(target, source) {
+  if (source?.minesUsed) target.minesUsed = (target.minesUsed || 0) | source.minesUsed;
 }
 
 export function getWalls(tile) {

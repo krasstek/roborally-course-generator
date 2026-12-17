@@ -61,6 +61,7 @@ export function getContextualPhysicalOptionSignature(options = {}) {
     options.openRoad ? 1 : 0,
     options.gyroStabilizers ? 1 : 0,
     options.perilsOfTheWarp ? 1 : 0,
+    options.minesGone ? `mg${options.minesGone}` : "",
     options.playerCount ?? "",
     rebootTokens,
     boardRects
@@ -144,6 +145,7 @@ export function getCachedContextualPhysicalTransition(
     state.y,
     state.facing,
     state.firePitLock ? "L" : "",
+    state.minesUsed ? `m${state.minesUsed}` : "",
     action.id,
     Number.isInteger(options.registerIndex)
       ? `r${((options.registerIndex % REGISTER_COUNT) + REGISTER_COUNT) % REGISTER_COUNT}`

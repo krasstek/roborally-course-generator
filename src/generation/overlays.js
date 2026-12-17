@@ -1095,3 +1095,94 @@ export function chooseOverlayPlacements(structuralPlacements, dockPlacements, pi
 
   return placements;
 }
+
+// Energon cubes (Transformers, user 2026-12-17): the cube supply of the
+// selected sets, summed. The cubes also mark blocked start spaces, so the
+// supply caps those too (start-balance.js).
+export function getEnergyCubeSupply(pieceMap, expansionIds = null) {
+  const supplyBySet = Object.values(pieceMap).find((piece) => piece?.cube && piece.cubeSupplyBySet)?.cubeSupplyBySet ?? {};
+  let total = 0;
+  for (const [setId, count] of Object.entries(supplyBySet)) {
+    if (!expansionIds || expansionIds.has(setId)) total += Math.max(0, Number(count) || 0);
+  }
+  return total;
+}
+
+// Energon squares: one Energy cube each, put on the map at setup. Not an
+// overlay token: the element underneath stays in play. Squares are drawn like
+// mini overlay counts (blank boards first, then large, then small boards), on
+// any board or 6x6 overlay square that is not a dock, a pit, another token or
+// another cube. maxCubes caps the total (cube supply less what players and
+// blocked starts need); minCubes is the floor when the rule is Must.
+export function placeEnergonCubes(structuralPlacements, dockPlacements, pieceMap, currentPlacements, { maxCubes = 0, minCubes = 0 } = {}) {
+  const cubeIds = Object.values(pieceMap)
+    .filter((piece) => piece?.cube && piece.kind === "overlay")
+    .map((piece) => piece.id)
+    .sort();
+  const limit = Math.min(cubeIds.length, Math.max(0, Math.floor(maxCubes)));
+  if (limit <= 0) return [];
+
+  const dockTiles = getDockTileKeySet(dockPlacements, pieceMap);
+  const boardOverlayPlacements = currentPlacements.filter((placement) => (
+    placement.overlay && !isMiniOverlayPiece(pieceMap[placement.pieceId])
+  ));
+  const tokenTiles = new Set();
+  for (const placement of currentPlacements) {
+    const piece = pieceMap[placement.pieceId];
+    if (placement.overlay && isMiniOverlayPiece(piece)) {
+      getPlacementOccupiedTiles(piece, placement).forEach((key) => tokenTiles.add(key));
+    }
+  }
+  const { tileMap } = buildResolvedMap(currentPlacements, pieceMap);
+  const freeSquares = (target) => {
+    const squares = [];
+    for (const key of getTargetSupportTiles(target, boardOverlayPlacements, pieceMap)) {
+      if (dockTiles.has(key) || tokenTiles.has(key)) continue;
+      const tile = tileMap.get(key);
+      if (!tile || (tile.features || []).some((feature) => feature.type === "pit")) continue;
+      squares.push(key);
+    }
+    return squares;
+  };
+
+  const { blankBoards, otherBoards } = getBoardMiniOverlayTargets(structuralPlacements, boardOverlayPlacements, pieceMap);
+  const isLarge = (placement) => {
+    const piece = pieceMap[placement.pieceId];
+    return Math.max(piece?.width ?? 0, piece?.height ?? 0) >= 12;
+  };
+  const rounds = [
+    [shuffle(blankBoards), chooseBlankBoardMiniOverlayCount],
+    [shuffle(otherBoards.filter(isLarge)), chooseLargeBoardMiniOverlayCount],
+    [shuffle(otherBoards.filter((placement) => !isLarge(placement))), chooseSmallBoardMiniOverlayCount]
+  ];
+  const chosen = [];
+  const takenSquares = new Set();
+  const squaresByTarget = new Map();
+  for (const [targets, countChooser] of rounds) {
+    for (const target of targets) {
+      const squares = shuffle(freeSquares(target).filter((key) => !takenSquares.has(key)));
+      squaresByTarget.set(target, squares);
+      const count = Math.min(countChooser(squares.length), limit - chosen.length);
+      for (const key of squares.slice(0, count)) {
+        takenSquares.add(key);
+        chosen.push(key);
+      }
+    }
+  }
+  // Must: top up to the floor from any board with free squares left.
+  const floor = Math.min(limit, Math.max(0, Math.floor(minCubes)));
+  if (chosen.length < floor) {
+    const spare = shuffle([...squaresByTarget.values()].flat().filter((key) => !takenSquares.has(key)));
+    for (const key of spare) {
+      if (chosen.length >= floor) break;
+      if (takenSquares.has(key)) continue;
+      takenSquares.add(key);
+      chosen.push(key);
+    }
+  }
+
+  return chosen.map((key, index) => {
+    const [x, y] = key.split(",").map(Number);
+    return { pieceId: cubeIds[index], x, y, rotation: 0, overlay: true, energon: true };
+  });
+}

@@ -3393,7 +3393,7 @@ export function applyPayToWinStartPricing(firstLeg, tileMap, playerCount, option
       playerCount,
       analysisOptions,
       choosePayToWinBalancingRemoval,
-      { maxPasses: 12, pruneBatchSize: getNormalStartPruneBatchSize },
+      { maxPasses: 12, pruneBatchSize: getNormalStartPruneBatchSize, maxBlockedStarts: options.maxBlockedStarts },
       options.cooperativeStartBalanceBoundary
     )
     : runIterativeStartBalancing(
@@ -3402,7 +3402,7 @@ export function applyPayToWinStartPricing(firstLeg, tileMap, playerCount, option
       playerCount,
       analysisOptions,
       choosePayToWinBalancingRemoval,
-      { maxPasses: 12, pruneBatchSize: getNormalStartPruneBatchSize }
+      { maxPasses: 12, pruneBatchSize: getNormalStartPruneBatchSize, maxBlockedStarts: options.maxBlockedStarts }
     );
 
   return mapMaybePromise(balancingResult, (result) => {

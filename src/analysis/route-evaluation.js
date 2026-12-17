@@ -1,6 +1,6 @@
 // Robo Rally Course Randomizer - RE evaluation of a completed route: register-equivalent ledger, damage foundation, expected traffic and RE-native confidence (mutually recursive by design)
 import { getHomingMissileSearchGuidanceScore } from "../../feature-weights.js";
-import { tileKey } from "./board-geometry.js";
+import { getMineBit, hasMines, tileKey } from "./board-geometry.js";
 import { REGISTER_COUNT, REGISTER_TEMPO_COST, ROTATION_ORDER } from "./constants.js";
 import {
   DAMAGE_ECONOMY_MODEL_ID,
@@ -165,7 +165,11 @@ export function getTrafficIntrinsicRELedger(tileMap, route, options = {}) {
 function getDamageEconomyTransitionRecords(tileMap, route, legs, options) {
   const cache = options.damageEconomyStepRecordCache;
   const cached = cache?.get(route);
-  if (cached?.tileMap === tileMap) return cached.records;
+  // Mine damage depends on the traffic field (mineLiveProbabilities).
+  const mineSignature = options.mineLiveProbabilities
+    ? [...options.mineLiveProbabilities].map(([key, value]) => `${key}=${value}`).join(";")
+    : "";
+  if (cached?.tileMap === tileMap && (cached.mineSignature ?? "") === mineSignature) return cached.records;
   const transitionRecords = [];
   let previousAbsoluteAction = 0;
   for (const [legIndex, leg] of legs.entries()) {
@@ -236,7 +240,7 @@ function getDamageEconomyTransitionRecords(tileMap, route, legs, options) {
       previousAbsoluteAction = Math.max(previousAbsoluteAction, elapsedAbsoluteActions);
     }
   }
-  cache?.set(route, { tileMap, records: transitionRecords });
+  cache?.set(route, { tileMap, mineSignature, records: transitionRecords });
   return transitionRecords;
 }
 
@@ -306,7 +310,17 @@ export function summarizeDamageEconomyFoundationForRoute(
     ? route.legRoutes
     : [route];
   const selectedProgramTurns = getDamageEconomySelectedProgramTurns(legs);
-  const transitionRecords = getDamageEconomyTransitionRecords(tileMap, route, legs, options);
+  // A mine this route sets off may already be gone (another robot got there
+  // first): its damage counts by the chance it is still there.
+  const mineLiveProbabilities = trafficContext && hasMines(tileMap) && routeSetsOffMine(route)
+    ? getMineLiveProbabilities(tileMap, route, trafficContext, options)
+    : null;
+  const transitionRecords = getDamageEconomyTransitionRecords(
+    tileMap,
+    route,
+    legs,
+    mineLiveProbabilities ? { ...options, mineLiveProbabilities } : options
+  );
 
   const recordsByTurn = new Map();
   transitionRecords.forEach((record) => {
@@ -741,7 +755,8 @@ export function summarizeDamageEconomyFoundationForRoute(
       turnRandomizerStarts,
       reliefPlan.forcedClogWeight,
       reliefPlan.electiveClogWeight,
-      turnRecords.reduce((sum, record) => sum + (record.realized?.mineDamageUnits || 0), 0),
+      // Mines: no clog; the push-back is in the route itself (2026-12-17).
+      0,
       getDamageEconomyTurnRandomizerClogLoad(turnRecords)
     );
     const randomizerClogLoad = combinedClog.randomizerClogLoad;
@@ -1583,6 +1598,30 @@ function getCheapBatteryStopSquares(tileMap, transition) {
   if (!to || transition?.rebooted || transition?.crashed) return [];
   const key = tileKey(to.x, to.y);
   return (tileMap.get(key)?.features || []).some((feature) => feature.type === "battery") ? [key] : [];
+}
+
+// Mines: a robot entering a mine square sets the mine off if it is still
+// there, so the square counts as contacted on any entry (a hit or, in a route
+// searched with the mine taken as gone, a plain pass).
+function getMineContactSquares(tileMap, transition) {
+  const keys = [];
+  for (const point of transition?.traversed || []) {
+    if (point && getMineBit(tileMap, point.x, point.y)) keys.push(tileKey(point.x, point.y));
+  }
+  return keys;
+}
+
+function routeSetsOffMine(route) {
+  return (route?.transitions || []).some((transition) => (
+    (transition?.traversed || []).some((point) => point?.mine)
+  ));
+}
+
+// The chance each mine is still there when this route reaches it: no other
+// robot entered it earlier (the same first-come chance as Energon). Without a
+// traffic field: 1.
+export function getMineLiveProbabilities(tileMap, route, trafficContext = null, options = {}) {
+  return getFirstComeWinProbabilities(tileMap, route, trafficContext, options, getMineContactSquares);
 }
 
 // Energon is first come, first served: the chance this route reaches each cube

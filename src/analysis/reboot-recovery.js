@@ -235,13 +235,18 @@ export function getRebootTransitionCore(state, crashPoint, options = {}, recover
     recoveryOptions
   );
   if (!recovery) return null;
+  // Mines a robot has set off stay used after a reboot.
+  const minesUsed = state.minesUsed || 0;
   return {
     state: {
       x: recovery.point.x,
       y: recovery.point.y,
-      facing: state.facing
+      facing: state.facing,
+      ...(minesUsed ? { minesUsed } : {})
     },
-    rebootChoices: recovery.choices,
+    rebootChoices: minesUsed && recovery.choices
+      ? recovery.choices.map((choice) => ({ ...choice, minesUsed }))
+      : recovery.choices,
     rebootRecoverySource: recovery.source,
     hazard: getRebootDamagePenalty(options) * (1 + (recovery.extraReboots || 0)),
     rebootPenalty: getRebootRoutePenalty(null, options) +

@@ -1621,15 +1621,20 @@ export function getDamageEconomyRealizedDamageForTransition(
   // it included, and 1 more for ending the register in it (below).
   for (const point of transition?.traversed || []) {
     if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) continue;
+    // A mine the robot set off (movement.js getMineHitOutcome): 1 damage,
+    // weighted by the chance the mine is still there when this robot arrives
+    // (options.mineLiveProbabilities, from the other robots' routes; 1 when
+    // unknown). The mine covers the element beneath, so nothing else counts.
+    if (point.mine) {
+      mineDamageUnits += getMineLiveProbability(point, options);
+      continue;
+    }
     const tile = tileMap.get(tileKey(point.x, point.y));
     flamethrowerDamageUnits += getDamageEconomyActiveFlamethrowerCount(
       tile,
       registerOptions
     );
     if (isFirePit(tile)) firePitDamageUnits += 1;
-    // A mine (Transformers token, modelled as never removed) deals 1 damage on
-    // every entry; its +1 clog is added to the turn's clog summary.
-    if (hasFeatureType(tile, "mine")) mineDamageUnits += 1;
     if (point.warp) warpDamageUnits += 1;
   }
 
@@ -1765,6 +1770,13 @@ export function getDamageEconomyRealizedDamageForTransition(
 }
 
 
+
+export function getMineLiveProbability(point, options = {}) {
+  const probabilities = options.mineLiveProbabilities;
+  if (!probabilities) return 1;
+  const value = probabilities.get?.(tileKey(point.x, point.y));
+  return Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 1;
+}
 
 export function cloneDamageEconomyState(state) {
   return {
@@ -2017,7 +2029,8 @@ export function replayDamageEconomyShutdownEquivalentScore({
       turnRandomizerStarts,
       reliefPlan.forcedClogWeight,
       reliefPlan.electiveClogWeight,
-      turnRecords.reduce((sum, record) => sum + (record.realized?.mineDamageUnits || 0), 0),
+      // Mines: no clog; the push-back is in the route itself (2026-12-17).
+      0,
       getDamageEconomyTurnRandomizerClogLoad(turnRecords)
     );
     const turnDamageEconomyRegisterEquivalents =

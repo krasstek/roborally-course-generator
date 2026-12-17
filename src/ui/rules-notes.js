@@ -153,6 +153,7 @@ const RAMP_RULE_IMPACT = Object.freeze([
   { id: "perilsOfTheWarp", types: ["portal", "teleporter", "spaceBridge"], one: "warp square", many: "warp squares" },
   { id: "batteryOvercharge", types: ["battery"], one: "battery", many: "batteries" },
   { id: "cheapBatteries", types: ["battery"], one: "battery", many: "batteries" },
+  { id: "energon", types: ["energon"], one: "Energon square", many: "Energon squares" },
   { id: "missileBanks", types: ["homingMissile"], one: "homing missile", many: "homing missiles" },
   {
     id: "openRoad",

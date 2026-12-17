@@ -221,13 +221,15 @@ export function summarizeCalibrationLayout(boardPlacements = [], pieceMap = {}) 
 export function buildCalibrationConstructionSnapshot({
   boardPlacements = [],
   dockPlacements = [],
-  overlayPlacements = [],
+  overlayPlacements: allOverlayPlacements = [],
   checkpoints = [],
   starts = [],
   tileMap = new Map(),
   pieceMap = {},
   preferences = {}
 } = {}) {
+  // Energon cubes are not overlays: they mark squares, nothing is covered.
+  const overlayPlacements = allOverlayPlacements.filter((placement) => !pieceMap[placement.pieceId]?.cube);
   const profileSummary = summarizeCalibrationBoardProfiles(boardPlacements, pieceMap);
   const layout = summarizeCalibrationLayout(boardPlacements, pieceMap);
   const checkpointRows = checkpoints.map((checkpoint, index) => {

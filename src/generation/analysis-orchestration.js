@@ -714,7 +714,8 @@ export function adjustNormalStartsAfterFullTraffic(
       initialExcludedIndices: [...initialExcludedIndices],
       inputAlreadyReflectsExcluded: true,
       pruneBatchSize: options.normalPruneBatchSize ?? getNormalStartPruneBatchSize,
-      maxPasses: maxIterations
+      maxPasses: maxIterations,
+      maxBlockedStarts: options.maxBlockedStarts
     }
   );
 
@@ -1196,6 +1197,7 @@ export function analyzeFlagSequence(tileMap, starts, flags, playerCount, options
           skipTraffic: Boolean(options.skipTraffic || !trafficEnabled),
           deferReject: normalOpeningTrafficFirst,
           normalPruneBatchSize: options.normalPruneBatchSize,
+          maxBlockedStarts: options.maxBlockedStarts,
           cooperativeStartBalanceBoundary
         });
 
