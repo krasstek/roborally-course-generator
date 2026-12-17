@@ -98,7 +98,11 @@ export const SQUARE_SWAP_RULES = Object.freeze([
   },
   {
     id: "pistonCup",
-    swap: (features) => replaceType(features, "push", (feature) => ({ ...feature, timing: [...ALL_REGISTERS], swappedBy: "pistonCup" }))
+    // Pushers and crushers (user 2026-12-17: crushers fit the theme).
+    swap: (features) => ["push", "crusher"].reduce(
+      (current, type) => replaceType(current, type, (feature) => ({ ...feature, timing: [...ALL_REGISTERS], swappedBy: "pistonCup" })),
+      features
+    )
   },
   {
     id: "tarSpills",

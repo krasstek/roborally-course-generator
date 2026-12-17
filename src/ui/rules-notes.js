@@ -134,7 +134,7 @@ const SQUARE_SWAP_IMPACT = Object.freeze([
   { id: "batteryPitStops", types: ["battery"], one: "battery", many: "batteries" },
   { id: "spaceBridgeNetwork", types: ["teleporter"], one: "teleporter", many: "teleporters" },
   { id: "napalmDeath", types: ["flamethrower"], one: "flamethrower", many: "flamethrowers" },
-  { id: "pistonCup", types: ["push"], one: "pusher", many: "pushers" },
+  { id: "pistonCup", types: ["push", "crusher"], one: "pusher or crusher", many: "pushers and crushers" },
   { id: "tarSpills", types: ["oil"], one: "oil slick", many: "oil slicks" },
   {
     id: "scramblers",

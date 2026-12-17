@@ -526,9 +526,9 @@ const VARIANT_DEFINITION_ROWS = [
     {
       id: "pistonCup",
       label: "Piston Cup",
-      description: "Pushers push in every register.",
-      featureTypes: ["push"],
-      reason: "Requires pushers in the selected sets."
+      description: "Pushers push and crushers crush in every register.",
+      featureTypes: ["push", "crusher"],
+      reason: "Requires pushers or crushers in the selected sets."
     },
     {
       id: "tarSpills",
