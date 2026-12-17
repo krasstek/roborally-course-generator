@@ -47,6 +47,7 @@ const VARIANT_COMPLEXITY = {
   perilsOfTheWarp: 1,
   batteryOvercharge: 1,
   cheapBatteries: 1,
+  energon: 1,
   openRoad: 1,
   gyroStabilizers: 1,
   missileBanks: 1,
@@ -695,7 +696,7 @@ const VARIANT_DEFINITION_ROWS = [
     description: "During setup, put one Energy cube on each battery. The first robot to end a register on a battery takes its cube; after that the battery gives no Energy.",
     cost: VARIANT_COMPLEXITY.cheapBatteries,
     complexityRationale: "One persistent rule changes what an existing board element gives; the cubes on the board show what is left.",
-    incompatibleWith: ["batteryOvercharge", "batteryPitStops", "lighterGame"],
+    incompatibleWith: ["batteryOvercharge", "batteryPitStops", "lighterGame", "energon"],
     availability: {
       type: "featureTypeAvailable",
       featureType: "battery",
@@ -707,6 +708,28 @@ const VARIANT_DEFINITION_ROWS = [
       reason: "Cheap Batteries needs at least one selected board with a battery."
     },
     applyBundle: applyBooleanField("cheapBatteries")
+  },
+  {
+    // Energon (Robo Rally Transformers; settled with the user 2026-12-07, ROADMAP
+    // §15 V20): Energy cubes placed on the course like overlay tokens, from the
+    // selected sets' cube supply (overlays.js placeEnergonCubes). The model is the
+    // first-come Energon claim (energy-economy.js). Dropped for a course that got
+    // no cubes, like any rule with nothing to act on.
+    id: "energon",
+    label: "Energon",
+    category: VARIANT_CATEGORIES.factoryFloor,
+    controlId: "variant-energon",
+    defaultState: "off",
+    description: "During setup, put an Energy cube on each Energon square (the red squares on the map). A robot that enters an Energon square, passing through included, takes its cube (+1 Energy); after that the square is empty.",
+    cost: VARIANT_COMPLEXITY.energon,
+    complexityRationale: "Setup places cubes on the course; the cubes on the board show what is left.",
+    incompatibleWith: ["cheapBatteries"],
+    availability: {
+      type: "featureTypeAvailable",
+      featureType: "energon",
+      reason: "Requires Robo Rally: Transformers among the selected sets."
+    },
+    applyBundle: applyBooleanField("energon")
   },
   {
     // Settled with the user 2026-11-18 (ROADMAP §15 V24); the plain-floor test

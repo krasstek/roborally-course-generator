@@ -155,6 +155,8 @@ export const ROUTE_RULE_EXCLUDED_KEYS = Object.freeze([
   "extraDocks",
   "sandwichedDock",
   "staggeredBoards",
+  // Energon places cubes on the course; routing reads the energon squares.
+  "energon",
   "alignedLayout",
   "variantComplexityBudget",
   "variantComplexityUsed"

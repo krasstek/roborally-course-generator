@@ -38,12 +38,13 @@ import {
   presentationNumber
 } from "./labels.js";
 import { overlayFitsWithinBoards } from "./construction-cleanup.js";
+import { getEnergyCubeSupply } from "./overlays.js";
 import {
   summarizeWholeCourseBoardAblationState
 } from "./fingerprints.js";
 import { buildBoardRects, getDockTileKeys, pointOnRect } from "./layout-geometry.js";
 import { collectMovingTargetReentryMarkers } from "./moving-targets.js";
-import { normalizeOverlayMode } from "./preferences.js";
+import { getSelectedExpansionIds, normalizeOverlayMode } from "./preferences.js";
 import { placeHomeRebootTokens } from "./reboot-tokens.js";
 import { getAcceptedStartEnergyRescues } from "./route-field.js";
 import { decodeSavedRoutes, encodeSavedRoutes } from "./saved-routes.js";
@@ -1023,6 +1024,7 @@ export async function hydrateScenarioFromSnapshot(assets, snapshot, control = {}
   let sequence = await analyzeFlagSequence(goalTileMap, analysisStarts, playableCheckpoints, snapshot.preferences.playerCount, applyVariantAnalysisOptions({
     ...getRouteAnalysisVariantOptions(hydrationPreferences),
     ...hydrationEnergyOptions,
+    maxBlockedStarts: getEnergyCubeSupply(pieceMap, getSelectedExpansionIds(snapshot.preferences)),
     rebootTokens,
     boardRects,
     difficulty: hydrationPreferences.difficulty,

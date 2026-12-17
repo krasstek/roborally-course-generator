@@ -141,6 +141,8 @@ export function updateSetupSummary(scenario) {
   const overlayBoardsEl = document.getElementById("setup-overlay-boards");
   const overlayTilesRowEl = document.getElementById("setup-overlay-tiles-row");
   const overlayTilesEl = document.getElementById("setup-overlay-tiles");
+  const energonRowEl = document.getElementById("setup-energon-row");
+  const energonEl = document.getElementById("setup-energon");
   const flagsEl = document.getElementById("setup-flags");
   const explanationToggleEl = document.getElementById("course-explanation-toggle");
   const explanationPanelEl = document.getElementById("course-explanation-panel");
@@ -233,10 +235,16 @@ export function updateSetupSummary(scenario) {
   );
   const overlayTileLabels = formatGroupedPieceList(
     (scenario.overlayPlacements || [])
-      .filter((placement) => isMiniOverlayPiece(scenario.pieceMap[placement.pieceId]))
+      .filter((placement) => (
+        isMiniOverlayPiece(scenario.pieceMap[placement.pieceId]) &&
+        !scenario.pieceMap[placement.pieceId]?.cube
+      ))
       .map((placement) => placement.pieceId),
     scenario.pieceMap
   );
+  // Energon cubes are not tokens: one Energy cube on each red square.
+  const energonCount = (scenario.overlayPlacements || [])
+    .filter((placement) => scenario.pieceMap[placement.pieceId]?.cube).length;
   boardsEl.textContent = boardLabels.join("; ");
   if (overlayBoardLabels.length) {
     overlayBoardsEl.textContent = overlayBoardLabels.join("; ");
@@ -251,6 +259,12 @@ export function updateSetupSummary(scenario) {
   } else {
     overlayTilesRowEl.classList.add("hidden");
     overlayTilesEl.textContent = "";
+  }
+  if (energonRowEl && energonEl) {
+    energonRowEl.classList.toggle("hidden", !energonCount);
+    energonEl.textContent = energonCount
+      ? `${energonCount}, one Energy cube on each red square`
+      : "";
   }
   const visibleCheckpointCount = scenario.virtualBots
     ? Math.max(0, scenario.checkpoints.length - 1)

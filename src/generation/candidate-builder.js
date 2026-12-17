@@ -95,7 +95,7 @@ import {
 import { buildBoardRects, isMiniOverlayPiece, pointOnPlacement } from "./layout-geometry.js";
 import { collectMovingTargetReentryMarkers, getMovingCheckpointTrace } from "./moving-targets.js";
 import { chooseNoDockStartingZones } from "./no-docks.js";
-import { chooseOverlayPlacements } from "./overlays.js";
+import { chooseOverlayPlacements, getEnergyCubeSupply, placeEnergonCubes } from "./overlays.js";
 import {
   BOARD_SPREAD_MODES,
   getSelectedExpansionIds,
@@ -581,6 +581,26 @@ export async function createRandomCandidate(assets, preferences, attempt = 1, re
 
   const courseDockPlacements = docklessSetup ? [] : dockPlacements;
   const overlayPlacements = chooseOverlayPlacements(boardLayout.placements, courseDockPlacements, pieceMap, generationPreferences, expansionIds);
+  // Energon (user 2026-12-17): cubes come from the selected sets' supply, after
+  // the players' share and the cubes that may mark blocked starts. Placed even
+  // with overlays off: a cube is not an overlay token.
+  if (variantBundle.energon) {
+    const cubeSupply = getEnergyCubeSupply(pieceMap, expansionIds);
+    const players = Math.max(1, Number(preferences.playerCount) || 1);
+    const startSpaces = docklessSetup
+      ? getRequiredDockStartCount({ ...generationPreferences, competitiveMode })
+      : buildResolvedMap([...boardLayout.placements, ...courseDockPlacements], pieceMap).starts.length;
+    overlayPlacements.push(...placeEnergonCubes(
+      boardLayout.placements,
+      courseDockPlacements,
+      pieceMap,
+      [...boardLayout.placements, ...courseDockPlacements, ...overlayPlacements],
+      {
+        maxCubes: cubeSupply - Math.max(players, startSpaces - players),
+        minCubes: isVariantForced(preferences, "energon") ? 3 : 0
+      }
+    ));
+  }
   const calibrationBoardOverlayCount = generationPreferences.calibrationBoardOverlayCount == null
     ? NaN
     : Number(generationPreferences.calibrationBoardOverlayCount);
@@ -1175,6 +1195,8 @@ export async function createRandomCandidate(assets, preferences, attempt = 1, re
         ].join("|");
         const baseAnalysisOptions = {
           ...variantAnalysisOptions,
+          // Blocked starts each take an Energy cube: no more than the sets have.
+          maxBlockedStarts: getEnergyCubeSupply(pieceMap, expansionIds),
           contextualEstimatedCardTransitionMemoContext:
             estimatedCardTransitionMemoContext,
           contextualEstimatedCardTransitionMemoRuleSignature:

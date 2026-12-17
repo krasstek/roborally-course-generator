@@ -209,6 +209,10 @@ function drawOverlayGlows(ctx, overlayPlacements, pieces, bounds, tileSize, marg
     }
     const drawX = margin + (placement.x - bounds.minX) * tileSize;
     const drawY = margin + (placement.y - bounds.minY) * tileSize;
+    // Energon cubes are not tokens: their own marker, no token glow.
+    if (piece.cube) {
+      continue;
+    }
     if (isMiniOverlayPiece(piece)) {
       const absoluteTiles = getOccupiedOffsets(piece, placement.rotation ?? 0).map((offset) => ({
         x: placement.x + offset.x,
@@ -1228,6 +1232,42 @@ function drawFeatures(
   ctx.restore();
 }
 
+function drawBlockedStartCross(ctx, left, top, size) {
+  ctx.save();
+  ctx.lineCap = "round";
+  for (const [width, colour] of [[size * 0.34, "#8c1f17"], [size * 0.22, "rgba(232, 92, 62, 0.96)"]]) {
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(left, top);
+    ctx.lineTo(left + size, top + size);
+    ctx.moveTo(left + size, top);
+    ctx.lineTo(left, top + size);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// Energon squares (one Energy cube each at setup): the red square that marks
+// a cube on the table.
+function drawEnergonCubes(ctx, overlayPlacements, pieces, bounds, tileSize, margin) {
+  ctx.save();
+  for (const placement of overlayPlacements || []) {
+    if (!pieces[placement.pieceId]?.cube) continue;
+    const px = margin + (placement.x - bounds.minX) * tileSize;
+    const py = margin + (placement.y - bounds.minY) * tileSize;
+    const size = tileSize * 0.46;
+    const left = px + (tileSize - size) / 2;
+    const top = py + (tileSize - size) / 2;
+    ctx.fillStyle = "rgba(232, 92, 62, 0.9)";
+    ctx.fillRect(left, top, size, size);
+    ctx.strokeStyle = "#8c1f17";
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(left, top, size, size);
+  }
+  ctx.restore();
+}
+
 function drawStarts(
   ctx,
   starts,
@@ -1248,7 +1288,8 @@ function drawStarts(
   noDockStarts = false,
   hideUnusableStarts = false,
   showPlayableStartMarkers = false,
-  startEnergyDirections = []
+  startEnergyDirections = [],
+  blockedStartsAsCross = false
 ) {
   if (visibleFeatureTypes && !visibleFeatureTypes.has("start")) {
     return;
@@ -1309,7 +1350,11 @@ function drawStarts(
     const startIsUnusable = unusableStartIndices.has(index);
     const devPayToWinStart = hasEnergyCost && hasExplicitStartLabel && !startIsUnusable;
 
-    if (startIsUnusable) {
+    if (startIsUnusable && blockedStartsAsCross) {
+      // Energon courses: the red square marks an Energon cube, so a blocked
+      // start is a red X (it still takes a cube at setup).
+      drawBlockedStartCross(ctx, badgeLeft, badgeTop, badgeSize);
+    } else if (startIsUnusable) {
       // Unusable/pruned starts stay red squares in every view.
       ctx.fillStyle = "rgba(232, 92, 62, 0.9)";
       ctx.fillRect(badgeLeft, badgeTop, badgeSize, badgeSize);
@@ -1865,6 +1910,7 @@ export function render(canvas, pieces, imageMap = {}, options = {}) {
   }
   drawGrid(ctx, bounds, tileSize, margin);
   drawFeatures(ctx, tileMap, bounds, tileSize, margin, showBoardLabels, showWalls, visibleFeatureTypes, showFeatureIcons);
+  drawEnergonCubes(ctx, overlayPlacements, pieces, bounds, tileSize, margin);
   drawStarts(
     ctx,
     starts,
@@ -1885,7 +1931,8 @@ export function render(canvas, pieces, imageMap = {}, options = {}) {
     noDockStarts,
     hideUnusableStarts,
     showPlayableStartMarkers,
-    startEnergyDirections
+    startEnergyDirections,
+    overlayPlacements.some((placement) => pieces[placement.pieceId]?.cube)
   );
   drawRebootTokens(ctx, options.rebootTokens || [], bounds, tileSize, margin);
   drawVirtualBotEntry(ctx, options.virtualBotEntry || null, bounds, tileSize, margin, showStartFacing);

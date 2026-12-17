@@ -251,13 +251,15 @@ export function pruneIrrelevantOverlayPlacements(overlayPlacements, pieceMap, se
   const routeTileKeys = collectTrackedRouteTileKeys(sequence, usableStarts);
   const hazardousFlags = Boolean(options.hazardousFlags);
   const initiallyKept = overlayPlacements.filter((placement) => (
+    // Energon cubes stay: a cube costs no setup effort, and Must keeps its floor.
+    pieceMap[placement.pieceId]?.cube || (
     (
       hazardousFlags ||
       !overlaySitsUnderCheckpoint(placement, pieceMap, checkpoints) ||
       overlayHasCheckpointActiveFeatures(placement, pieceMap, checkpoints, options)
     ) &&
     overlayTouchesTrackedPlay(placement, pieceMap, routeTileKeys, checkpoints, 2)
-  ));
+  )));
   const kept = keepLaserAnchors(
     keepSpaceBridgeColourGroups(initiallyKept, overlayPlacements, pieceMap),
     overlayPlacements,

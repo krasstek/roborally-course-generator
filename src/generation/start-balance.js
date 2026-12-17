@@ -160,6 +160,12 @@ export function* iterateStartBalancingPasses(firstLeg, tileMap, playerCount, ana
 
     while (removedThisPass < pruneBatchSize) {
       if (batchActiveStarts.length <= Math.max(1, playerCount || 1)) break;
+      // Each blocked start takes an Energy cube at setup (user 2026-12-17):
+      // never block more starts than the selected sets have cubes.
+      if (
+        Number.isFinite(options.maxBlockedStarts) &&
+        (baseFirstLeg.starts?.length ?? 0) - batchActiveStarts.length >= options.maxBlockedStarts
+      ) break;
       const removal = chooser({
         baseFirstLeg,
         currentFirstLeg,
@@ -1146,7 +1152,8 @@ export function adjustStartOutliersForCourseLength(firstLeg, totalLength, tileMa
       {
         initialExcludedIndices: [...initialExcludedIndices],
         maxPasses: maximumNormalPasses,
-        pruneBatchSize: options.normalPruneBatchSize ?? getNormalStartPruneBatchSize
+        pruneBatchSize: options.normalPruneBatchSize ?? getNormalStartPruneBatchSize,
+        maxBlockedStarts: options.maxBlockedStarts
       },
       options.cooperativeStartBalanceBoundary
     )
@@ -1163,7 +1170,8 @@ export function adjustStartOutliersForCourseLength(firstLeg, totalLength, tileMa
       {
         initialExcludedIndices: [...initialExcludedIndices],
         maxPasses: maximumNormalPasses,
-        pruneBatchSize: options.normalPruneBatchSize ?? getNormalStartPruneBatchSize
+        pruneBatchSize: options.normalPruneBatchSize ?? getNormalStartPruneBatchSize,
+        maxBlockedStarts: options.maxBlockedStarts
       }
     );
 
