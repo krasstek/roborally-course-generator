@@ -1061,7 +1061,7 @@ export function updateRulesNote(scenario) {
   }
 
   for (const entry of [...SQUARE_SWAP_IMPACT, ...RAMP_RULE_IMPACT]) {
-    if (scenario[entry.id]) {
+    if (scenario[entry.id] && entry.id !== "energon") {
       const variant = getVariantDefinition(entry.id);
       const pairText = entry.id === "openRoad" ? getOpenRoadPairText(scenario) : "";
       notes.push(`${variant?.label ?? entry.id}: ${variant?.description ?? ""}${pairText}`);
@@ -1156,6 +1156,15 @@ export function updateRulesNote(scenario) {
     ));
   }
 
+  // The rule itself is in the Transformers rulebook; the note says only where
+  // the cubes go (user 2026-12-17).
+  if (scenario.energon) {
+    notes.push(appendRuleReference(
+      "Energon: during setup, put an Energy cube on each orange square.",
+      { edition: "Robo Rally: Transformers", page: 15 }
+    ));
+  }
+
   if (scenario.driftDeck) {
     notes.push(appendRuleReference(
       "Drift Deck: use the 22 planning cards from Robo Rally: Transformers instead of the program cards.",
@@ -1244,6 +1253,17 @@ export function describeAllowedVariants(preferences = {}) {
 export function updateLegend(scenario) {
   const rebootTokenEl = document.getElementById("legend-reboot-token");
   const payToWinStartEl = document.getElementById("legend-pay-to-win-start");
+  const prohibitedStartEl = document.getElementById("legend-prohibited-start");
+  const energonEl = document.getElementById("legend-energon");
+  // Energon courses: the orange square is a cube, blocked starts an orange X.
+  const hasEnergonCubes = (scenario?.overlayPlacements || scenario?.placements || [])
+    .some((placement) => scenario?.pieceMap?.[placement.pieceId]?.cube);
+  if (prohibitedStartEl) {
+    prohibitedStartEl.textContent = hasEnergonCubes
+      ? "Orange X: prohibited starting space"
+      : "Orange square: prohibited starting space";
+  }
+  energonEl?.classList.toggle("hidden", !hasEnergonCubes);
   if (rebootTokenEl) {
     rebootTokenEl.textContent = "Green marker: reboot token";
   }

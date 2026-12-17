@@ -720,7 +720,7 @@ const VARIANT_DEFINITION_ROWS = [
     category: VARIANT_CATEGORIES.factoryFloor,
     controlId: "variant-energon",
     defaultState: "off",
-    description: "During setup, put an Energy cube on each Energon square (the red squares on the map). A robot that enters an Energon square, passing through included, takes its cube (+1 Energy); after that the square is empty.",
+    description: "During setup, put an Energy cube on each Energon square (the orange squares on the map). A robot that enters an Energon square, passing through included, takes its cube (+1 Energy); after that the square is empty.",
     cost: VARIANT_COMPLEXITY.energon,
     complexityRationale: "Setup places cubes on the course; the cubes on the board show what is left.",
     incompatibleWith: ["cheapBatteries"],

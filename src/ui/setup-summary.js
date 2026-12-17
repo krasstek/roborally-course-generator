@@ -242,7 +242,7 @@ export function updateSetupSummary(scenario) {
       .map((placement) => placement.pieceId),
     scenario.pieceMap
   );
-  // Energon cubes are not tokens: one Energy cube on each red square.
+  // Energon cubes are not tokens: one Energy cube on each orange square.
   const energonCount = (scenario.overlayPlacements || [])
     .filter((placement) => scenario.pieceMap[placement.pieceId]?.cube).length;
   boardsEl.textContent = boardLabels.join("; ");
@@ -263,7 +263,7 @@ export function updateSetupSummary(scenario) {
   if (energonRowEl && energonEl) {
     energonRowEl.classList.toggle("hidden", !energonCount);
     energonEl.textContent = energonCount
-      ? `${energonCount}, one Energy cube on each red square`
+      ? `${energonCount}, one Energy cube on each orange square`
       : "";
   }
   const visibleCheckpointCount = scenario.virtualBots
