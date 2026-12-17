@@ -474,6 +474,13 @@ export function appendRuleReference(text, referenceOptions = {}) {
   return `${base} (${reference}).`;
 }
 
+// A rule players can look up in a current rulebook: its name and where to find
+// it, nothing more (user 2026-12-17). Extra sentences (how it meets other rules
+// or this course's elements) come after the reference.
+export function formatRulebookRule(name, referenceOptions, extraText = "") {
+  return `${name} (${formatRuleReference(referenceOptions)}).${extraText}`;
+}
+
 export function getActFastRuleText(mode) {
   switch (mode) {
     case "countdown_3m":
@@ -588,6 +595,17 @@ export function capitalizeRuleNoteBody(text) {
 export function splitRuleNoteEntry(text) {
   const trimmed = String(text ?? "").trim();
   const colonIndex = trimmed.indexOf(":");
+  // A rulebook rule by name only ("SPAM Filter (2023 rulebook: …)."): the name
+  // is the label and the reference follows it without a colon.
+  const parenIndex = trimmed.indexOf(" (");
+  if (
+    parenIndex > 0 &&
+    (colonIndex < 0 || parenIndex < colonIndex) &&
+    trimmed.slice(0, parenIndex).trim().split(/\s+/).length <= 4 &&
+    /^\([^()]*(rulebook|editions)[^()]*\)\./.test(trimmed.slice(parenIndex + 1))
+  ) {
+    return { label: trimmed.slice(0, parenIndex).trim(), body: trimmed.slice(parenIndex + 1).trim(), nameOnly: true };
+  }
   if (colonIndex <= 0) {
     return { label: "", body: capitalizeRuleNoteBody(trimmed) };
   }
@@ -605,13 +623,13 @@ export function appendRuleNoteHeading(noteEl, text) {
 }
 
 export function appendRuleNoteEntry(noteEl, text) {
-  const { label, body } = splitRuleNoteEntry(text);
+  const { label, body, nameOnly } = splitRuleNoteEntry(text);
   const entryEl = document.createElement("span");
   entryEl.className = "rules-note-entry";
   if (label) {
     const labelEl = document.createElement("strong");
     labelEl.className = "rules-note-rule-name";
-    labelEl.textContent = `${label}:`;
+    labelEl.textContent = nameOnly ? label : `${label}:`;
     entryEl.appendChild(labelEl);
     if (body) entryEl.appendChild(document.createTextNode(` ${body}`));
   } else {
@@ -743,9 +761,10 @@ export function updateRulesNote(scenario) {
       countFeatureTypeInTileMap(scenario.goalTileMap, "battery") > 0
       ? " A battery whose cube has been taken still archives."
       : "";
-    notes.push(appendRuleReference(
-      `Dynamic Archiving: do not use reboot tokens. A robot archives when it ends a register on a checkpoint or battery space${scenario.batteryPitStops ? " (batteries working as pit stops included)" : ""}.${nonArchiveText}${emptyBatteryText}`,
-      { page: 32 }
+    notes.push(formatRulebookRule(
+      "Dynamic Archiving",
+      { page: 32 },
+      `${scenario.batteryPitStops ? " Batteries working as pit stops are archive spaces too." : ""}${nonArchiveText}${emptyBatteryText}`
     ));
   }
 
@@ -970,17 +989,11 @@ export function updateRulesNote(scenario) {
   }
 
   if (scenario.lessDeadlyGame) {
-    notes.push(appendRuleReference(
-      "Walled In: board edges act as walls.",
-      { section: "A Less Deadly Game", page: 32 }
-    ));
+    notes.push(formatRulebookRule("Walled In", { section: "A Less Deadly Game", page: 32 }));
   }
 
   if (scenario.lessSpammyGame) {
-    notes.push(appendRuleReference(
-      "SPAM Filter: at the end of the programming phase, discard all SPAM cards from your hand to your discard pile.",
-      { section: "A Less SPAM-Y Game", page: 32 }
-    ));
+    notes.push(formatRulebookRule("SPAM Filter", { section: "A Less SPAM-Y Game", page: 32 }));
   }
 
   if (scenario.criticalSpam) {
@@ -1005,10 +1018,7 @@ export function updateRulesNote(scenario) {
   }
 
   if (scenario.moreDeadlyGame) {
-    notes.push(appendRuleReference(
-      "Hard Reboot: rebooting deals 3 damage instead of 2.",
-      { section: "A More Deadly Game", page: 28 }
-    ));
+    notes.push(formatRulebookRule("Hard Reboot", { section: "A More Deadly Game", page: 28 }));
   }
 
   if (scenario.cuttingFloor) {
@@ -1064,7 +1074,11 @@ export function updateRulesNote(scenario) {
     if (scenario[entry.id] && entry.id !== "energon") {
       const variant = getVariantDefinition(entry.id);
       const pairText = entry.id === "openRoad" ? getOpenRoadPairText(scenario) : "";
-      notes.push(`${variant?.label ?? entry.id}: ${variant?.description ?? ""}${pairText}`);
+      const text = `${variant?.label ?? entry.id}: ${variant?.description ?? ""}`;
+      // Open Road: how roads work with non-Transformers boards (user 2026-12-17).
+      notes.push(`${entry.id === "openRoad"
+        ? appendRuleReference(text, { edition: "Robo Rally: Transformers", page: 30, relation: "patterned" })
+        : text}${pairText}`);
     }
   }
 
@@ -1150,10 +1164,7 @@ export function updateRulesNote(scenario) {
   }
 
   if (scenario.lessForeshadowing) {
-    notes.push(appendRuleReference(
-      "Less Foreshadowing: at the end of each round, shuffle your programming deck, discard pile, and non-damage cards in hand together to form a new programming deck.",
-      { page: 32 }
-    ));
+    notes.push(formatRulebookRule("Less Foreshadowing", { page: 32 }));
   }
 
   // The rule itself is in the Transformers rulebook; the note says only where
@@ -1167,8 +1178,8 @@ export function updateRulesNote(scenario) {
 
   if (scenario.driftDeck) {
     notes.push(appendRuleReference(
-      "Drift Deck: use the 22 planning cards from Robo Rally: Transformers instead of the program cards.",
-      { source: "Robo Rally: Transformers", relation: "direct" }
+      "Drift Deck: use the Transformers planning cards instead of the program cards.",
+      { edition: "Robo Rally: Transformers", page: 9 }
     ));
   }
 
