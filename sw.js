@@ -1,4 +1,4 @@
-const APP_VERSION = "20261216113209";
+const APP_VERSION = "20261217131648";
 const STATIC_CACHE = `roborally-static-${APP_VERSION}`;
 const RUNTIME_CACHE = `roborally-runtime-${APP_VERSION}`;
 
@@ -152,6 +152,7 @@ const VERSIONED_ASSETS = [
   "./data/doubles.json",
   "./data/downtown-delta.json",
   "./data/energize.json",
+  "./data/energon.json",
   "./data/falling.json",
   "./data/fireball-factory.json",
   "./data/flood-zone.json",
