@@ -433,6 +433,10 @@ export function getVariantImpactSummary(scenario) {
   return parts.join(" ");
 }
 
+// One format for every rule source (user 2026-12-17): a rule taken as written
+// cites its source ("2023 rulebook, A Less SPAM-Y Game, p. 32", "Transformers
+// rulebook, p. 15", "From previous Robo Rally editions"); a rule this app
+// changed or adapted says "Based on …". Parts are joined by commas.
 export function formatRuleReference({
   source = "rulebook",
   edition = 2023,
@@ -441,29 +445,27 @@ export function formatRuleReference({
   relation = "direct",
   qualifier = null
 } = {}) {
-  let sourceText = "";
-
+  const parts = [];
   if (source === "rulebook") {
-    const editionText = edition == null || String(edition).trim() === ""
-      ? ""
-      : `${edition} `;
-    sourceText = `${editionText}rulebook`;
-    if (section) sourceText += `: ${section}`;
-    if (page !== null && page !== undefined && page !== "") {
-      sourceText += `${section ? "," : ""} p. ${page}`;
-    }
+    const editionText = edition == null || String(edition).trim() === "" ? "" : `${edition} `;
+    parts.push(`${editionText}rulebook`);
+    if (section) parts.push(section);
+    if (page !== null && page !== undefined && page !== "") parts.push(`p. ${page}`);
   } else if (source === "previous-editions") {
-    sourceText = "previous Robo Rally editions";
+    parts.push("previous Robo Rally editions");
   } else {
-    sourceText = String(source ?? "").trim();
+    const text = String(source ?? "").trim();
+    if (text) parts.push(text);
   }
-
-  if (!sourceText) return "";
+  if (!parts.length) return "";
+  let sourceText = parts.join(", ");
   if (qualifier) sourceText += `; ${qualifier}`;
 
-  if (relation === "altered") return `Altered from ${sourceText}`;
-  if (relation === "patterned") return `Patterned after ${sourceText}`;
-  return sourceText.charAt(0).toUpperCase() + sourceText.slice(1);
+  const adapted = relation === "altered" || relation === "patterned";
+  if (source === "rulebook") {
+    return adapted ? `Based on the ${sourceText}` : sourceText.charAt(0).toUpperCase() + sourceText.slice(1);
+  }
+  return adapted ? `Based on ${sourceText}` : `From ${sourceText}`;
 }
 
 export function appendRuleReference(text, referenceOptions = {}) {
@@ -837,7 +839,7 @@ export function updateRulesNote(scenario) {
   if (scenario.recoveryRule === "instant_reboot") {
     notes.push(appendRuleReference(
       `Instant Reboot: ${getVariantDefinition("instantReboot").description}`,
-      { edition: "Robo Rally: Transformers", section: "Going Off the Board", page: 22, relation: "patterned" }
+      { edition: "Transformers", section: "Going Off the Board", page: 22, relation: "patterned" }
     ));
   }
 
@@ -968,7 +970,7 @@ export function updateRulesNote(scenario) {
         (subsidyPricing.lateUnavailableCount ?? 0) > 0
       );
       const dashText = hasUnavailableSelectors
-        ? " A dash in either position means that starting space cannot be sufficiently compensated for that selector group; a fully unavailable space uses the prohibited-start marker instead of a subsidy."
+        ? " A dash in either position means that starting space is not available to those players; a space no one may take shows the prohibited-start marker instead."
         : "";
       notes.push(
         `Subsidized Starts: light-blue starting spaces show extra starting Energy granted for choosing that space. Add the shown amount to the normal ${baseStartingEnergy} starting Energy. ${latePlayerText} ${singleLatePlayer ? "uses" : "use"} the second value after the slash; earlier players use the first subsidy.${dashText} Resolve starting-space selection and subsidies before dealing or revealing any starting upgrade cards.`
@@ -994,7 +996,7 @@ export function updateRulesNote(scenario) {
         (payToWinPricing.lateUnavailableCount ?? 0) > 0
       );
       const dashText = hasUnavailableSelectors
-        ? " A dash in either position means that starting space is unavailable to that selector group; a fully unavailable space uses the prohibited-start marker instead of a price."
+        ? " A dash in either position means that starting space is not available to those players; a space no one may take shows the prohibited-start marker instead."
         : "";
       notes.push(
         `Pay to Win: green starting spaces show starting Energy costs (−n). Pay the shown cost from your ${baseStartingEnergy} starting Energy when choosing a starting space. ${latePlayerText} ${singleLatePlayer ? "uses" : "use"} the second value after the slash; earlier players use the first cost.${dashText} Resolve Pay to Win starting-space selection before dealing or revealing any starting upgrade cards.`
@@ -1102,7 +1104,7 @@ export function updateRulesNote(scenario) {
         : `${variant?.label ?? entry.id}: ${variant?.description ?? ""}`;
       // Open Road: how roads work with non-Transformers boards (user 2026-12-17).
       notes.push(`${entry.id === "openRoad"
-        ? appendRuleReference(text, { edition: "Robo Rally: Transformers", page: 30, relation: "patterned" })
+        ? appendRuleReference(text, { edition: "Transformers", page: 30, relation: "patterned" })
         : text}${pairText}`);
     }
   }
@@ -1155,7 +1157,7 @@ export function updateRulesNote(scenario) {
 
   if (scenario.classicSharedDeck) {
     notes.push(appendRuleReference(
-      "Shared Deck: use one shared programming deck. Damage SPAM goes directly into the affected player's hand.",
+      "Shared Deck: use one shared programming deck. Damage SPAM gained by a player goes directly into that player's next hand.",
       { source: "previous-editions", relation: "altered" }
     ));
   }
@@ -1187,14 +1189,14 @@ export function updateRulesNote(scenario) {
   if (scenario.energon) {
     notes.push(appendRuleReference(
       "Energon: during setup, put an Energy cube on each orange square.",
-      { edition: "Robo Rally: Transformers", page: 15 }
+      { edition: "Transformers", page: 15 }
     ));
   }
 
   if (scenario.driftDeck) {
     notes.push(appendRuleReference(
       "Drift Deck: use the Transformers planning cards instead of the program cards.",
-      { edition: "Robo Rally: Transformers", page: 9 }
+      { edition: "Transformers", page: 9 }
     ));
   }
 
