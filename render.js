@@ -1248,7 +1248,7 @@ function drawBlockedStartCross(ctx, left, top, size) {
   ctx.restore();
 }
 
-// Energon squares (one Energy cube each at setup): the red square that marks
+// Energon squares (one Energy cube each at setup): the orange square that marks
 // a cube on the table.
 function drawEnergonCubes(ctx, overlayPlacements, pieces, bounds, tileSize, margin) {
   ctx.save();
@@ -1351,8 +1351,8 @@ function drawStarts(
     const devPayToWinStart = hasEnergyCost && hasExplicitStartLabel && !startIsUnusable;
 
     if (startIsUnusable && blockedStartsAsCross) {
-      // Energon courses: the red square marks an Energon cube, so a blocked
-      // start is a red X (it still takes a cube at setup).
+      // Energon courses: the orange square marks an Energon cube, so a blocked
+      // start is an orange X (it still takes a cube at setup).
       drawBlockedStartCross(ctx, badgeLeft, badgeTop, badgeSize);
     } else if (startIsUnusable) {
       // Unusable/pruned starts stay red squares in every view.

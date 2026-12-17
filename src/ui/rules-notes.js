@@ -433,6 +433,10 @@ export function getVariantImpactSummary(scenario) {
   return parts.join(" ");
 }
 
+// One format for every rule source (user 2026-12-17): a rule taken as written
+// cites its source ("2023 rulebook, A Less SPAM-Y Game, p. 32", "Transformers
+// rulebook, p. 15", "From previous Robo Rally editions"); a rule this app
+// changed or adapted says "Based on …". Parts are joined by commas.
 export function formatRuleReference({
   source = "rulebook",
   edition = 2023,
@@ -441,29 +445,27 @@ export function formatRuleReference({
   relation = "direct",
   qualifier = null
 } = {}) {
-  let sourceText = "";
-
+  const parts = [];
   if (source === "rulebook") {
-    const editionText = edition == null || String(edition).trim() === ""
-      ? ""
-      : `${edition} `;
-    sourceText = `${editionText}rulebook`;
-    if (section) sourceText += `: ${section}`;
-    if (page !== null && page !== undefined && page !== "") {
-      sourceText += `${section ? "," : ""} p. ${page}`;
-    }
+    const editionText = edition == null || String(edition).trim() === "" ? "" : `${edition} `;
+    parts.push(`${editionText}rulebook`);
+    if (section) parts.push(section);
+    if (page !== null && page !== undefined && page !== "") parts.push(`p. ${page}`);
   } else if (source === "previous-editions") {
-    sourceText = "previous Robo Rally editions";
+    parts.push("previous Robo Rally editions");
   } else {
-    sourceText = String(source ?? "").trim();
+    const text = String(source ?? "").trim();
+    if (text) parts.push(text);
   }
-
-  if (!sourceText) return "";
+  if (!parts.length) return "";
+  let sourceText = parts.join(", ");
   if (qualifier) sourceText += `; ${qualifier}`;
 
-  if (relation === "altered") return `Altered from ${sourceText}`;
-  if (relation === "patterned") return `Patterned after ${sourceText}`;
-  return sourceText.charAt(0).toUpperCase() + sourceText.slice(1);
+  const adapted = relation === "altered" || relation === "patterned";
+  if (source === "rulebook") {
+    return adapted ? `Based on the ${sourceText}` : sourceText.charAt(0).toUpperCase() + sourceText.slice(1);
+  }
+  return adapted ? `Based on ${sourceText}` : `From ${sourceText}`;
 }
 
 export function appendRuleReference(text, referenceOptions = {}) {
@@ -472,6 +474,33 @@ export function appendRuleReference(text, referenceOptions = {}) {
   if (!trimmed || !reference) return trimmed;
   const base = trimmed.endsWith(".") ? trimmed.slice(0, -1) : trimmed;
   return `${base} (${reference}).`;
+}
+
+// A rule players can look up in a current rulebook: its name and where to find
+// it, nothing more (user 2026-12-17). Extra sentences (how it meets other rules
+// or this course's elements) come after the reference.
+export function formatRulebookRule(name, referenceOptions, extraText = "") {
+  return `${name} (${formatRuleReference(referenceOptions)}).${extraText}`;
+}
+
+function getVirtualBotsRuleText(entryName, entryFacing) {
+  return appendRuleReference(
+    `Virtual Bots: no docking bay is used. Place every player's Archive Token on the ${entryName} (white circle)${entryFacing ? ` facing ${entryFacing}` : ""}; these are the Virtual Bots. They move and are affected by board elements normally, but do not interact with robots or other Virtual Bots: no pushing or blocking, and robot weapons neither hit them nor are fired by them. At the end of each turn, a Virtual Bot alone on its space is replaced by that player's robot, which then follows the normal rules.`,
+    { source: "previous-editions", relation: "patterned" }
+  );
+}
+
+// Perils of the Warp names only the warp elements on this course.
+function getPerilsOfTheWarpText(scenario) {
+  const map = scenario.goalTileMap;
+  const ways = [
+    ["portal", "goes through a portal"],
+    ["teleporter", "is moved by a teleporter"],
+    ["spaceBridge", "crosses a space bridge"]
+  ].filter(([type]) => countFeatureTypeInTileMap(map, type) > 0).map(([, text]) => text);
+  if (!ways.length) return `Perils of the Warp: ${getVariantDefinition("perilsOfTheWarp")?.description ?? ""}`;
+  const list = ways.length === 1 ? ways[0] : `${ways.slice(0, -1).join(", ")} or ${ways.at(-1)}`;
+  return `Perils of the Warp: every time a robot ${list}, it takes 1 damage.`;
 }
 
 export function getActFastRuleText(mode) {
@@ -588,6 +617,17 @@ export function capitalizeRuleNoteBody(text) {
 export function splitRuleNoteEntry(text) {
   const trimmed = String(text ?? "").trim();
   const colonIndex = trimmed.indexOf(":");
+  // A rulebook rule by name only ("SPAM Filter (2023 rulebook: …)."): the name
+  // is the label and the reference follows it without a colon.
+  const parenIndex = trimmed.indexOf(" (");
+  if (
+    parenIndex > 0 &&
+    (colonIndex < 0 || parenIndex < colonIndex) &&
+    trimmed.slice(0, parenIndex).trim().split(/\s+/).length <= 4 &&
+    /^\([^()]*(rulebook|editions)[^()]*\)\./.test(trimmed.slice(parenIndex + 1))
+  ) {
+    return { label: trimmed.slice(0, parenIndex).trim(), body: trimmed.slice(parenIndex + 1).trim(), nameOnly: true };
+  }
   if (colonIndex <= 0) {
     return { label: "", body: capitalizeRuleNoteBody(trimmed) };
   }
@@ -605,13 +645,13 @@ export function appendRuleNoteHeading(noteEl, text) {
 }
 
 export function appendRuleNoteEntry(noteEl, text) {
-  const { label, body } = splitRuleNoteEntry(text);
+  const { label, body, nameOnly } = splitRuleNoteEntry(text);
   const entryEl = document.createElement("span");
   entryEl.className = "rules-note-entry";
   if (label) {
     const labelEl = document.createElement("strong");
     labelEl.className = "rules-note-rule-name";
-    labelEl.textContent = `${label}:`;
+    labelEl.textContent = nameOnly ? label : `${label}:`;
     entryEl.appendChild(labelEl);
     if (body) entryEl.appendChild(document.createTextNode(` ${body}`));
   } else {
@@ -743,9 +783,10 @@ export function updateRulesNote(scenario) {
       countFeatureTypeInTileMap(scenario.goalTileMap, "battery") > 0
       ? " A battery whose cube has been taken still archives."
       : "";
-    notes.push(appendRuleReference(
-      `Dynamic Archiving: do not use reboot tokens. A robot archives when it ends a register on a checkpoint or battery space${scenario.batteryPitStops ? " (batteries working as pit stops included)" : ""}.${nonArchiveText}${emptyBatteryText}`,
-      { page: 32 }
+    notes.push(formatRulebookRule(
+      "Dynamic Archiving",
+      { page: 32 },
+      `${scenario.batteryPitStops ? " Batteries working as pit stops are archive spaces too." : ""}${nonArchiveText}${emptyBatteryText}`
     ));
   }
 
@@ -761,7 +802,7 @@ export function updateRulesNote(scenario) {
   if (scenario.recoveryRule === "reboot_tokens" && hasOverlayBoards) {
     notes.push(overlayOwnTokens
       ? "Overlay boards: each overlay board has its own reboot token. A robot destroyed on an overlay board reboots there."
-      : "Overlay boards: a robot destroyed on an overlay board reboots at the reboot token of the board underneath.");
+      : "Overlay boards: a robot destroyed on an overlay board reboots at the reboot token of the board under the square where it was destroyed.");
   }
 
   // A board where nothing can destroy a robot gets no reboot token; say so, or
@@ -796,7 +837,10 @@ export function updateRulesNote(scenario) {
   }
 
   if (scenario.recoveryRule === "instant_reboot") {
-    notes.push(`Instant Reboot: ${getVariantDefinition("instantReboot").description}`);
+    notes.push(appendRuleReference(
+      `Instant Reboot: ${getVariantDefinition("instantReboot").description}`,
+      { edition: "Transformers", section: "Going Off the Board", page: 22, relation: "patterned" }
+    ));
   }
 
   const actFastRuleText = getActFastRuleText(scenario.actFastMode);
@@ -820,7 +864,7 @@ export function updateRulesNote(scenario) {
 
   if (scenario.repairStations) {
     notes.push(appendRuleReference(
-      "Repair Stations: at the end of the fifth register, a robot on a checkpoint may remove one Damage card from its deck, discard pile, hand, or registers and place it in the damage discard pile.",
+      `Repair Stations: at the end of register 5, a robot on a checkpoint may move one Damage card from its deck, discard pile, hand or registers to the damage discard pile.${scenario.virtualBots ? " The Virtual Bots' shared starting space is not a repair station." : ""}`,
       { source: "previous-editions", relation: "patterned" }
     ));
   }
@@ -926,7 +970,7 @@ export function updateRulesNote(scenario) {
         (subsidyPricing.lateUnavailableCount ?? 0) > 0
       );
       const dashText = hasUnavailableSelectors
-        ? " A dash in either position means that starting space cannot be sufficiently compensated for that selector group; a fully unavailable space uses the prohibited-start marker instead of a subsidy."
+        ? " A dash in either position means that starting space is not available to those players; a space no one may take shows the prohibited-start marker instead."
         : "";
       notes.push(
         `Subsidized Starts: light-blue starting spaces show extra starting Energy granted for choosing that space. Add the shown amount to the normal ${baseStartingEnergy} starting Energy. ${latePlayerText} ${singleLatePlayer ? "uses" : "use"} the second value after the slash; earlier players use the first subsidy.${dashText} Resolve starting-space selection and subsidies before dealing or revealing any starting upgrade cards.`
@@ -952,7 +996,7 @@ export function updateRulesNote(scenario) {
         (payToWinPricing.lateUnavailableCount ?? 0) > 0
       );
       const dashText = hasUnavailableSelectors
-        ? " A dash in either position means that starting space is unavailable to that selector group; a fully unavailable space uses the prohibited-start marker instead of a price."
+        ? " A dash in either position means that starting space is not available to those players; a space no one may take shows the prohibited-start marker instead."
         : "";
       notes.push(
         `Pay to Win: green starting spaces show starting Energy costs (−n). Pay the shown cost from your ${baseStartingEnergy} starting Energy when choosing a starting space. ${latePlayerText} ${singleLatePlayer ? "uses" : "use"} the second value after the slash; earlier players use the first cost.${dashText} Resolve Pay to Win starting-space selection before dealing or revealing any starting upgrade cards.`
@@ -970,17 +1014,11 @@ export function updateRulesNote(scenario) {
   }
 
   if (scenario.lessDeadlyGame) {
-    notes.push(appendRuleReference(
-      "Walled In: board edges act as walls.",
-      { section: "A Less Deadly Game", page: 32 }
-    ));
+    notes.push(formatRulebookRule("Walled In", { section: "A Less Deadly Game", page: 32 }));
   }
 
   if (scenario.lessSpammyGame) {
-    notes.push(appendRuleReference(
-      "SPAM Filter: at the end of the programming phase, discard all SPAM cards from your hand to your discard pile.",
-      { section: "A Less SPAM-Y Game", page: 32 }
-    ));
+    notes.push(formatRulebookRule("SPAM Filter", { section: "A Less SPAM-Y Game", page: 32 }));
   }
 
   if (scenario.criticalSpam) {
@@ -999,16 +1037,13 @@ export function updateRulesNote(scenario) {
 
   if (scenario.permanentShutdown) {
     notes.push(appendRuleReference(
-      "Permanent Shutdown: if you have nothing but SPAM in your hand after drawing cards at the beginning of programming phase, your robot is destroyed and you are out of the game. If only one robot is left, that player wins the game!",
+      "Permanent Shutdown: a player who draws a hand of nothing but SPAM has their robot destroyed and is out of the game. If that leaves only one robot, its player wins at once.",
       { source: "previous-editions", relation: "patterned" }
     ));
   }
 
   if (scenario.moreDeadlyGame) {
-    notes.push(appendRuleReference(
-      "Hard Reboot: rebooting deals 3 damage instead of 2.",
-      { section: "A More Deadly Game", page: 28 }
-    ));
+    notes.push(formatRulebookRule("Hard Reboot", { section: "A More Deadly Game", page: 28 }));
   }
 
   if (scenario.cuttingFloor) {
@@ -1061,10 +1096,16 @@ export function updateRulesNote(scenario) {
   }
 
   for (const entry of [...SQUARE_SWAP_IMPACT, ...RAMP_RULE_IMPACT]) {
-    if (scenario[entry.id]) {
+    if (scenario[entry.id] && entry.id !== "energon") {
       const variant = getVariantDefinition(entry.id);
       const pairText = entry.id === "openRoad" ? getOpenRoadPairText(scenario) : "";
-      notes.push(`${variant?.label ?? entry.id}: ${variant?.description ?? ""}${pairText}`);
+      const text = entry.id === "perilsOfTheWarp"
+        ? getPerilsOfTheWarpText(scenario)
+        : `${variant?.label ?? entry.id}: ${variant?.description ?? ""}`;
+      // Open Road: how roads work with non-Transformers boards (user 2026-12-17).
+      notes.push(`${entry.id === "openRoad"
+        ? appendRuleReference(text, { edition: "Transformers", page: 30, relation: "patterned" })
+        : text}${pairText}`);
     }
   }
 
@@ -1083,26 +1124,16 @@ export function updateRulesNote(scenario) {
     const entryName = "shared starting space";
 
     if (scenario.startupSpinUp) {
+      notes.push(getVirtualBotsRuleText(entryName, null));
       notes.push(
         appendRuleReference(
-          `Virtual Bots: No docking bay is used. The ${entryName} is marked with a white circle. Place every player's Archive Token there. These Archive Tokens are the robots' Virtual Bots. Virtual Bots move and are affected by the factory floor normally, including conveyors, pushers, gears, pits, board lasers, and other board elements, but they do not interact with robots or other Virtual Bots: they do not push or block them, and robot weapons cannot affect Virtual Bots or be used by Virtual Bots against other robots. Resolve all five registers of the first turn this way. At the end of each turn, any Virtual Bot that does not share its space with another robot or Virtual Bot is replaced by that player's robot miniature; from then on that robot follows the normal rules. A Virtual Bot sharing a space remains virtual until the end of a later turn when it is alone.`,
-          { source: "previous-editions", relation: "patterned" }
-        )
-      );
-      notes.push(
-        appendRuleReference(
-          `Startup Spin-Up: in priority order, players choose the initial facing of their Virtual Bots freely at the ${entryName}.`,
+          "Startup Spin-Up: in priority order, players choose their Virtual Bot's facing.",
           { source: "previous-editions", relation: "patterned" }
         )
       );
     } else {
       const entryFacing = scenario.virtualBotEntry?.dir;
-      notes.push(
-        appendRuleReference(
-          `Virtual Bots: No docking bay is used. The ${entryName} is marked with a white circle. Place every player's Archive Token there${entryFacing ? ` facing ${entryFacing}` : ""}. These Archive Tokens are the robots' Virtual Bots. Virtual Bots move and are affected by the factory floor normally, including conveyors, pushers, gears, pits, board lasers, and other board elements, but they do not interact with robots or other Virtual Bots: they do not push or block them, and robot weapons cannot affect Virtual Bots or be used by Virtual Bots against other robots. Resolve all five registers of the first turn this way. At the end of each turn, any Virtual Bot that does not share its space with another robot or Virtual Bot is replaced by that player's robot miniature; from then on that robot follows the normal rules. A Virtual Bot sharing a space remains virtual until the end of a later turn when it is alone.`,
-          { source: "previous-editions", relation: "patterned" }
-        )
-      );
+      notes.push(getVirtualBotsRuleText(entryName, entryFacing));
     }
   }
 
@@ -1126,7 +1157,7 @@ export function updateRulesNote(scenario) {
 
   if (scenario.classicSharedDeck) {
     notes.push(appendRuleReference(
-      "Shared Deck: use one shared programming deck. Damage SPAM goes directly into the affected player's hand.",
+      "Shared Deck: use one shared programming deck. Damage SPAM gained by a player goes directly into that player's next hand.",
       { source: "previous-editions", relation: "altered" }
     ));
   }
@@ -1150,16 +1181,22 @@ export function updateRulesNote(scenario) {
   }
 
   if (scenario.lessForeshadowing) {
+    notes.push(formatRulebookRule("Less Foreshadowing", { page: 32 }));
+  }
+
+  // The rule itself is in the Transformers rulebook; the note says only where
+  // the cubes go (user 2026-12-17).
+  if (scenario.energon) {
     notes.push(appendRuleReference(
-      "Less Foreshadowing: at the end of each round, shuffle your programming deck, discard pile, and non-damage cards in hand together to form a new programming deck.",
-      { page: 32 }
+      "Energon: during setup, put an Energy cube on each orange square.",
+      { edition: "Transformers", page: 15 }
     ));
   }
 
   if (scenario.driftDeck) {
     notes.push(appendRuleReference(
-      "Drift Deck: use the 22 planning cards from Robo Rally: Transformers instead of the program cards.",
-      { source: "Robo Rally: Transformers", relation: "direct" }
+      "Drift Deck: use the Transformers planning cards instead of the program cards.",
+      { edition: "Transformers", page: 9 }
     ));
   }
 
@@ -1244,6 +1281,17 @@ export function describeAllowedVariants(preferences = {}) {
 export function updateLegend(scenario) {
   const rebootTokenEl = document.getElementById("legend-reboot-token");
   const payToWinStartEl = document.getElementById("legend-pay-to-win-start");
+  const prohibitedStartEl = document.getElementById("legend-prohibited-start");
+  const energonEl = document.getElementById("legend-energon");
+  // Energon courses: the orange square is a cube, blocked starts an orange X.
+  const hasEnergonCubes = (scenario?.overlayPlacements || scenario?.placements || [])
+    .some((placement) => scenario?.pieceMap?.[placement.pieceId]?.cube);
+  if (prohibitedStartEl) {
+    prohibitedStartEl.textContent = hasEnergonCubes
+      ? "Orange X: prohibited starting space"
+      : "Orange square: prohibited starting space";
+  }
+  energonEl?.classList.toggle("hidden", !hasEnergonCubes);
   if (rebootTokenEl) {
     rebootTokenEl.textContent = "Green marker: reboot token";
   }
