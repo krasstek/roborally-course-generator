@@ -1,0 +1,28 @@
+{
+  "id": "energon",
+  "name": "Energon",
+  "kind": "overlay",
+  "width": 1,
+  "height": 1,
+  "mergeMode": "add",
+  "starts": [],
+  "tiles": [
+    {
+      "x": 0,
+      "y": 0,
+      "features": [
+        {
+          "type": "energon"
+        }
+      ]
+    }
+  ],
+  "expansionId": "transformers",
+  "physicalBoardId": "energon",
+  "cubeSupplyBySet": {
+    "roborally": 8,
+    "30th-anniversary": 10,
+    "transformers": 15,
+    "rr-2016": 48
+  }
+}
