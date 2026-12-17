@@ -481,6 +481,26 @@ export function formatRulebookRule(name, referenceOptions, extraText = "") {
   return `${name} (${formatRuleReference(referenceOptions)}).${extraText}`;
 }
 
+function getVirtualBotsRuleText(entryName, entryFacing) {
+  return appendRuleReference(
+    `Virtual Bots: no docking bay is used. Place every player's Archive Token on the ${entryName} (white circle)${entryFacing ? ` facing ${entryFacing}` : ""}; these are the Virtual Bots. They move and are affected by board elements normally, but do not interact with robots or other Virtual Bots: no pushing or blocking, and robot weapons neither hit them nor are fired by them. At the end of each turn, a Virtual Bot alone on its space is replaced by that player's robot, which then follows the normal rules.`,
+    { source: "previous-editions", relation: "patterned" }
+  );
+}
+
+// Perils of the Warp names only the warp elements on this course.
+function getPerilsOfTheWarpText(scenario) {
+  const map = scenario.goalTileMap;
+  const ways = [
+    ["portal", "goes through a portal"],
+    ["teleporter", "is moved by a teleporter"],
+    ["spaceBridge", "crosses a space bridge"]
+  ].filter(([type]) => countFeatureTypeInTileMap(map, type) > 0).map(([, text]) => text);
+  if (!ways.length) return `Perils of the Warp: ${getVariantDefinition("perilsOfTheWarp")?.description ?? ""}`;
+  const list = ways.length === 1 ? ways[0] : `${ways.slice(0, -1).join(", ")} or ${ways.at(-1)}`;
+  return `Perils of the Warp: every time a robot ${list}, it takes 1 damage.`;
+}
+
 export function getActFastRuleText(mode) {
   switch (mode) {
     case "countdown_3m":
@@ -780,7 +800,7 @@ export function updateRulesNote(scenario) {
   if (scenario.recoveryRule === "reboot_tokens" && hasOverlayBoards) {
     notes.push(overlayOwnTokens
       ? "Overlay boards: each overlay board has its own reboot token. A robot destroyed on an overlay board reboots there."
-      : "Overlay boards: a robot destroyed on an overlay board reboots at the reboot token of the board underneath.");
+      : "Overlay boards: a robot destroyed on an overlay board reboots at the reboot token of the board under the square where it was destroyed.");
   }
 
   // A board where nothing can destroy a robot gets no reboot token; say so, or
@@ -839,7 +859,7 @@ export function updateRulesNote(scenario) {
 
   if (scenario.repairStations) {
     notes.push(appendRuleReference(
-      "Repair Stations: at the end of the fifth register, a robot on a checkpoint may remove one Damage card from its deck, discard pile, hand, or registers and place it in the damage discard pile.",
+      `Repair Stations: at the end of register 5, a robot on a checkpoint may move one Damage card from its deck, discard pile, hand or registers to the damage discard pile.${scenario.virtualBots ? " The Virtual Bots' shared starting space is not a repair station." : ""}`,
       { source: "previous-editions", relation: "patterned" }
     ));
   }
@@ -1012,7 +1032,7 @@ export function updateRulesNote(scenario) {
 
   if (scenario.permanentShutdown) {
     notes.push(appendRuleReference(
-      "Permanent Shutdown: if you have nothing but SPAM in your hand after drawing cards at the beginning of programming phase, your robot is destroyed and you are out of the game. If only one robot is left, that player wins the game!",
+      "Permanent Shutdown: a player who draws a hand of nothing but SPAM has their robot destroyed and is out of the game. The last robot left wins.",
       { source: "previous-editions", relation: "patterned" }
     ));
   }
@@ -1074,7 +1094,9 @@ export function updateRulesNote(scenario) {
     if (scenario[entry.id] && entry.id !== "energon") {
       const variant = getVariantDefinition(entry.id);
       const pairText = entry.id === "openRoad" ? getOpenRoadPairText(scenario) : "";
-      const text = `${variant?.label ?? entry.id}: ${variant?.description ?? ""}`;
+      const text = entry.id === "perilsOfTheWarp"
+        ? getPerilsOfTheWarpText(scenario)
+        : `${variant?.label ?? entry.id}: ${variant?.description ?? ""}`;
       // Open Road: how roads work with non-Transformers boards (user 2026-12-17).
       notes.push(`${entry.id === "openRoad"
         ? appendRuleReference(text, { edition: "Robo Rally: Transformers", page: 30, relation: "patterned" })
@@ -1097,26 +1119,16 @@ export function updateRulesNote(scenario) {
     const entryName = "shared starting space";
 
     if (scenario.startupSpinUp) {
+      notes.push(getVirtualBotsRuleText(entryName, null));
       notes.push(
         appendRuleReference(
-          `Virtual Bots: No docking bay is used. The ${entryName} is marked with a white circle. Place every player's Archive Token there. These Archive Tokens are the robots' Virtual Bots. Virtual Bots move and are affected by the factory floor normally, including conveyors, pushers, gears, pits, board lasers, and other board elements, but they do not interact with robots or other Virtual Bots: they do not push or block them, and robot weapons cannot affect Virtual Bots or be used by Virtual Bots against other robots. Resolve all five registers of the first turn this way. At the end of each turn, any Virtual Bot that does not share its space with another robot or Virtual Bot is replaced by that player's robot miniature; from then on that robot follows the normal rules. A Virtual Bot sharing a space remains virtual until the end of a later turn when it is alone.`,
-          { source: "previous-editions", relation: "patterned" }
-        )
-      );
-      notes.push(
-        appendRuleReference(
-          `Startup Spin-Up: in priority order, players choose the initial facing of their Virtual Bots freely at the ${entryName}.`,
+          "Startup Spin-Up: in priority order, players choose their Virtual Bot's facing.",
           { source: "previous-editions", relation: "patterned" }
         )
       );
     } else {
       const entryFacing = scenario.virtualBotEntry?.dir;
-      notes.push(
-        appendRuleReference(
-          `Virtual Bots: No docking bay is used. The ${entryName} is marked with a white circle. Place every player's Archive Token there${entryFacing ? ` facing ${entryFacing}` : ""}. These Archive Tokens are the robots' Virtual Bots. Virtual Bots move and are affected by the factory floor normally, including conveyors, pushers, gears, pits, board lasers, and other board elements, but they do not interact with robots or other Virtual Bots: they do not push or block them, and robot weapons cannot affect Virtual Bots or be used by Virtual Bots against other robots. Resolve all five registers of the first turn this way. At the end of each turn, any Virtual Bot that does not share its space with another robot or Virtual Bot is replaced by that player's robot miniature; from then on that robot follows the normal rules. A Virtual Bot sharing a space remains virtual until the end of a later turn when it is alone.`,
-          { source: "previous-editions", relation: "patterned" }
-        )
-      );
+      notes.push(getVirtualBotsRuleText(entryName, entryFacing));
     }
   }
 

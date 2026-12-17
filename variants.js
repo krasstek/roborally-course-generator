@@ -457,7 +457,7 @@ const VARIANT_DEFINITION_ROWS = [
     {
       id: "coldStorage",
       label: "Cold Storage",
-      description: "All water is frozen into ice, which works like an oil slick (not for Flaming Oil). Currents in water stop; pits in water stay.",
+      description: "All water is frozen into ice, which works like an oil slick. Water currents stop; pits in water stay.",
       featureTypes: ["water"],
       incompatibleWith: ["flamingOil", "radioactiveGunk", "tarSpills"],
       reason: "Requires water in the selected sets.",
@@ -476,7 +476,7 @@ const VARIANT_DEFINITION_ROWS = [
     {
       id: "factoryStoodStill",
       label: "The Day the Factory Stood Still",
-      description: "Conveyor belts do not move. Water and radioactive waste currents still do, and every other board element works as usual.",
+      description: "Conveyor belts do not move. Water and radioactive waste currents still do.",
       featureTypes: ["belt"],
       incompatibleWith: ["movingTargets"],
       reason: "Requires conveyor belts in the selected sets."
@@ -494,7 +494,7 @@ const VARIANT_DEFINITION_ROWS = [
     {
       id: "shallowPits",
       label: "Shallow Pits",
-      description: "Pits do not destroy robots. A robot entering a pit stops there and takes 1 damage; after entering one in registers 1-4 the robot does not move in register 5 (the card is still played), and lasers do not hit a robot in a pit. Falling off the board still reboots.",
+      description: "Pits do not destroy robots: a robot entering a pit stops there and takes 1 damage. After entering one in registers 1-4, the robot does not move in register 5 (its card is still played). Lasers do not hit a robot in a pit. Falling off the board still reboots.",
       featureTypes: ["pit"],
       reason: "Requires pits in the selected sets."
     },
@@ -534,7 +534,7 @@ const VARIANT_DEFINITION_ROWS = [
     {
       id: "tarSpills",
       label: "Tar Spills",
-      description: "Oil slicks are tar. A robot entering tar stops there, whatever moved it. A Move or Back Up started on tar moves 1 square less (Move 1 and Back Up do nothing), as from water.",
+      description: "Oil slicks are tar. A robot entering tar stops there, whatever moved it. A Move or Back Up card started on tar moves 1 square less, as from water.",
       featureTypes: ["oil"],
       incompatibleWith: ["flamingOil"],
       reason: "Requires oil slicks in the selected sets."
@@ -594,7 +594,7 @@ const VARIANT_DEFINITION_ROWS = [
     {
       id: "steepRamps",
       label: "Steep Ramps",
-      description: "Climbing a ramp counts as two extra squares of open floor instead of one, so only a Move 3 that starts on the ramp square gets up. Jump ramps are not affected.",
+      description: "Going up a ramp costs two extra squares of movement instead of one: only a Move 3 started on the ramp square gets up. Jump ramps are not affected.",
       featureType: "ramp",
       reason: "Requires ramps in the selected sets.",
       requirement: "Steep Ramps needs at least one selected board with a ramp."
@@ -739,7 +739,7 @@ const VARIANT_DEFINITION_ROWS = [
     category: VARIANT_CATEGORIES.factoryFloor,
     controlId: "variant-open-road",
     defaultState: "off",
-    description: "Every square of plain floor is a road in every direction: a Move or Back Up card started there moves the robot one square further, whatever its facing. Start spaces count, and so do squares with walls, ledges, repulsors, lasers, randomizers, flamethrowers, crushers or pushers; a checkpoint, any other element or a square of a Transformers board does not.",
+    description: "Plain floor is a road in every direction: a Move or Back Up card started there moves the robot one square further, whatever its facing. Plain floor includes start spaces and squares with only walls, ledges, repulsors, lasers, randomizers, flamethrowers, crushers, pushers, mines or Energon; not checkpoints, other elements or Transformers board squares.",
     cost: VARIANT_COMPLEXITY.openRoad,
     complexityRationale: "One persistent rule changes how most of the floor moves robots.",
     mentalEvent: {
@@ -858,7 +858,7 @@ const VARIANT_DEFINITION_ROWS = [
     category: VARIANT_CATEGORIES.robots,
     controlId: "variant-instant-reboot",
     defaultState: "off",
-    description: "A destroyed robot reboots at once on a square next to where it was destroyed (not a pit), facing any direction; a robot that left the board comes back on the square it left from. It takes the reboot damage, discards its card in the next register and goes on with the rest of its program. If every square next to it is a pit, it is placed on one of them and reboots from there next turn.",
+    description: "A destroyed robot reboots at once, facing any direction, on a non-pit square next to where it was destroyed (a robot that left the board: on the square it left from). It takes the reboot damage, discards its next register's card and goes on with its program. If only pits surround it, put it on one; it reboots from there next turn.",
     cost: VARIANT_COMPLEXITY.instantReboot,
     complexityRationale: "Replaces the reboot procedure: a nearby square and facing to pick, and the next card to skip, each time a robot is destroyed.",
     recoveryRuleValue: "instant_reboot",
@@ -900,7 +900,7 @@ const VARIANT_DEFINITION_ROWS = [
     category: VARIANT_CATEGORIES.factoryFloor,
     controlId: "variant-repair-stations",
     defaultState: "off",
-    description: "At the end of register 5, a robot on a checkpoint removes 1 Damage card. The Virtual Bots entry is not a repair station.",
+    description: "At the end of register 5, a robot on a checkpoint removes 1 Damage card.",
     cost: VARIANT_COMPLEXITY.repairStations,
     complexityRationale: "Ordinary checkpoints gain one persistent end-of-turn repair rule.",
     mentalEvent: {
