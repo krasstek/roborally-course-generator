@@ -1059,11 +1059,17 @@ export function updateRulesNote(scenario) {
   }
 
   if (scenario.blankSpam) {
-    notes.push("Blank SPAM: a played SPAM card is blank. Do not replace it with the top card of your deck; your robot does not move in that register, but board elements still act.");
+    notes.push(appendRuleReference(
+      "Blank SPAM: a played SPAM card is blank. Do not replace it with the top card of your deck; your robot does not move in that register, but board elements still act.",
+      { edition: "Transformers", page: 4, relation: "patterned" }
+    ));
   }
 
   if (scenario.extraUpgradeSlot) {
-    notes.push("Extra Upgrade Slot: each robot may have up to 4 permanent upgrades installed instead of 3.");
+    notes.push(appendRuleReference(
+      "Extra Upgrade Slot: each robot may have up to 4 permanent upgrades installed instead of 3.",
+      { edition: "Transformers", page: 4 }
+    ));
   }
 
   if (scenario.stockBots) {
@@ -1072,9 +1078,13 @@ export function updateRulesNote(scenario) {
 
   if (scenario.extraStartingEnergy) {
     const extra = Math.trunc(Number(scenario.extraStartingEnergyLevel));
-    notes.push(extra >= 1 && extra <= 3
-      ? `Extra Starting Energy: each robot starts with ${extra} more Energy than usual.`
-      : "Extra Starting Energy: each robot starts with more Energy than usual.");
+    // Transformers robots start with 5 Energon (setup, p. 3).
+    notes.push(appendRuleReference(
+      extra >= 1 && extra <= 3
+        ? `Extra Starting Energy: each robot starts with ${extra} more Energy than usual.`
+        : "Extra Starting Energy: each robot starts with more Energy than usual.",
+      { edition: "Transformers", page: 3, relation: "patterned" }
+    ));
   }
 
   if (scenario.gyroStabilizers) {
@@ -1092,7 +1102,11 @@ export function updateRulesNote(scenario) {
       roadCorners ? "A robot that refuses a road corner during its own move goes on straight." : "",
       turningBuildings ? "A robot that refuses a building's turn keeps its facing inside the building." : ""
     ].filter(Boolean).join(" ");
-    notes.push(`Gyro Stabilizers: ${getVariantDefinition("gyroStabilizers").description}${extras ? ` ${extras}` : ""}`);
+    // The reference closes the rule's own sentence; the course extras follow.
+    notes.push(`${appendRuleReference(
+      `Gyro Stabilizers: ${getVariantDefinition("gyroStabilizers").description}`,
+      { edition: "Transformers", page: 4, relation: "patterned" }
+    )}${extras ? ` ${extras}` : ""}`);
   }
 
   for (const entry of [...SQUARE_SWAP_IMPACT, ...RAMP_RULE_IMPACT]) {
