@@ -800,6 +800,18 @@ export function getDamageEconomyTurnRandomizerClogLoad(turnRecords = []) {
     : 0), 0);
 }
 
+// What one SPAM in the deck costs per turn, by hand size (RE): measured
+// 2026-12-18 on the golden routes with the real deck cycle (study
+// 2026-12-18-spam-hold): flat in the SPAM count (0-8), 0.10 at hand 9, 0.15
+// at hand 7; other hand sizes on the straight line through them.
+export const DAMAGE_ECONOMY_SPAM_HOLD_COST_BY_HAND = Object.freeze({ 7: 0.15, 9: 0.10 });
+
+export function getDamageEconomySpamHoldCostPerTurn(handSize = 9) {
+  const hand = Number(handSize) || 9;
+  const { 7: at7, 9: at9 } = DAMAGE_ECONOMY_SPAM_HOLD_COST_BY_HAND;
+  return Math.max(0.02, at9 + (at7 - at9) * (9 - hand) / 2);
+}
+
 // Plans one turn's SPAM plays at programming time. Forced plays (too few
 // normal cards) take the most harmless registers first, Randomizer registers
 // before all others; elective plays take the next most harmless registers,
@@ -813,7 +825,9 @@ export function planDamageEconomyTurnSpamRelief(
   spamInHand,
   forcedPlays,
   spamOwned,
-  profile = null
+  profile = null,
+  turnsLeft = 0,
+  chainYield = 1
 ) {
   const registers = (turnRecords || []).map((record, order) => ({
     absoluteAction: record.absoluteAction,
@@ -854,7 +868,13 @@ export function planDamageEconomyTurnSpamRelief(
     }
   }
 
-  const urgency = Math.max(1, Number(spamOwned) || 0);
+  // Hold or play (measured 2026-12-18): an elective SPAM is played where its
+  // clog weight is below what holding it costs for the rest of the race, the
+  // measured cost of one SPAM in the deck per turn times the turns left, times
+  // the SPAM a play removes (chains). Cheapest registers first.
+  const holdCost = getDamageEconomySpamHoldCostPerTurn(profile?.handSize) *
+    Math.max(0, Number(turnsLeft) || 0) *
+    Math.max(1, Number(chainYield) || 1);
   let electiveLeft = Math.max(
     0,
     (Number(spamInHand) || 0) - Math.max(0, Number(forcedPlays) || 0)
@@ -862,13 +882,16 @@ export function planDamageEconomyTurnSpamRelief(
   const electiveByAbsoluteAction = new Map();
   let electiveClogBearing = 0;
   let electiveWeightedLoad = 0;
-  for (const register of ranked) {
+  const byPlayCost = [...ranked].sort((left, right) => (
+    (Number(right.randomizer) - Number(left.randomizer)) ||
+    (left.clogWeight - right.clogWeight) ||
+    (left.order - right.order)
+  ));
+  for (const register of byPlayCost) {
     if (electiveLeft <= 0.0005) break;
     const capacity = capacityByAbsoluteAction.get(register.absoluteAction) ?? 0;
     if (capacity <= 0.0005 || register.opportunity <= 0.0005) continue;
-    const willingness = register.randomizer
-      ? 1
-      : Math.pow(register.opportunity, 1 / urgency);
+    const willingness = register.randomizer || register.clogWeight < holdCost ? 1 : 0;
     const amount = Math.min(capacity, willingness, electiveLeft);
     if (amount <= 0.0005) continue;
     electiveByAbsoluteAction.set(register.absoluteAction, amount);
@@ -1929,7 +1952,13 @@ export function replayDamageEconomyShutdownEquivalentScore({
       spamHandAtProgramming,
       forcedSpamReliefInitiations,
       spamTotalAtProgramming,
-      profile
+      profile,
+      maxRouteTurn - turn,
+      getDamageEconomyExpectedSpamChainYield(
+        programming.baseDeckSize,
+        Math.max(0, state.spamTotal - spamInHandRemaining),
+        profile
+      )
     );
     const electiveClogInitiationProbabilities = [];
     for (const record of turnRecords) {
