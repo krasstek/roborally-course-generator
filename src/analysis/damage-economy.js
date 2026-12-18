@@ -615,8 +615,10 @@ export function getDamageEconomyProgrammingSummary(
     : 0;
   const expectedDamageCardsInHand = Math.max(0, effectiveSpam.heldSpam + expectedSpamDrawn + expectedHaywireAgainstHand);
   const cleanPenaltyScore = 0;
-  const damagedPenaltyScore = REGISTER_TEMPO_COST * getCardTablePerDamageCardInHand(options) * expectedDamageCardsInHand *
-    getProgramCardModelProfile(options).evaluationAdaptabilityFactor;
+  // Charged at the measured cost (user 2026-12-18): the card table already lets
+  // the player pick the best program from the hand, so the "players adapt"
+  // factor that scales clean-card RE does not apply to damage cards again.
+  const damagedPenaltyScore = REGISTER_TEMPO_COST * getCardTablePerDamageCardInHand(options) * expectedDamageCardsInHand;
   const spamSupplyScore = Math.max(0, damagedPenaltyScore - cleanPenaltyScore);
   const rawSpamSupplyRegisterEquivalents = spamSupplyScore / REGISTER_TEMPO_COST;
   const permanentShutdownSpamBurden = Math.max(
