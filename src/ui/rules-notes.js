@@ -1157,7 +1157,7 @@ export function updateRulesNote(scenario) {
 
   if (scenario.classicSharedDeck) {
     notes.push(appendRuleReference(
-      "Shared Deck: use one shared programming deck. Damage SPAM gained by a player goes directly into that player's next hand.",
+      "Shared Deck: use one shared programming deck. Damage SPAM goes straight into the player's hand and takes a place in next turn's hand: they draw that many fewer cards.",
       { source: "previous-editions", relation: "altered" }
     ));
   }

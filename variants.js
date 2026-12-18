@@ -1055,7 +1055,7 @@ const VARIANT_DEFINITION_ROWS = [
     category: VARIANT_CATEGORIES.programming,
     controlId: "variant-classic-shared-deck",
     defaultState: "off",
-    description: "Use one shared programming deck. Damage SPAM gained by a player goes directly into that player's next hand.",
+    description: "Use one shared programming deck. Damage SPAM goes straight into the player's hand and takes a place in next turn's hand: they draw that many fewer cards.",
     cost: VARIANT_COMPLEXITY.classicSharedDeck,
     complexityRationale: "The shared draw/damage procedure is one persistent special rule; it changes card state but requires no separate programming-time reminder.",
     mentalEvent: {
