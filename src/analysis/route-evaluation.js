@@ -41,6 +41,13 @@ import {
 } from "./damage-economy.js";
 import { getRebootExposureSum } from "./movement.js";
 import {
+  getDamageTableDynamicsOptions,
+  getDamageTableTurnRE,
+  getDamageTableTurnSpamRemoved,
+  getDamageTableVariantMultiplier
+} from "./damage-table.js";
+import { DAMAGE_TABLE_DATA } from "./damage-table-data.js";
+import {
   getEnergonContactSquares,
   claimCheapBatteryForTransition,
   getInitialRouteEnergyShadowReserve,
@@ -247,13 +254,18 @@ function getDamageEconomyTransitionRecords(tileMap, route, legs, options) {
 export function summarizeDamageEconomyFoundationForRoute(
   tileMap,
   route,
-  options = {},
+  scenarioOptions = {},
   trafficContext = null
 ) {
   if (!tileMap || !route) return null;
 
+  // Damage is priced by the measured table (damage-table.js): SPAM and Haywires are tracked
+  // with plain-rules bookkeeping and the damage variants come in once, as the multiplier.
+  const options = getDamageTableDynamicsOptions(scenarioOptions);
   const profile = getDamageEconomyVariantProfile(options);
+  const damageTableMultiplier = getDamageTableVariantMultiplier(scenarioOptions, profile.handSize);
   const cacheSignature = [
+    damageTableMultiplier.toFixed(4),
     profile.handSize,
     profile.criticalHaywireCountsAgainstHand ? 1 : 0,
     profile.spamFilter ? 1 : 0,
@@ -417,6 +429,7 @@ export function summarizeDamageEconomyFoundationForRoute(
       options
     );
     const spamTotalAtProgramming = state.spamTotal;
+    const haywireDistributionAtProgramming = [...(state.activeHaywireDistribution || [1])];
     const spamHeldCarry = state.spamHeld;
     const spamCirculatingAtProgramming = Math.max(0, spamTotalAtProgramming - spamHeldCarry);
     const haywireExpectedAtProgramming = programming.expectedHaywireClogs;
@@ -726,6 +739,24 @@ export function summarizeDamageEconomyFoundationForRoute(
     totalElectiveSpamReliefInitiations += turnElectiveReliefInitiations;
     totalRandomizerStarts += turnRandomizerStarts;
     totalRandomizerReliefInitiations += turnRandomizerReliefInitiations;
+    // Measured SPAM removal (damage-table.js): players remove SPAM by plays with chains,
+    // Shutdowns and reboots at the simulated rate for the turn's state. The app's own plays
+    // and reboot disposal count towards it; the rest is removed here. Repair stations and pit
+    // stops (not in the simulation) stay on top.
+    const tableSpamRemoved = getDamageTableTurnSpamRemoved(
+      spamTotalAtProgramming,
+      haywireDistributionAtProgramming,
+      profile.handSize
+    ) ?? 0;
+    const tableExtraSpamRemoved = Math.min(
+      state.spamTotal,
+      Math.max(0, tableSpamRemoved - turnSpamRemoved - turnRebootSpamRemoved)
+    );
+    if (tableExtraSpamRemoved > 0) {
+      state.spamTotal -= tableExtraSpamRemoved;
+      spamInHandRemaining = Math.min(spamInHandRemaining, state.spamTotal);
+      turnSpamRemoved += tableExtraSpamRemoved;
+    }
     totalSpamRemoved += turnSpamRemoved + turnRebootSpamRemoved + turnRepairStationSpamRemoved;
     totalCriticalSpamReturnedToPending += turnCriticalSpamReturnedToPending;
     totalSpamChainExtraRemoved += turnSpamChainExtraRemoved;
@@ -770,9 +801,15 @@ export function summarizeDamageEconomyFoundationForRoute(
       combinedClog.expectedForcedSpamRandomizerOverlap;
     totalRandomizerClogLoad += randomizerClogLoad;
     totalRandomizerForcedSpamOverlap += randomizerForcedSpamOverlap;
-    const turnDamageEconomyRE =
-      programming.spamSupplyRegisterEquivalents +
-      combinedClog.clogRegisterEquivalents;
+    // Measured damage cost of the turn's state, and the measured cost of a planned random
+    // card per Randomizer register. The old supply charge and clog stay as legacy fields.
+    const damageTableRE = getDamageTableTurnRE(
+      spamTotalAtProgramming,
+      haywireDistributionAtProgramming,
+      profile.handSize
+    ) * damageTableMultiplier;
+    const randomizerTableRE = turnRandomizerStarts * DAMAGE_TABLE_DATA.randomCardPlannedRE;
+    const turnDamageEconomyRE = damageTableRE + randomizerTableRE;
     totalRawSpamSupplyRegisterEquivalents +=
       programming.rawSpamSupplyRegisterEquivalents;
     totalPermanentShutdownPressureRegisterEquivalents +=
@@ -781,8 +818,8 @@ export function summarizeDamageEconomyFoundationForRoute(
       maxPermanentShutdownSupplyMultiplier,
       programming.permanentShutdownSupplyMultiplier
     );
-    totalSpamSupplyRegisterEquivalents += programming.spamSupplyRegisterEquivalents;
-    totalClogRegisterEquivalents += combinedClog.clogRegisterEquivalents;
+    totalSpamSupplyRegisterEquivalents += damageTableRE;
+    totalClogRegisterEquivalents += randomizerTableRE;
     totalDamageEconomyRegisterEquivalents += turnDamageEconomyRE;
     maxTurnDamageEconomyRegisterEquivalents = Math.max(
       maxTurnDamageEconomyRegisterEquivalents,
@@ -828,8 +865,14 @@ export function summarizeDamageEconomyFoundationForRoute(
       permanentShutdownPressureRegisterEquivalents: Number(
         programming.permanentShutdownPressureRegisterEquivalents.toFixed(3)
       ),
-      spamSupplyRegisterEquivalents: Number(
+      // Ledger owners: damageCardSupplyRE <- the table's damage cost; clogRE <- Randomizer.
+      spamSupplyRegisterEquivalents: Number(damageTableRE.toFixed(3)),
+      legacySpamSupplyRegisterEquivalents: Number(
         programming.spamSupplyRegisterEquivalents.toFixed(3)
+      ),
+      damageTableMultiplier: Number(damageTableMultiplier.toFixed(4)),
+      haywireDistributionAtProgramming: haywireDistributionAtProgramming.map(
+        (value) => Number((Number(value) || 0).toFixed(4))
       ),
       expectedHaywireClogs: Number(programming.expectedHaywireClogs.toFixed(3)),
       forcedSpamReliefInitiations: Number(forcedSpamReliefInitiations.toFixed(3)),
@@ -857,7 +900,8 @@ export function summarizeDamageEconomyFoundationForRoute(
           probability: Number((Number(entry.probability) || 0).toFixed(6))
         })
       ),
-      clogRegisterEquivalents: Number(combinedClog.clogRegisterEquivalents.toFixed(3)),
+      clogRegisterEquivalents: Number(randomizerTableRE.toFixed(3)),
+      legacyClogRegisterEquivalents: Number(combinedClog.clogRegisterEquivalents.toFixed(3)),
       damageEconomyRegisterEquivalents: Number(turnDamageEconomyRE.toFixed(3)),
       probabilityFourPlusClogs: Number(combinedClog.probabilityFourPlusClogs.toFixed(4)),
       probabilityFivePlusClogs: Number(combinedClog.probabilityFivePlusClogs.toFixed(4)),
@@ -911,7 +955,8 @@ export function summarizeDamageEconomyFoundationForRoute(
     robotLaserDamageByAbsoluteAction,
     robotLaserHitProbabilitiesByAbsoluteAction,
     reliefOpportunityByAbsoluteAction,
-    options
+    options,
+    damageTableMultiplier
   });
   const shutdownTurnScoringByTurn = new Map(
     (shutdownScoring.turnScoring || []).map((entry) => [entry.turn, entry])

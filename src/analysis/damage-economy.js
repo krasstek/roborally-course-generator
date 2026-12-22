@@ -20,6 +20,8 @@ import {
   REGISTER_TEMPO_COST
 } from "./constants.js";
 import { clamp } from "../shared/math.js";
+import { getDamageTableTurnRE } from "./damage-table.js";
+import { DAMAGE_TABLE_DATA } from "./damage-table-data.js";
 import { canMoveBetween, hasFeatureType } from "./movement.js";
 import {
   PROGRAM_EXACT_HAND_SIZE,
@@ -1871,7 +1873,8 @@ export function replayDamageEconomyShutdownEquivalentScore({
   robotLaserDamageByAbsoluteAction,
   robotLaserHitProbabilitiesByAbsoluteAction,
   reliefOpportunityByAbsoluteAction,
-  options = {}
+  options = {},
+  damageTableMultiplier = 1
 }) {
   const profile = getDamageEconomyVariantProfile(options);
   let state = createDamageEconomyState();
@@ -1919,6 +1922,12 @@ export function replayDamageEconomyShutdownEquivalentScore({
       profile.handSize,
       Math.max(0, state.spamHeld + programming.expectedSpamDrawn)
     );
+    // Measured table cost of the turn's state (damage-table.js), as in the route summary.
+    const damageTableTurnRE = getDamageTableTurnRE(
+      state.spamTotal,
+      state.activeHaywireDistribution,
+      profile.handSize
+    ) * damageTableMultiplier;
     let spamInHandRemaining = spamHandAtProgramming;
     const turnRecords = recordsByTurn.get(turn) || [];
     const turnRandomizerStarts = turnRecords.filter(
@@ -2065,7 +2074,7 @@ export function replayDamageEconomyShutdownEquivalentScore({
       getDamageEconomyTurnRandomizerClogLoad(turnRecords)
     );
     const turnDamageEconomyRegisterEquivalents =
-      programming.spamSupplyRegisterEquivalents + combinedClog.clogRegisterEquivalents;
+      damageTableTurnRE + turnRandomizerStarts * DAMAGE_TABLE_DATA.randomCardPlannedRE;
 
     segmentRawRegisterEquivalents += turnDamageEconomyRegisterEquivalents;
     shutdownThreatPeakSegmentRegisterEquivalents = Math.max(
