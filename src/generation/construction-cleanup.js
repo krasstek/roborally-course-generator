@@ -117,7 +117,24 @@ export function placementTouchesTrackedRoute(placement, pieceMap, routeTileKeys)
   ));
 }
 
-export function pruneUnusedDockPlacements(dockPlacements, pieceMap, sequence, usableStarts, checkpoints) {
+// With several docks, the docks that keep no start a player can use (every start
+// on them blocked). 0 for a single dock, No Docks and Virtual Bots.
+export function countDocksWithoutUsableStart({ dockPlacements, activeStarts, blockedStartIndices, pieceMap, noDocks = false, virtualBots = false }) {
+  if (noDocks || virtualBots || (dockPlacements?.length ?? 0) <= 1) {
+    return 0;
+  }
+  const blocked = new Set(blockedStartIndices ?? []);
+  return dockPlacements.filter((dockPlacement) => !(activeStarts ?? []).some((start, index) => (
+    !blocked.has(index) && pointOnPlacement(start, dockPlacement, pieceMap)
+  ))).length;
+}
+
+// A dock stays when a usable start or a checkpoint is on it. With several docks
+// (Extra Docks) a dock whose starts were all pruned is dropped even when other
+// robots' routes cross it: a start zone nobody can start from is not a start zone.
+// The caller reanalyses, which may change the course. Sandwiched docks keep the
+// route rule, because they join boards.
+export function pruneUnusedDockPlacements(dockPlacements, pieceMap, sequence, usableStarts, checkpoints, options = {}) {
   if ((dockPlacements?.length ?? 0) <= 1) {
     return {
       dockPlacements,
@@ -125,11 +142,12 @@ export function pruneUnusedDockPlacements(dockPlacements, pieceMap, sequence, us
     };
   }
 
-  const routeTileKeys = collectTrackedRouteTileKeys(sequence, usableStarts);
+  const keepRouteDocks = options.keepRouteDocks ?? false;
+  const routeTileKeys = keepRouteDocks ? collectTrackedRouteTileKeys(sequence, usableStarts) : null;
   const keptDockPlacements = dockPlacements.filter((dockPlacement) => (
     usableStarts.some((startAnalysis) => pointOnPlacement(startAnalysis.start, dockPlacement, pieceMap)) ||
     checkpoints.some((checkpoint) => pointOnPlacement(checkpoint, dockPlacement, pieceMap)) ||
-    placementTouchesTrackedRoute(dockPlacement, pieceMap, routeTileKeys)
+    (keepRouteDocks && placementTouchesTrackedRoute(dockPlacement, pieceMap, routeTileKeys))
   ));
 
   if (!keptDockPlacements.length) {

@@ -9,6 +9,7 @@ import {
 } from "../../analyze.js";
 import { buildCourseNotesHtml } from "../../course-notes.js";
 import { createRandomCandidate } from "./candidate-builder.js";
+import { countDocksWithoutUsableStart } from "./construction-cleanup.js";
 import { updateConstructionGuidanceFeedback } from "./construction-guidance.js";
 import {
   chooseNearBestCandidate,
@@ -266,6 +267,21 @@ export async function generateScenarioForPreferences(assets, preferences, option
   // course, or null when its presentation cannot be rebuilt (a reload of it
   // would fail too). A stop request skips the evaluation so Stop stays prompt;
   // the candidate then keeps its generation-time numbers.
+  // Re-routing a finished course (final evaluation, quality pass, trim) blocks
+  // its starts afresh, which can leave an Extra Docks dock with no usable start.
+  // Such a version is not used: the version that passed the candidate builder's
+  // dock check is kept (user 2026-12-23).
+  function leavesDockEmpty(scenario) {
+    return Boolean(scenario) && countDocksWithoutUsableStart({
+      dockPlacements: scenario.dockPlacements,
+      activeStarts: scenario.activeStarts,
+      blockedStartIndices: scenario.blockedStartIndices,
+      pieceMap: scenario.pieceMap ?? assets.pieceMap,
+      noDocks: scenario.noDocks,
+      virtualBots: scenario.virtualBots
+    }) > 0;
+  }
+
   async function evaluateCandidate(candidate) {
     if (shouldStopRequested()) return candidate;
     const startedAt = generationNow();
@@ -280,6 +296,10 @@ export async function generateScenarioForPreferences(assets, preferences, option
       throw error;
     } finally {
       setRouteSearchPhase(phaseBeforeFinal);
+    }
+    if (leavesDockEmpty(evaluated) && !leavesDockEmpty(candidate)) {
+      generationDiagnostics.emptyDockRejections = (generationDiagnostics.emptyDockRejections ?? 0) + 1;
+      return candidate;
     }
     generationDiagnostics.finalEvaluations.push({
       attempt: candidate.attempts ?? null,
@@ -365,8 +385,10 @@ export async function generateScenarioForPreferences(assets, preferences, option
       lengthBefore: scenario.metrics?.lengthWallClockTurnIndex ?? null,
       lengthAfter: routed?.metrics?.lengthWallClockTurnIndex ?? null
     };
+    const emptyDock = leavesDockEmpty(routed);
+    if (emptyDock) record.emptyDock = true;
     generationDiagnostics.qualityPasses.push(record);
-    if (!routed) return scenario;
+    if (!routed || emptyDock) return scenario;
     routed.attempts = scenario.attempts;
     qualityRoutedScenarios.add(routed);
     screeningMetricsByScenario.set(routed, screeningMetricsByScenario.get(scenario) ?? scenario.metrics);
@@ -433,6 +455,7 @@ export async function generateScenarioForPreferences(assets, preferences, option
       elapsedMs: Number((generationNow() - startedAt).toFixed(2))
     });
     // Re-routed from scratch at the quality tier (hydration's default).
+    if (leavesDockEmpty(trimmed)) return null;
     if (trimmed) qualityRoutedScenarios.add(trimmed);
     return trimmed?.metrics?.acceptable ? trimmed : null;
   }
