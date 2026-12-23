@@ -512,17 +512,21 @@ export const CARD_PLANNING_DIFFICULTY_INTERIM_MAP = Object.freeze({ intercept: 1
 // and checkpoints left out, every course has them). Master Builder overlay tiles
 // count together as one kind; tokens (mines, Energon, space bridges) count as
 // their own types. Hand-set, measured from REFERENCE types (a typical core
-// course): RE per turn per type more or less. Evidence: on the 13 official 2023
+// course): RE per turn per type fewer (more: see the curve below). Evidence: on the 13 official 2023
 // courses element types follow the official level (rank 0.54, 0.45 with length
 // held fixed) where per-turn difficulty does not (0.06); this scale lifts that to
 // 0.16. The official levels also rank long courses harder, which we do not
 // follow (user 2026-12-23). Study 2026-11-25-official-courses, NOTES and variety.mjs.
 export const ELEMENT_VARIETY_TURN_RE_PER_TYPE = 0.15;
 export const ELEMENT_VARIETY_REFERENCE_TYPES = 6;
-// At most this much added (user 2026-12-23): nothing measures how much a 13th
-// element adds over a 9th; uncapped, the busiest Transformers courses gained a
-// whole difficulty band (+1.2).
+// Above the reference the term flattens toward a ceiling (user 2026-12-23: past
+// some point a board is just a jumble and more new elements do not matter; a
+// straight line gave the busiest Transformers courses a whole band, +1.2):
+// MAX x (1 - exp(-(types - REFERENCE) / SCALE)). 7 types +0.21, 9 +0.47,
+// 11 +0.61, 14 +0.70. Below the reference it stays 0.15 per type. The user
+// expects to lower the ceiling after trying it.
 export const ELEMENT_VARIETY_MAX_TURN_RE = 0.75;
+export const ELEMENT_VARIETY_FLATTENING_TYPES = 3;
 const ELEMENT_VARIETY_IGNORED_TYPES = new Set(["wall", "checkpoint"]);
 
 export function countCourseElementTypes(tileMap, overlayPlacements = [], pieceMap = {}) {
@@ -743,12 +747,12 @@ export function computeRETurnVariantDifficultyAccounting(rawTurnRE, preferences 
 
   // Added on the final scale, so the per-type value is in shown RE per turn.
   const elementTypes = Number(preferences.elementVarietyTypes);
-  const elementVarietyRE = Number.isFinite(elementTypes)
-    ? Math.min(
-      ELEMENT_VARIETY_MAX_TURN_RE,
-      ELEMENT_VARIETY_TURN_RE_PER_TYPE * (elementTypes - ELEMENT_VARIETY_REFERENCE_TYPES)
-    )
-    : 0;
+  const typesOverReference = elementTypes - ELEMENT_VARIETY_REFERENCE_TYPES;
+  const elementVarietyRE = !Number.isFinite(elementTypes)
+    ? 0
+    : typesOverReference > 0
+      ? ELEMENT_VARIETY_MAX_TURN_RE * (1 - Math.exp(-typesOverReference / ELEMENT_VARIETY_FLATTENING_TYPES))
+      : ELEMENT_VARIETY_TURN_RE_PER_TYPE * typesOverReference;
   const scaled = CARD_PLANNING_DIFFICULTY_INTERIM_MAP.intercept +
     CARD_PLANNING_DIFFICULTY_INTERIM_MAP.slope * adjusted * Math.exp(CLOG_REFIT_DIFFICULTY_LOG_OFFSET) +
     elementVarietyRE;
@@ -758,7 +762,7 @@ export function computeRETurnVariantDifficultyAccounting(rawTurnRE, preferences 
       kind: "reading",
       delta: Number(elementVarietyRE.toFixed(4)),
       multiplier: null,
-      evidence: { elementTypes, referenceTypes: ELEMENT_VARIETY_REFERENCE_TYPES, perType: ELEMENT_VARIETY_TURN_RE_PER_TYPE, maxTurnRE: ELEMENT_VARIETY_MAX_TURN_RE }
+      evidence: { elementTypes, referenceTypes: ELEMENT_VARIETY_REFERENCE_TYPES, perType: ELEMENT_VARIETY_TURN_RE_PER_TYPE, maxTurnRE: ELEMENT_VARIETY_MAX_TURN_RE, flatteningTypes: ELEMENT_VARIETY_FLATTENING_TYPES }
     });
   }
   return {
