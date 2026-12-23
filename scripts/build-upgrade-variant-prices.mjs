@@ -7,9 +7,10 @@
 //
 // The saved golden routes (golden-output/baseline; no route search) are scored
 // by the app's RE ledger with every damage and deck variant off (standard), then
-// with one variant on. Damage cost = damage economy + card-table cost of damage
-// cards in hand; with the other robots' lasers (traffic context) and without
-// (board only). Ratios of the summed cost to standard:
+// with one variant on. Damage cost = the damage economy total (measured damage
+// table times the variant multiplier, plus Randomizer starts; 2026-12-23: the
+// table cost is also the ledger's damageCardSupplyRE, so that is not added
+// again); with the other robots' lasers (traffic context) and without (board only). Ratios of the summed cost to standard:
 //   taken = route damage cost (cards that ease damage taken),
 //   laserHit = the robot-laser part (cards whose main-laser hits deal damage),
 //   damage = one damage card dealt outside the main laser (the robot-laser
@@ -18,12 +19,10 @@
 // the ratio over Critical SPAM alone. Reboot prices are not here: the app takes
 // them from the model's reboot penalty (reboot-recovery.js).
 //
-// Held at 1 until the damage model review (ROADMAP queue step 5, user
-// 2026-12-10): Less Spammy Game (the model plays nearly every SPAM, so the rule
-// never applies), Factory Rejects (damage should cost more with a smaller hand;
-// the hand-size factors of the hand cards still apply), Less Foreshadowing and
-// Classic Shared Deck (their deck cost should price unpredictable hands).
-// Flaming Oil is ignored (oil is rare; user 2026-12-10).
+// Less Spammy Game, Factory Rejects, Less Foreshadowing and Classic Shared Deck
+// were held at 1 until the damage model review; since the measured damage table
+// (2026-12-23) they are measured like the rest. Flaming Oil is ignored (oil is
+// rare; user 2026-12-10).
 //
 // Run: node scripts/build-upgrade-variant-prices.mjs           (6 workers, about a minute)
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -44,7 +43,7 @@ const VARIANTS = {
   ...Object.fromEntries(FLAGS.filter((flag) => flag !== "permanentShutdown").map((flag) => [flag, { [flag]: true }])),
   permanentShutdown: { permanentShutdown: true, criticalSpam: true }
 };
-const HELD = ["lessSpammyGame", "factoryRejects", "lessForeshadowing", "classicSharedDeck", "flamingOil"];
+const HELD = ["flamingOil"];
 const MAIN_LASER_ONLY = ["setToKill", "setToStun"];
 
 async function worker(shard, shards) {
@@ -54,7 +53,7 @@ async function worker(shard, shards) {
   const { summarizeRegisterEquivalentLedger } = await import(join(ROOT, "src/analysis/route-evaluation.js"));
   const replay = await import(join(ROOT, "src/generation/dev-replay.js"));
   const assets = await hooks.loadCalibrationAssets();
-  const cost = (ledger) => (Number(ledger?.rawDamageEconomyRE) || 0) + (Number(ledger?.damageCardSupplyRE) || 0);
+  const cost = (ledger) => Number(ledger?.rawDamageEconomyRE) || 0;
   const files = readdirSync(BASELINE).filter((file) => file.endsWith(".json")).sort()
     .filter((_, index) => index % shards === shard);
   for (const file of files) {

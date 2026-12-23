@@ -16,21 +16,15 @@ import {
 } from "./board-geometry.js";
 import {
   DIRS,
-  PROGRAM_DECKS,
-  PROGRAM_CARD_IDS,
   REGISTER_COUNT,
   REGISTER_TEMPO_COST,
   ROTATION_ORDER
 } from "./constants.js";
 import {
   DAMAGE_ECONOMY_SHUTDOWN_REFERENCE_RE,
-  advanceDamageEconomyToTurn,
-  applyExpectedDamageToEconomyState,
-  createDamageEconomyState,
-  getDamageEconomyClogRegisterEquivalents,
-  getDamageEconomyHaywireEventProbability,
-  getDamageEconomyProgrammingSummary
+  getDamageEconomyClogRegisterEquivalents
 } from "./damage-economy.js";
+import { DAMAGE_TABLE_DATA } from "./damage-table-data.js";
 import { average, clamp } from "../shared/math.js";
 import { canMoveBetween, directionBetween, heuristic } from "./movement.js";
 import {
@@ -650,53 +644,18 @@ export function averageCrossLegThreat(tileMap, routes, previousLegRoutes, option
 
 export const FULL_COURSE_OPENING_LEG_TRAFFIC_WEIGHT = 0.4;
 export const FULL_COURSE_LATER_LEG_TRAFFIC_WEIGHT = 1;
-// v49ej board-mechanic ownership.
-// Homing Missile final value is RE-native. A neutral one-damage reference is
-// derived from the damage-economy model itself: inject one standard damage draw
-// into a clean state, advance to the next programming turn, then value (a) the
-// resulting SPAM supply pressure against ordinary common-card availability and
-// (b) the Haywire/control-clog distribution through the production clog curve.
-// This is deliberately a neutral reference because the future target is chosen
-// strategically but its exact deck/route state is unknown. The missile still
-// deals only 1 damage; target choice makes the opportunity worth ~2 damage-
-// equivalents. Target-choice mental burden remains a separate positive cost.
+// v49ej board-mechanic ownership; reference measured 2026-12-23.
+// Homing Missile final value is RE-native. The neutral one-damage reference is
+// the measured price of one damage card over the rest of a race (whole-race
+// simulations of the damage study, DAMAGE_TABLE_DATA.oneDamageRE): neutral
+// because the future target is chosen strategically but its exact deck/route
+// state is unknown. The missile still deals only 1 damage; target choice makes
+// the opportunity worth ~2 damage-equivalents. Target-choice mental burden
+// remains a separate positive cost.
 export const HOMING_MISSILE_STRATEGIC_DAMAGE_EQUIVALENTS = 2;
 
-export function getNeutralOneDamageEconomyReferenceRE() {
-  const state = createDamageEconomyState();
-  applyExpectedDamageToEconomyState(
-    state,
-    1,
-    REGISTER_COUNT,
-    getDamageEconomyHaywireEventProbability(1)
-  );
-  advanceDamageEconomyToTurn(state, 2);
-
-  // A fixed reference: the standard deck's common cards, analysed with it.
-  const commonActionIds = PROGRAM_CARD_IDS.filter(
-    (actionId) => (PROGRAM_DECKS.standard.counts.get(actionId) || 0) >= 3
-  );
-  const supplySamples = commonActionIds.map((actionId) => (
-    getDamageEconomyProgrammingSummary(0, [actionId], state, {})
-      .spamSupplyRegisterEquivalents
-  ));
-  const spamSupplyRE = supplySamples.length ? average(supplySamples) : 0;
-
-  const haywireDistribution = Array.isArray(state.activeHaywireDistribution)
-    ? state.activeHaywireDistribution
-    : [1, 0, 0, 0, 0, 0];
-  const haywireClogRE = haywireDistribution.reduce(
-    (sum, probability, clogCount) => sum +
-      (Number(probability) || 0) *
-      getDamageEconomyClogRegisterEquivalents(clogCount),
-    0
-  );
-
-  return Math.max(0, spamSupplyRE + haywireClogRE);
-}
-
 export const HOMING_MISSILE_ONE_DAMAGE_REFERENCE_RE =
-  getNeutralOneDamageEconomyReferenceRE();
+  Number(DAMAGE_TABLE_DATA.oneDamageRE) || 0;
 export const HOMING_MISSILE_STRATEGIC_CREDIT_RE =
   HOMING_MISSILE_STRATEGIC_DAMAGE_EQUIVALENTS *
   HOMING_MISSILE_ONE_DAMAGE_REFERENCE_RE;

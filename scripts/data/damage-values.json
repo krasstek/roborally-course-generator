@@ -1,5 +1,5 @@
 {
- "note": "Measured damage cost per turn by state (study 2026-12-21-damage-sim, race-T: plain rules, Shutdown on, planner B; table-fit-final.R: clean turn 0, non-decreasing, scaled to route-damage races) and SPAM removed per turn by state (table-fit-install.R). routeScale: per-turn costs on the app's planned route turns scaled to the simulated whole-race cost (simulated races take more turns than planned; app-vs-sim.mjs, route damage).",
+ "note": "Measured damage cost per turn by state (study 2026-12-21-damage-sim, race-T: plain rules, Shutdown on, planner B; table-fit-final.R: clean turn 0, non-decreasing, scaled to route-damage races) and SPAM removed per turn by state (table-fit-install.R). routeScale: per-turn costs on the app's planned route turns scaled to the simulated whole-race cost (simulated races take more turns than planned; app-vs-sim.mjs, route damage). oneDamageRE: the price of one damage card over the rest of a race (race-T: route damage 0.66 per card at hand 9, 0.78 at hand 7; each card added on top 0.74 / 0.72), for the Homing Missile reference and the upgrade card inputs (2026-12-23).",
  "spamPoints": [
   0,
   1.5,
@@ -158,5 +158,6 @@
  "routeScale": {
   "9": 1.258,
   "7": 1.617
- }
+ },
+ "oneDamageRE": 0.7
 }
