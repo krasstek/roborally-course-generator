@@ -60,7 +60,8 @@ import {
 import {
   pruneIrrelevantOverlayPlacements,
   pruneUnusedBoardPlacements,
-  pruneUnusedDockPlacements
+  pruneUnusedDockPlacements,
+  countDocksWithoutUsableStart
 } from "./construction-cleanup.js";
 import {
   getCalibratedConstructionPlan,
@@ -1991,7 +1992,8 @@ export async function createRandomCandidate(assets, preferences, attempt = 1, re
         pieceMap,
         sequence,
         usableStarts,
-        checkpoints
+        checkpoints,
+        { keepRouteDocks: Boolean(sandwichedDock) }
       );
       if (prunedDocks.pruned) {
         // Keep orphan-board A/B tests isolated from unrelated physical cleanup.
@@ -2192,7 +2194,7 @@ export async function createRandomCandidate(assets, preferences, attempt = 1, re
     const effectiveStartZoneCount = effectiveNoDocks
       ? (noDockEdge ? 1 : 0)
       : scenarioDockPlacements.length;
-    const extraDocksRequestMismatch = Boolean(
+    let extraDocksRequestMismatch = Boolean(
       effectiveVariantBundle.extraDocks &&
       effectiveStartZoneCount <= 1 &&
       isVariantForced(preferences, "extraDocks")
@@ -2288,6 +2290,39 @@ export async function createRandomCandidate(assets, preferences, attempt = 1, re
           ? !validatedStartSet.has(index)
           : !usableStartSet.has(index)
         );
+    // Every dock must keep at least one start a player can use. Dock cleanup drops
+    // docks without usable starts, but the final classification can still block
+    // the last starts of a dock. Then the course fails Extra Docks when it is
+    // required and too few docks remain; otherwise this attempt is retried.
+    {
+      const emptyDockCount = countDocksWithoutUsableStart({
+        dockPlacements: scenarioDockPlacements,
+        activeStarts,
+        blockedStartIndices,
+        pieceMap,
+        noDocks: effectiveNoDocks,
+        virtualBots
+      });
+      const liveDockCount = scenarioDockPlacements.length - emptyDockCount;
+      if (emptyDockCount > 0) {
+        if (isVariantForced(preferences, "extraDocks") && liveDockCount <= 1) {
+          extraDocksRequestMismatch = true;
+          metrics = {
+            ...metrics,
+            acceptable: false,
+            hardFailures: [...new Set([...(metrics.hardFailures ?? []), "extra-docks"])]
+          };
+        } else {
+          recordRejectionEvent(
+            retryTelemetryBefore,
+            "empty-dock",
+            `${emptyDockCount} dock(s) left without a usable start`
+          );
+          staleRetries += 1;
+          continue;
+        }
+      }
+    }
     // Reconstruction fidelity invariant: this field records the start field that
     // actually entered authoritative full-course analysis, not the smaller set
     // retained after Normal balance/pricing/selection. Generation sends every
