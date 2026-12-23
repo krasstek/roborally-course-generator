@@ -8,10 +8,10 @@ import { getDifficultyThresholds, getProductionLengthThresholds } from "./target
 import { getNearestTargetBandForLog } from "./target-selection.js";
 
 // Chance below which an attempt stops after the preflight. Interim refit
-// 2026-12-23 with element variety in difficulty (900 attempts with that day's
-// guidance, AUC 0.89): 0.02 stops 347 of 768 gate-eligible attempts and saves
-// ~31% of attempt time for none of 108 acceptable attempts; 0.03 would lose 2.
-// Cuts kept. Interim refit
+// 2026-12-23 with element variety and the interim spread map (900 attempts with
+// that day's guidance, AUC 0.88): 0.02 stops 336 of 770 gate-eligible attempts
+// and saves ~30% of attempt time for 5 of 105 acceptable attempts (4.8%); 0.01
+// loses 1 and saves ~24%. Cuts kept (earlier same-day fits lost none at 0.02). Interim refit
 // 2026-11-26 (900 attempts with the refitted guidance, out-of-fold AUC 0.90):
 // 0.02 stops ~49% of gate-eligible attempts and saves ~31% of attempt time for
 // 2 of 79 acceptable attempts (2.5%); 0.01: ~26% saved, none lost. (Same
