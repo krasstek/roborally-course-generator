@@ -1200,6 +1200,7 @@ export async function hydrateScenarioFromSnapshot(assets, snapshot, control = {}
     sandwichedDock
   }, {
     boardPlacements,
+    overlayPlacements,
     dockPlacements,
     pieceMap,
     checkpoints: playableCheckpoints,

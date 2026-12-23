@@ -506,6 +506,46 @@ export const CLOG_REFIT_DIFFICULTY_LOG_OFFSET = -0.1;
 // them; then remove the mapping (intercept 0, slope 1).
 export const CARD_PLANNING_DIFFICULTY_INTERIM_MAP = Object.freeze({ intercept: 1.219, slope: 0.99 });
 
+// Element variety (user 2026-12-23): a course with many different elements is
+// harder to read and keep in mind, also where no route goes. Counted on the whole
+// course: element types (belt, gear, laser, pit, pusher, battery, oil, ...; walls
+// and checkpoints left out, every course has them). Master Builder overlay tiles
+// count together as one kind; tokens (mines, Energon, space bridges) count as
+// their own types. Hand-set, measured from REFERENCE types (a typical core
+// course): RE per turn per type more or less. Evidence: on the 13 official 2023
+// courses element types follow the official level (rank 0.54, 0.45 with length
+// held fixed) where per-turn difficulty does not (0.06); this scale lifts that to
+// 0.16. The official levels also rank long courses harder, which we do not
+// follow (user 2026-12-23). Study 2026-11-25-official-courses, NOTES and variety.mjs.
+export const ELEMENT_VARIETY_TURN_RE_PER_TYPE = 0.15;
+export const ELEMENT_VARIETY_REFERENCE_TYPES = 6;
+const ELEMENT_VARIETY_IGNORED_TYPES = new Set(["wall", "checkpoint"]);
+
+export function countCourseElementTypes(tileMap, overlayPlacements = [], pieceMap = {}) {
+  if (!tileMap || typeof tileMap.values !== "function") return null;
+  const overlayTileSquares = new Set();
+  for (const placement of overlayPlacements ?? []) {
+    const piece = pieceMap?.[placement.pieceId];
+    if (piece?.kind !== "overlay" || piece.expansionId !== "master-builder") continue;
+    const rotated = (placement.rotation ?? 0) % 180 !== 0;
+    const width = rotated ? piece.height : piece.width;
+    const height = rotated ? piece.width : piece.height;
+    for (let dx = 0; dx < (width ?? 1); dx += 1) {
+      for (let dy = 0; dy < (height ?? 1); dy += 1) {
+        overlayTileSquares.add(`${placement.x + dx},${placement.y + dy}`);
+      }
+    }
+  }
+  const types = new Set();
+  for (const tile of tileMap.values()) {
+    if (overlayTileSquares.has(`${tile.x},${tile.y}`)) continue;
+    for (const feature of tile.features ?? []) {
+      if (feature?.type && !ELEMENT_VARIETY_IGNORED_TYPES.has(feature.type)) types.add(feature.type);
+    }
+  }
+  return types.size + (overlayTileSquares.size ? 1 : 0);
+}
+
 export function computeRETurnVariantDifficultyAccounting(rawTurnRE, preferences = {}, sequence = null) {
   const programmingPressure = computeProgrammingPressureProfile(sequence);
   let adjusted = Number(rawTurnRE) || 0;
@@ -697,8 +737,23 @@ export function computeRETurnVariantDifficultyAccounting(rawTurnRE, preferences 
     }
   }
 
+  // Added on the final scale, so the per-type value is in shown RE per turn.
+  const elementTypes = Number(preferences.elementVarietyTypes);
+  const elementVarietyRE = Number.isFinite(elementTypes)
+    ? ELEMENT_VARIETY_TURN_RE_PER_TYPE * (elementTypes - ELEMENT_VARIETY_REFERENCE_TYPES)
+    : 0;
   const scaled = CARD_PLANNING_DIFFICULTY_INTERIM_MAP.intercept +
-    CARD_PLANNING_DIFFICULTY_INTERIM_MAP.slope * adjusted * Math.exp(CLOG_REFIT_DIFFICULTY_LOG_OFFSET);
+    CARD_PLANNING_DIFFICULTY_INTERIM_MAP.slope * adjusted * Math.exp(CLOG_REFIT_DIFFICULTY_LOG_OFFSET) +
+    elementVarietyRE;
+  if (elementVarietyRE !== 0) {
+    contributions.push({
+      id: "elementVariety",
+      kind: "reading",
+      delta: Number(elementVarietyRE.toFixed(4)),
+      multiplier: null,
+      evidence: { elementTypes, referenceTypes: ELEMENT_VARIETY_REFERENCE_TYPES, perType: ELEMENT_VARIETY_TURN_RE_PER_TYPE }
+    });
+  }
   return {
     base: Number((Number(rawTurnRE) || 0).toFixed(4)),
     final: Number(scaled.toFixed(4)),

@@ -35,6 +35,7 @@ import {
   computeDifficultyRaw,
   computeLaterCheckpointPressure,
   computeRETurnVariantDifficultyAccounting,
+  countCourseElementTypes,
   computeVariantDifficultyAccounting,
   getProductionRETurnDifficulty
 } from "./difficulty-metrics.js";
@@ -136,7 +137,12 @@ export function classifyCandidate(sequence, preferences, context = {}) {
       {
         ...preferences,
         competitiveStrategicDifficulty: competitiveBlockImpact?.strategicDifficulty ?? null,
-        movingTargetStats
+        movingTargetStats,
+        elementVarietyTypes: countCourseElementTypes(
+          context.goalTileMap ?? context.tileMap,
+          context.overlayPlacements,
+          context.pieceMap
+        )
       },
       sequence
     )
