@@ -505,6 +505,19 @@ export const CLOG_REFIT_DIFFICULTY_LOG_OFFSET = -0.1;
 // (courses keep about their old real difficulty); the calibration rerun refits
 // them; then remove the mapping (intercept 0, slope 1).
 export const CARD_PLANNING_DIFFICULTY_INTERIM_MAP = Object.freeze({ intercept: 1.219, slope: 0.99 });
+// Temporary (2026-12-23, user: interim until the calibration rerun): the damage
+// model review (measured damage table, push charge, upgrade values, hand-7 card
+// cost) kept the level of RE-turn difficulty but squeezed its spread: on 37
+// golden courses reloaded with saved routes, main against the branch without the
+// element variety term, mean 4.01 vs 4.07, spread ratio 1.225 (r 0.90; two
+// courses that moved by more than 2 left out). Easy courses read harder and hard
+// ones easier, so few requests could reach Easy. The value is stretched back
+// around the middle so the bands keep their meaning (spread-matched, not a
+// regression line, which would shrink the stretch by r). Applied after the card +
+// planning map and before element variety. The calibration rerun refits the
+// bands; then remove it (intercept 0, slope 1). Data:
+// calibration-output/interim-2026-12-23-variety/reload-{main,branch}.jsonl.
+export const DAMAGE_REVIEW_DIFFICULTY_INTERIM_MAP = Object.freeze({ intercept: -0.98, slope: 1.225 });
 
 // Element variety (user 2026-12-23): a course with many different elements is
 // harder to read and keep in mind, also where no route goes. Counted on the whole
@@ -753,8 +766,10 @@ export function computeRETurnVariantDifficultyAccounting(rawTurnRE, preferences 
     : typesOverReference > 0
       ? ELEMENT_VARIETY_MAX_TURN_RE * (1 - Math.exp(-typesOverReference / ELEMENT_VARIETY_FLATTENING_TYPES))
       : ELEMENT_VARIETY_TURN_RE_PER_TYPE * typesOverReference;
-  const scaled = CARD_PLANNING_DIFFICULTY_INTERIM_MAP.intercept +
-    CARD_PLANNING_DIFFICULTY_INTERIM_MAP.slope * adjusted * Math.exp(CLOG_REFIT_DIFFICULTY_LOG_OFFSET) +
+  const cardPlanningMapped = CARD_PLANNING_DIFFICULTY_INTERIM_MAP.intercept +
+    CARD_PLANNING_DIFFICULTY_INTERIM_MAP.slope * adjusted * Math.exp(CLOG_REFIT_DIFFICULTY_LOG_OFFSET);
+  const scaled = DAMAGE_REVIEW_DIFFICULTY_INTERIM_MAP.intercept +
+    DAMAGE_REVIEW_DIFFICULTY_INTERIM_MAP.slope * cardPlanningMapped +
     elementVarietyRE;
   if (elementVarietyRE !== 0) {
     contributions.push({
@@ -772,6 +787,7 @@ export function computeRETurnVariantDifficultyAccounting(rawTurnRE, preferences 
     beforeScaleOffset: Number(adjusted.toFixed(4)),
     scaleLogOffset: CLOG_REFIT_DIFFICULTY_LOG_OFFSET,
     interimMap: CARD_PLANNING_DIFFICULTY_INTERIM_MAP,
+    damageReviewMap: DAMAGE_REVIEW_DIFFICULTY_INTERIM_MAP,
     contributions,
     mechanicalRules,
     deferredRules,
