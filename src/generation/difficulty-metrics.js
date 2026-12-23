@@ -519,6 +519,10 @@ export const CARD_PLANNING_DIFFICULTY_INTERIM_MAP = Object.freeze({ intercept: 1
 // follow (user 2026-12-23). Study 2026-11-25-official-courses, NOTES and variety.mjs.
 export const ELEMENT_VARIETY_TURN_RE_PER_TYPE = 0.15;
 export const ELEMENT_VARIETY_REFERENCE_TYPES = 6;
+// At most this much added (user 2026-12-23): nothing measures how much a 13th
+// element adds over a 9th; uncapped, the busiest Transformers courses gained a
+// whole difficulty band (+1.2).
+export const ELEMENT_VARIETY_MAX_TURN_RE = 0.75;
 const ELEMENT_VARIETY_IGNORED_TYPES = new Set(["wall", "checkpoint"]);
 
 export function countCourseElementTypes(tileMap, overlayPlacements = [], pieceMap = {}) {
@@ -740,7 +744,10 @@ export function computeRETurnVariantDifficultyAccounting(rawTurnRE, preferences 
   // Added on the final scale, so the per-type value is in shown RE per turn.
   const elementTypes = Number(preferences.elementVarietyTypes);
   const elementVarietyRE = Number.isFinite(elementTypes)
-    ? ELEMENT_VARIETY_TURN_RE_PER_TYPE * (elementTypes - ELEMENT_VARIETY_REFERENCE_TYPES)
+    ? Math.min(
+      ELEMENT_VARIETY_MAX_TURN_RE,
+      ELEMENT_VARIETY_TURN_RE_PER_TYPE * (elementTypes - ELEMENT_VARIETY_REFERENCE_TYPES)
+    )
     : 0;
   const scaled = CARD_PLANNING_DIFFICULTY_INTERIM_MAP.intercept +
     CARD_PLANNING_DIFFICULTY_INTERIM_MAP.slope * adjusted * Math.exp(CLOG_REFIT_DIFFICULTY_LOG_OFFSET) +
@@ -751,7 +758,7 @@ export function computeRETurnVariantDifficultyAccounting(rawTurnRE, preferences 
       kind: "reading",
       delta: Number(elementVarietyRE.toFixed(4)),
       multiplier: null,
-      evidence: { elementTypes, referenceTypes: ELEMENT_VARIETY_REFERENCE_TYPES, perType: ELEMENT_VARIETY_TURN_RE_PER_TYPE }
+      evidence: { elementTypes, referenceTypes: ELEMENT_VARIETY_REFERENCE_TYPES, perType: ELEMENT_VARIETY_TURN_RE_PER_TYPE, maxTurnRE: ELEMENT_VARIETY_MAX_TURN_RE }
     });
   }
   return {
