@@ -2,8 +2,8 @@
   "schemaVersion": 3,
   "calibration": "robo-rally-construction-guidance-v3",
   "source": {
-    "generatedAt": "2026-12-23 14:01:22 UTC",
-    "runs": "20261223T131426Z",
+    "generatedAt": "2026-12-28 07:12:32 UTC",
+    "runs": ["20261228T062143Z", "20261228T062144Z"],
     "observations": 3200,
     "finishedCourses": 2993,
     "variantToggles": 2978
@@ -24,35 +24,35 @@
     "actFast": {
       "difficulty": {
         "n": 90,
-        "mean": 0.315866,
-        "median": 0.2196,
-        "sd": 0.314036,
-        "p10": 0.04711,
-        "p90": 0.66029
+        "mean": 0.31324,
+        "median": 0.2333,
+        "sd": 0.276671,
+        "p10": 0.05076,
+        "p90": 0.69603
       },
       "length": {
         "n": 90,
-        "mean": -0.576667,
-        "median": -0.23,
-        "sd": 1.176215,
-        "p10": -1.186,
-        "p90": -0.01
+        "mean": -0.547333,
+        "median": -0.28,
+        "sd": 0.988768,
+        "p10": -1.121,
+        "p90": -0.029
       },
       "difficultyLog": {
         "n": 90,
-        "mean": 0.054406,
-        "median": 0.048265,
-        "sd": 0.040063,
-        "p10": 0.012242,
-        "p90": 0.104023
+        "mean": 0.057089,
+        "median": 0.051455,
+        "sd": 0.041913,
+        "p10": 0.012402,
+        "p90": 0.132487
       },
       "lengthLog": {
         "n": 90,
-        "mean": -0.070487,
-        "median": -0.03996,
-        "sd": 0.089972,
-        "p10": -0.153192,
-        "p90": -0.002699
+        "mean": -0.07417,
+        "median": -0.04392,
+        "sd": 0.085325,
+        "p10": -0.187749,
+        "p90": -0.005842
       },
       "toggles": 90,
       "failureRateWhenSwitchedOn": 0
@@ -64,7 +64,7 @@
         "median": 0.15555,
         "sd": 0.585946,
         "p10": -0.28072,
-        "p90": 1.01209
+        "p90": 1.012
       },
       "length": {
         "n": 92,
@@ -76,11 +76,11 @@
       },
       "difficultyLog": {
         "n": 92,
-        "mean": 0.06742,
-        "median": 0.032261,
-        "sd": 0.160567,
-        "p10": -0.04161,
-        "p90": 0.220365
+        "mean": 0.071996,
+        "median": 0.033569,
+        "sd": 0.176401,
+        "p10": -0.043323,
+        "p90": 0.232861
       },
       "lengthLog": {
         "n": 92,
@@ -96,7 +96,7 @@
     "upgradeWorld": {
       "difficulty": {
         "n": 99,
-        "mean": -0.992565,
+        "mean": -0.992572,
         "median": -0.5073,
         "sd": 1.219248,
         "p10": -2.85546,
@@ -112,11 +112,11 @@
       },
       "difficultyLog": {
         "n": 99,
-        "mean": -0.28089,
+        "mean": -0.295738,
         "median": -0.10739,
-        "sd": 0.372706,
-        "p10": -0.784482,
-        "p90": 0.005641
+        "sd": 0.396684,
+        "p10": -0.879008,
+        "p90": 0.005916
       },
       "lengthLog": {
         "n": 99,
@@ -132,9 +132,9 @@
     "lessSpammyGame": {
       "difficulty": {
         "n": 95,
-        "mean": -0.040209,
-        "median": -0.0568,
-        "sd": 0.174788,
+        "mean": -0.040242,
+        "median": -0.0569,
+        "sd": 0.174768,
         "p10": -0.21402,
         "p90": 0.18664
       },
@@ -148,11 +148,11 @@
       },
       "difficultyLog": {
         "n": 95,
-        "mean": -0.009428,
-        "median": -0.010399,
-        "sd": 0.042276,
-        "p10": -0.042156,
-        "p90": 0.043314
+        "mean": -0.009959,
+        "median": -0.010935,
+        "sd": 0.043179,
+        "p10": -0.05069,
+        "p90": 0.043751
       },
       "lengthLog": {
         "n": 95,
@@ -168,10 +168,10 @@
     "criticalSpam": {
       "difficulty": {
         "n": 98,
-        "mean": 0.455416,
-        "median": 0.3944,
-        "sd": 0.447728,
-        "p10": 0.04263,
+        "mean": 0.455413,
+        "median": 0.39435,
+        "sd": 0.44772,
+        "p10": 0.0426,
         "p90": 0.9434
       },
       "length": {
@@ -184,11 +184,11 @@
       },
       "difficultyLog": {
         "n": 98,
-        "mean": 0.079601,
-        "median": 0.068261,
-        "sd": 0.083509,
+        "mean": 0.081637,
+        "median": 0.070396,
+        "sd": 0.086645,
         "p10": 0.010447,
-        "p90": 0.146562
+        "p90": 0.149402
       },
       "lengthLog": {
         "n": 98,
@@ -204,9 +204,9 @@
     "criticalHaywire": {
       "difficulty": {
         "n": 117,
-        "mean": 0.166673,
+        "mean": 0.16667,
         "median": 0.1507,
-        "sd": 0.219066,
+        "sd": 0.219065,
         "p10": -0.00484,
         "p90": 0.38142
       },
@@ -220,9 +220,9 @@
       },
       "difficultyLog": {
         "n": 117,
-        "mean": 0.032922,
-        "median": 0.030214,
-        "sd": 0.046429,
+        "mean": 0.034483,
+        "median": 0.030949,
+        "sd": 0.050678,
         "p10": -0.001752,
         "p90": 0.080715
       },
@@ -240,10 +240,10 @@
     "permanentShutdown": {
       "difficulty": {
         "n": 7,
-        "mean": -0.004386,
+        "mean": -0.0044,
         "median": -0,
-        "sd": 0.019056,
-        "p10": -0.01828,
+        "sd": 0.019092,
+        "p10": -0.01832,
         "p90": 0.006
       },
       "length": {
@@ -256,10 +256,10 @@
       },
       "difficultyLog": {
         "n": 7,
-        "mean": -0.001091,
+        "mean": -0.00117,
         "median": -0,
-        "sd": 0.003691,
-        "p10": -0.003735,
+        "sd": 0.003899,
+        "p10": -0.003958,
         "p90": 0.000681
       },
       "lengthLog": {
@@ -276,11 +276,11 @@
     "lessDeadlyGame": {
       "difficulty": {
         "n": 97,
-        "mean": -0.082184,
-        "median": -0.031,
-        "sd": 0.475641,
+        "mean": -0.082187,
+        "median": -0.0311,
+        "sd": 0.475638,
         "p10": -0.63602,
-        "p90": 0.37994
+        "p90": 0.3799
       },
       "length": {
         "n": 97,
@@ -292,11 +292,11 @@
       },
       "difficultyLog": {
         "n": 97,
-        "mean": -0.013647,
-        "median": -0.005217,
-        "sd": 0.089508,
-        "p10": -0.123581,
-        "p90": 0.081931
+        "mean": -0.014422,
+        "median": -0.005595,
+        "sd": 0.091172,
+        "p10": -0.124842,
+        "p90": 0.082764
       },
       "lengthLog": {
         "n": 97,
@@ -312,10 +312,10 @@
     "moreDeadlyGame": {
       "difficulty": {
         "n": 115,
-        "mean": 0.001316,
+        "mean": 0.001321,
         "median": -0,
         "sd": 0.288259,
-        "p10": -0.11318,
+        "p10": -0.11324,
         "p90": 0.16066
       },
       "length": {
@@ -328,11 +328,11 @@
       },
       "difficultyLog": {
         "n": 115,
-        "mean": 0.002997,
+        "mean": 0.002963,
         "median": -0,
-        "sd": 0.061368,
-        "p10": -0.025339,
-        "p90": 0.039081
+        "sd": 0.061748,
+        "p10": -0.027132,
+        "p90": 0.040369
       },
       "lengthLog": {
         "n": 115,
@@ -348,11 +348,11 @@
     "cuttingFloor": {
       "difficulty": {
         "n": 104,
-        "mean": 0.145292,
+        "mean": 0.145289,
         "median": 0.06565,
-        "sd": 0.280534,
+        "sd": 0.280535,
         "p10": -0.07902,
-        "p90": 0.49965
+        "p90": 0.49962
       },
       "length": {
         "n": 104,
@@ -364,11 +364,11 @@
       },
       "difficultyLog": {
         "n": 104,
-        "mean": 0.026868,
-        "median": 0.016382,
-        "sd": 0.05324,
-        "p10": -0.011961,
-        "p90": 0.093898
+        "mean": 0.02775,
+        "median": 0.016481,
+        "sd": 0.05599,
+        "p10": -0.012127,
+        "p90": 0.099497
       },
       "lengthLog": {
         "n": 104,
@@ -384,9 +384,9 @@
     "flamingOil": {
       "difficulty": {
         "n": 15,
-        "mean": 0.181413,
-        "median": 0.0658,
-        "sd": 0.261446,
+        "mean": 0.181407,
+        "median": 0.0657,
+        "sd": 0.26146,
         "p10": 0,
         "p90": 0.42844
       },
@@ -400,11 +400,11 @@
       },
       "difficultyLog": {
         "n": 15,
-        "mean": 0.033533,
-        "median": 0.012982,
-        "sd": 0.05416,
+        "mean": 0.035849,
+        "median": 0.013394,
+        "sd": 0.057962,
         "p10": 0,
-        "p90": 0.069044
+        "p90": 0.073948
       },
       "lengthLog": {
         "n": 15,
@@ -420,10 +420,10 @@
     "repulsorOverdrive": {
       "difficulty": {
         "n": 20,
-        "mean": 0.050065,
+        "mean": 0.050055,
         "median": 0,
-        "sd": 0.174411,
-        "p10": -0.04874,
+        "sd": 0.174414,
+        "p10": -0.04875,
         "p90": 0.32783
       },
       "length": {
@@ -436,11 +436,11 @@
       },
       "difficultyLog": {
         "n": 20,
-        "mean": 0.008301,
+        "mean": 0.008784,
         "median": 0,
-        "sd": 0.029167,
-        "p10": -0.007918,
-        "p90": 0.048277
+        "sd": 0.030872,
+        "p10": -0.008247,
+        "p90": 0.05284
       },
       "lengthLog": {
         "n": 20,
@@ -456,10 +456,10 @@
     "setToKill": {
       "difficulty": {
         "n": 95,
-        "mean": 0.445155,
-        "median": 0.4074,
-        "sd": 0.280368,
-        "p10": 0.10986,
+        "mean": 0.444604,
+        "median": 0.4073,
+        "sd": 0.280568,
+        "p10": 0.1098,
         "p90": 0.79958
       },
       "length": {
@@ -472,11 +472,11 @@
       },
       "difficultyLog": {
         "n": 95,
-        "mean": 0.081564,
+        "mean": 0.083789,
         "median": 0.082649,
-        "sd": 0.046658,
-        "p10": 0.030514,
-        "p90": 0.125103
+        "sd": 0.048824,
+        "p10": 0.030715,
+        "p90": 0.129717
       },
       "lengthLog": {
         "n": 95,
@@ -492,35 +492,35 @@
     "setToStun": {
       "difficulty": {
         "n": 119,
-        "mean": -0.396098,
+        "mean": -0.398058,
         "median": -0.3648,
-        "sd": 0.275261,
+        "sd": 0.276274,
         "p10": -0.77072,
         "p90": -0.07438
       },
       "length": {
         "n": 119,
-        "mean": -0.001933,
+        "mean": -0.001513,
         "median": 0,
-        "sd": 0.077856,
+        "sd": 0.078001,
         "p10": -0.05,
         "p90": 0.052
       },
       "difficultyLog": {
         "n": 119,
-        "mean": -0.077943,
-        "median": -0.071587,
-        "sd": 0.053662,
-        "p10": -0.144527,
-        "p90": -0.019517
+        "mean": -0.080518,
+        "median": -0.073688,
+        "sd": 0.055937,
+        "p10": -0.146441,
+        "p90": -0.019956
       },
       "lengthLog": {
         "n": 119,
-        "mean": -0.000362,
+        "mean": -0.000281,
         "median": 0,
-        "sd": 0.010158,
+        "sd": 0.010199,
         "p10": -0.01051,
-        "p90": 0.006987
+        "p90": 0.007528
       },
       "toggles": 119,
       "failureRateWhenSwitchedOn": 0
@@ -530,8 +530,8 @@
         "n": 112,
         "mean": -0.228937,
         "median": -0.0839,
-        "sd": 0.49603,
-        "p10": -0.87592,
+        "sd": 0.496029,
+        "p10": -0.87591,
         "p90": 0.15469
       },
       "length": {
@@ -544,10 +544,10 @@
       },
       "difficultyLog": {
         "n": 112,
-        "mean": -0.052353,
-        "median": -0.016549,
-        "sd": 0.124654,
-        "p10": -0.170375,
+        "mean": -0.0542,
+        "median": -0.01694,
+        "sd": 0.129856,
+        "p10": -0.183327,
         "p90": 0.03726
       },
       "lengthLog": {
@@ -564,33 +564,33 @@
     "homeReboot": {
       "difficulty": {
         "n": 103,
-        "mean": -0.116961,
+        "mean": -0.119145,
         "median": -0.037,
-        "sd": 0.403793,
+        "sd": 0.40206,
         "p10": -0.6459,
-        "p90": 0.30326
+        "p90": 0.29424
       },
       "length": {
         "n": 103,
-        "mean": 0.196117,
+        "mean": 0.19767,
         "median": 0.02,
-        "sd": 0.778993,
-        "p10": -0.406,
+        "sd": 0.777931,
+        "p10": -0.374,
         "p90": 0.896
       },
       "difficultyLog": {
         "n": 103,
-        "mean": -0.021,
+        "mean": -0.021385,
         "median": -0.011414,
-        "sd": 0.083413,
-        "p10": -0.126925,
-        "p90": 0.0517
+        "sd": 0.087157,
+        "p10": -0.129758,
+        "p90": 0.052212
       },
       "lengthLog": {
         "n": 103,
-        "mean": 0.022242,
+        "mean": 0.022758,
         "median": 0.004484,
-        "sd": 0.077593,
+        "sd": 0.076735,
         "p10": -0.051154,
         "p90": 0.108631
       },
@@ -600,11 +600,11 @@
     "hazardousFlags": {
       "difficulty": {
         "n": 59,
-        "mean": 0.630614,
+        "mean": 0.63079,
         "median": 0.5646,
-        "sd": 0.6918,
-        "p10": -0.1203,
-        "p90": 1.70892
+        "sd": 0.691765,
+        "p10": -0.12028,
+        "p90": 1.7089
       },
       "length": {
         "n": 59,
@@ -616,10 +616,10 @@
       },
       "difficultyLog": {
         "n": 59,
-        "mean": 0.118162,
-        "median": 0.103894,
-        "sd": 0.126156,
-        "p10": -0.020993,
+        "mean": 0.121196,
+        "median": 0.106818,
+        "sd": 0.128749,
+        "p10": -0.021087,
         "p90": 0.319277
       },
       "lengthLog": {
@@ -638,7 +638,7 @@
         "n": 106,
         "mean": -0.141448,
         "median": -0.06735,
-        "sd": 0.293062,
+        "sd": 0.293066,
         "p10": -0.50015,
         "p90": 0.10455
       },
@@ -652,11 +652,11 @@
       },
       "difficultyLog": {
         "n": 106,
-        "mean": -0.031547,
-        "median": -0.011748,
-        "sd": 0.065006,
-        "p10": -0.104072,
-        "p90": 0.016439
+        "mean": -0.032813,
+        "median": -0.011777,
+        "sd": 0.06739,
+        "p10": -0.104885,
+        "p90": 0.017337
       },
       "lengthLog": {
         "n": 106,
@@ -674,8 +674,8 @@
         "n": 88,
         "mean": 1.374298,
         "median": 1.3413,
-        "sd": 0.377604,
-        "p10": 0.98057,
+        "sd": 0.377599,
+        "p10": 0.9806,
         "p90": 1.83816
       },
       "length": {
@@ -688,11 +688,11 @@
       },
       "difficultyLog": {
         "n": 88,
-        "mean": 0.265701,
-        "median": 0.226835,
-        "sd": 0.128005,
-        "p10": 0.146898,
-        "p90": 0.442757
+        "mean": 0.275199,
+        "median": 0.232071,
+        "sd": 0.141749,
+        "p10": 0.149716,
+        "p90": 0.446403
       },
       "lengthLog": {
         "n": 88,
@@ -708,11 +708,11 @@
     "startupSpinUp": {
       "difficulty": {
         "n": 108,
-        "mean": 0.024091,
+        "mean": 0.02409,
         "median": 0.0043,
-        "sd": 0.320524,
-        "p10": -0.37775,
-        "p90": 0.34704
+        "sd": 0.320527,
+        "p10": -0.37782,
+        "p90": 0.34701
       },
       "length": {
         "n": 108,
@@ -724,11 +724,11 @@
       },
       "difficultyLog": {
         "n": 108,
-        "mean": 0.003486,
+        "mean": 0.002771,
         "median": 0.000925,
-        "sd": 0.073193,
-        "p10": -0.05853,
-        "p90": 0.057395
+        "sd": 0.080052,
+        "p10": -0.059989,
+        "p90": 0.059436
       },
       "lengthLog": {
         "n": 108,
@@ -746,7 +746,7 @@
         "n": 121,
         "mean": 0.113069,
         "median": 0.1419,
-        "sd": 0.53575,
+        "sd": 0.535749,
         "p10": -0.5174,
         "p90": 0.737
       },
@@ -760,11 +760,11 @@
       },
       "difficultyLog": {
         "n": 121,
-        "mean": 0.012052,
-        "median": 0.024575,
-        "sd": 0.119174,
+        "mean": 0.012051,
+        "median": 0.02518,
+        "sd": 0.124035,
         "p10": -0.142015,
-        "p90": 0.132704
+        "p90": 0.140535
       },
       "lengthLog": {
         "n": 121,
@@ -780,11 +780,11 @@
     "classicSharedDeck": {
       "difficulty": {
         "n": 86,
-        "mean": 0.750493,
+        "mean": 0.750492,
         "median": 0.64635,
-        "sd": 0.441213,
+        "sd": 0.44121,
         "p10": 0.26975,
-        "p90": 1.32515
+        "p90": 1.3251
       },
       "length": {
         "n": 86,
@@ -796,11 +796,11 @@
       },
       "difficultyLog": {
         "n": 86,
-        "mean": 0.131205,
-        "median": 0.123992,
-        "sd": 0.07588,
-        "p10": 0.052122,
-        "p90": 0.19463
+        "mean": 0.134944,
+        "median": 0.128111,
+        "sd": 0.080785,
+        "p10": 0.053529,
+        "p90": 0.198045
       },
       "lengthLog": {
         "n": 86,
@@ -816,11 +816,11 @@
     "payToWin": {
       "difficulty": {
         "n": 97,
-        "mean": 0.057492,
+        "mean": 0.057497,
         "median": 0.0109,
-        "sd": 0.423569,
+        "sd": 0.423565,
         "p10": -0.31328,
-        "p90": 0.54254
+        "p90": 0.54248
       },
       "length": {
         "n": 97,
@@ -832,11 +832,11 @@
       },
       "difficultyLog": {
         "n": 97,
-        "mean": 0.012135,
-        "median": 0.001975,
-        "sd": 0.095878,
-        "p10": -0.060259,
-        "p90": 0.106927
+        "mean": 0.012423,
+        "median": 0.002094,
+        "sd": 0.097909,
+        "p10": -0.06093,
+        "p90": 0.108331
       },
       "lengthLog": {
         "n": 97,
@@ -854,9 +854,9 @@
         "n": 95,
         "mean": 0.024971,
         "median": 0.002,
-        "sd": 0.409488,
+        "sd": 0.409489,
         "p10": -0.4403,
-        "p90": 0.4582
+        "p90": 0.45814
       },
       "length": {
         "n": 95,
@@ -868,11 +868,11 @@
       },
       "difficultyLog": {
         "n": 95,
-        "mean": 0.003118,
+        "mean": 0.003553,
         "median": 0.000291,
-        "sd": 0.116379,
-        "p10": -0.092751,
-        "p90": 0.126172
+        "sd": 0.123248,
+        "p10": -0.093385,
+        "p90": 0.134862
       },
       "lengthLog": {
         "n": 95,
@@ -888,33 +888,33 @@
     "blankSpam": {
       "difficulty": {
         "n": 85,
-        "mean": -0.239608,
+        "mean": -0.239602,
         "median": -0.2387,
-        "sd": 0.153215,
-        "p10": -0.41396,
-        "p90": -0.08394
+        "sd": 0.153216,
+        "p10": -0.4139,
+        "p90": -0.0839
       },
       "length": {
         "n": 85,
-        "mean": 0.017765,
+        "mean": 0.017647,
         "median": 0,
-        "sd": 0.085557,
+        "sd": 0.085574,
         "p10": -0.01,
         "p90": 0.05
       },
       "difficultyLog": {
         "n": 85,
-        "mean": -0.045707,
-        "median": -0.042571,
-        "sd": 0.036604,
-        "p10": -0.066839,
-        "p90": -0.023128
+        "mean": -0.046804,
+        "median": -0.044589,
+        "sd": 0.039109,
+        "p10": -0.068839,
+        "p90": -0.023454
       },
       "lengthLog": {
         "n": 85,
-        "mean": 0.00154,
+        "mean": 0.001533,
         "median": 0,
-        "sd": 0.009136,
+        "sd": 0.009137,
         "p10": -0.001514,
         "p90": 0.008095
       },
@@ -960,9 +960,9 @@
     "stockBots": {
       "difficulty": {
         "n": 95,
-        "mean": -1.039908,
-        "median": -0.6141,
-        "sd": 1.201527,
+        "mean": -1.039917,
+        "median": -0.6142,
+        "sd": 1.20153,
         "p10": -2.66202,
         "p90": 0.0003
       },
@@ -976,11 +976,11 @@
       },
       "difficultyLog": {
         "n": 95,
-        "mean": -0.321733,
+        "mean": -0.344242,
         "median": -0.129567,
-        "sd": 0.41041,
-        "p10": -0.992417,
-        "p90": 0.000035
+        "sd": 0.44342,
+        "p10": -1.060643,
+        "p90": 0.000036
       },
       "lengthLog": {
         "n": 95,
@@ -996,11 +996,11 @@
     "cheapBatteries": {
       "difficulty": {
         "n": 108,
-        "mean": 0.160544,
+        "mean": 0.160546,
         "median": 0.00485,
-        "sd": 0.441824,
+        "sd": 0.441823,
         "p10": -0.11586,
-        "p90": 0.56054
+        "p90": 0.56047
       },
       "length": {
         "n": 108,
@@ -1012,11 +1012,11 @@
       },
       "difficultyLog": {
         "n": 108,
-        "mean": 0.038406,
+        "mean": 0.039142,
         "median": 0.000903,
-        "sd": 0.118159,
+        "sd": 0.119061,
         "p10": -0.026465,
-        "p90": 0.107912
+        "p90": 0.110776
       },
       "lengthLog": {
         "n": 108,
@@ -1032,9 +1032,9 @@
     "openRoad": {
       "difficulty": {
         "n": 106,
-        "mean": 0.323923,
+        "mean": 0.323926,
         "median": 0.31045,
-        "sd": 0.662014,
+        "sd": 0.662016,
         "p10": -0.4266,
         "p90": 1.05535
       },
@@ -1048,11 +1048,11 @@
       },
       "difficultyLog": {
         "n": 106,
-        "mean": 0.05819,
-        "median": 0.061577,
-        "sd": 0.115308,
-        "p10": -0.074182,
-        "p90": 0.202815
+        "mean": 0.059266,
+        "median": 0.064552,
+        "sd": 0.118275,
+        "p10": -0.077208,
+        "p90": 0.206773
       },
       "lengthLog": {
         "n": 106,
@@ -1068,9 +1068,9 @@
     "gyroStabilizers": {
       "difficulty": {
         "n": 103,
-        "mean": 0.016296,
+        "mean": 0.016292,
         "median": 0.0088,
-        "sd": 0.433362,
+        "sd": 0.433364,
         "p10": -0.55638,
         "p90": 0.60392
       },
@@ -1084,9 +1084,9 @@
       },
       "difficultyLog": {
         "n": 103,
-        "mean": 0.011606,
+        "mean": 0.011256,
         "median": 0.00283,
-        "sd": 0.102624,
+        "sd": 0.103902,
         "p10": -0.114181,
         "p90": 0.126137
       },
@@ -1104,35 +1104,35 @@
     "extraStartingEnergy": {
       "difficulty": {
         "n": 105,
-        "mean": 0.09439,
-        "median": 0.0259,
-        "sd": 0.363889,
-        "p10": -0.24132,
-        "p90": 0.44748
+        "mean": 0.112115,
+        "median": 0.0301,
+        "sd": 0.408793,
+        "p10": -0.1794,
+        "p90": 0.52944
       },
       "length": {
         "n": 105,
-        "mean": 0.029429,
-        "median": 0.07,
-        "sd": 0.353439,
-        "p10": -0.328,
-        "p90": 0.346
+        "mean": 0.023524,
+        "median": 0.09,
+        "sd": 0.336581,
+        "p10": -0.24,
+        "p90": 0.298
       },
       "difficultyLog": {
         "n": 105,
-        "mean": 0.022427,
-        "median": 0.004374,
-        "sd": 0.099205,
-        "p10": -0.052591,
-        "p90": 0.109275
+        "mean": 0.028207,
+        "median": 0.005091,
+        "sd": 0.112705,
+        "p10": -0.04891,
+        "p90": 0.10477
       },
       "lengthLog": {
         "n": 105,
-        "mean": 0.007871,
-        "median": 0.012579,
-        "sd": 0.031721,
-        "p10": -0.029142,
-        "p90": 0.038783
+        "mean": 0.005736,
+        "median": 0.012862,
+        "sd": 0.033749,
+        "p10": -0.026342,
+        "p90": 0.033363
       },
       "toggles": 105,
       "failureRateWhenSwitchedOn": 0
@@ -1140,10 +1140,10 @@
     "instantReboot": {
       "difficulty": {
         "n": 112,
-        "mean": 0.059482,
+        "mean": 0.059485,
         "median": 0,
-        "sd": 0.515818,
-        "p10": -0.57195,
+        "sd": 0.515822,
+        "p10": -0.57204,
         "p90": 0.65515
       },
       "length": {
@@ -1156,11 +1156,11 @@
       },
       "difficultyLog": {
         "n": 112,
-        "mean": 0.015614,
+        "mean": 0.01562,
         "median": 0,
-        "sd": 0.112764,
-        "p10": -0.100038,
-        "p90": 0.132124
+        "sd": 0.116103,
+        "p10": -0.102543,
+        "p90": 0.138127
       },
       "lengthLog": {
         "n": 112,
@@ -1179,247 +1179,247 @@
       "difficulty": {
         "type": "linear",
         "targetTransform": "log",
-        "intercept": 1.173284,
+        "intercept": 1.11348,
         "factors": {
           "players": {
             "levels": ["2", "3", "4", "5", "6", "7", "8"],
-            "coefficients": [0, 0.252666, 0.390614, 0.520024, 0.532718, 0.596502, 0.654167]
+            "coefficients": [0, 0.264406, 0.405718, 0.537529, 0.549676, 0.615595, 0.674149]
           },
           "boards": {
             "levels": ["1", "2", "3", "4", "5", "6"],
-            "coefficients": [0, 0.001756, -0.024797, -0.09802, -0.13024, -0.121011]
+            "coefficients": [0, -0.00891, -0.042727, -0.1282, -0.159837, -0.137786]
           },
           "flags": {
             "levels": ["2", "3", "4", "5", "6"],
-            "coefficients": [0, 0.081689, 0.056284, 0.012014, -0.046717]
+            "coefficients": [0, 0.081627, 0.053777, 0.009099, -0.050992]
           },
           "spread": {
             "levels": ["random", "tight"],
-            "coefficients": [0, 0.021654]
+            "coefficients": [0, 0.026121]
           },
           "inventory": {
             "levels": ["all", "core", "core+30th-anniversary", "core+chaos-and-carnage", "core+contamination", "core+master-builder", "core+rr-2016", "core+rr-dice", "core+thrills-and-spills", "core+transformers", "core+turn-and-burn", "core+wet-and-wild", "small:master-builder"],
-            "coefficients": [0, -0.061623, 0.087702, -0.005152, -0.15708, 0.004149, -0.058685, 0.012839, -0.004827, -0.187548, 0.015054, 0.018266, 0.100099]
+            "coefficients": [0, -0.004557, 0.093119, 0.029623, -0.169072, 0.061092, -0.000605, 0.067001, 0.031028, -0.20132, 0.027351, 0.048642, 0.164269]
           }
         },
         "numeric": {
-          "v_batteryPitStops": 0.018801,
-          "v_batteryOvercharge": 0.033339,
-          "v_coldStorage": -0.034121,
-          "v_competitiveMode": 0.066562,
-          "v_driftDeck": 0.122774,
-          "v_energon": 0.047466,
-          "v_extraDocks": -0.027976,
-          "v_lavaPits": -0.044475,
-          "v_missileBanks": 0.033168,
-          "v_movingTargets": 0.34064,
-          "v_napalmDeath": 0.123896,
-          "v_noDocks": 0.122262,
-          "v_perilsOfTheWarp": -0.0332,
-          "v_pistonCup": 0.037213,
-          "v_radioactiveGunk": -0.04182,
-          "v_sandwichedDock": -0.026671,
-          "v_scramblers": 0.043576,
-          "v_shallowPits": 0.002857,
-          "v_spaceBridgeNetwork": -0.084044,
-          "v_staggeredBoards": 0.016256,
-          "v_steepRamps": 0.109457,
-          "v_tarSpills": -0.014095,
-          "v_factoryStoodStill": -0.088133,
-          "v_turboRamps": -0.036637,
-          "v_virtualBots": 0.177434
+          "v_batteryPitStops": 0.028412,
+          "v_batteryOvercharge": 0.031531,
+          "v_coldStorage": -0.046141,
+          "v_competitiveMode": 0.06648,
+          "v_driftDeck": 0.130049,
+          "v_energon": 0.051923,
+          "v_extraDocks": -0.030913,
+          "v_lavaPits": -0.054791,
+          "v_missileBanks": 0.037967,
+          "v_movingTargets": 0.352476,
+          "v_napalmDeath": 0.116338,
+          "v_noDocks": 0.121548,
+          "v_perilsOfTheWarp": -0.04189,
+          "v_pistonCup": 0.033062,
+          "v_radioactiveGunk": -0.048027,
+          "v_sandwichedDock": -0.022139,
+          "v_scramblers": 0.040781,
+          "v_shallowPits": 0.006239,
+          "v_spaceBridgeNetwork": -0.094501,
+          "v_staggeredBoards": 0.015115,
+          "v_steepRamps": 0.102877,
+          "v_tarSpills": -0.02535,
+          "v_factoryStoodStill": -0.095139,
+          "v_turboRamps": -0.050658,
+          "v_virtualBots": 0.177428
         },
         "evidence": {
           "n": 2993,
-          "heldOutRmse": 0.276417,
-          "heldOutRSquared": 0.421608,
-          "signedP05": -0.42047,
-          "signedP95": 0.386393,
-          "heldOutBandHitRate": 0.603074
+          "heldOutRmse": 0.293977,
+          "heldOutRSquared": 0.414393,
+          "signedP05": -0.42969,
+          "signedP95": 0.405794,
+          "heldOutBandHitRate": 0.589375
         }
       },
       "length": {
         "type": "linear",
         "targetTransform": "log",
-        "intercept": 0.748903,
+        "intercept": 0.754177,
         "factors": {
           "players": {
             "levels": ["2", "3", "4", "5", "6", "7", "8"],
-            "coefficients": [0, 0.061613, 0.234559, 0.309469, 0.462268, 0.55112, 0.656274]
+            "coefficients": [0, 0.062354, 0.23563, 0.310636, 0.461789, 0.550829, 0.656375]
           },
           "boards": {
             "levels": ["1", "2", "3", "4", "5", "6"],
-            "coefficients": [0, 0.102549, 0.256479, 0.413025, 0.525868, 0.469079]
+            "coefficients": [0, 0.102719, 0.265923, 0.422498, 0.525969, 0.464038]
           },
           "flags": {
             "levels": ["2", "3", "4", "5", "6"],
-            "coefficients": [0, 0.416541, 0.737869, 1.006636, 1.189608]
+            "coefficients": [0, 0.416803, 0.736158, 1.004855, 1.186923]
           },
           "spread": {
             "levels": ["random", "tight"],
-            "coefficients": [0, -0.031936]
+            "coefficients": [0, -0.032195]
           },
           "inventory": {
             "levels": ["all", "core", "core+30th-anniversary", "core+chaos-and-carnage", "core+contamination", "core+master-builder", "core+rr-2016", "core+rr-dice", "core+thrills-and-spills", "core+transformers", "core+turn-and-burn", "core+wet-and-wild", "small:master-builder"],
-            "coefficients": [0, -0.025649, 0.036111, 0.102564, 0.057242, -0.162114, -0.065199, -0.107395, 0.001912, 0.08145, 0.009828, 0.078092, -0.375073]
+            "coefficients": [0, -0.032714, 0.035065, 0.09461, 0.055022, -0.170001, -0.072282, -0.115057, -0.005723, 0.077191, 0.012691, 0.071688, -0.383899]
           }
         },
         "numeric": {
-          "v_batteryPitStops": -0.044469,
-          "v_batteryOvercharge": 0.062308,
-          "v_coldStorage": 0.132417,
-          "v_competitiveMode": 0.011577,
-          "v_driftDeck": -0.027712,
-          "v_energon": -0.084168,
-          "v_extraDocks": 0.017997,
-          "v_lavaPits": -0.025231,
-          "v_missileBanks": -0.05996,
-          "v_movingTargets": 0.063979,
-          "v_napalmDeath": 0.040251,
-          "v_noDocks": -0.214752,
-          "v_perilsOfTheWarp": 0.021452,
-          "v_pistonCup": -0.047485,
-          "v_radioactiveGunk": 0.109023,
-          "v_sandwichedDock": 0.202463,
-          "v_scramblers": -0.020274,
-          "v_shallowPits": -0.006778,
-          "v_spaceBridgeNetwork": 0.065767,
-          "v_staggeredBoards": 0.001783,
-          "v_steepRamps": 0.009978,
-          "v_tarSpills": 0.061476,
-          "v_factoryStoodStill": 0.085242,
-          "v_turboRamps": 0.04043,
-          "v_virtualBots": -0.033032
+          "v_batteryPitStops": -0.044061,
+          "v_batteryOvercharge": 0.063316,
+          "v_coldStorage": 0.126132,
+          "v_competitiveMode": 0.01067,
+          "v_driftDeck": -0.019986,
+          "v_energon": -0.087643,
+          "v_extraDocks": 0.025213,
+          "v_lavaPits": -0.026779,
+          "v_missileBanks": -0.062723,
+          "v_movingTargets": 0.061044,
+          "v_napalmDeath": 0.037099,
+          "v_noDocks": -0.210942,
+          "v_perilsOfTheWarp": 0.020524,
+          "v_pistonCup": -0.048399,
+          "v_radioactiveGunk": 0.109175,
+          "v_sandwichedDock": 0.200966,
+          "v_scramblers": -0.022816,
+          "v_shallowPits": -0.00742,
+          "v_spaceBridgeNetwork": 0.062837,
+          "v_staggeredBoards": 0.00099,
+          "v_steepRamps": 0.011726,
+          "v_tarSpills": 0.057087,
+          "v_factoryStoodStill": 0.08714,
+          "v_turboRamps": 0.038004,
+          "v_virtualBots": -0.033948
         },
         "evidence": {
           "n": 2993,
-          "heldOutRmse": 0.327723,
-          "heldOutRSquared": 0.721764,
-          "signedP05": -0.557566,
-          "signedP95": 0.523426,
-          "heldOutBandHitRate": 0.642165
+          "heldOutRmse": 0.326375,
+          "heldOutRSquared": 0.724057,
+          "signedP05": -0.558833,
+          "signedP95": 0.520054,
+          "heldOutBandHitRate": 0.641497
         }
       },
       "routeCost": {
         "type": "linear",
         "targetTransform": "log1p",
-        "intercept": 7.869213,
+        "intercept": 7.881469,
         "factors": {
           "players": {
             "levels": ["2", "3", "4", "5", "6", "7", "8"],
-            "coefficients": [0, -0.028184, -0.017575, 0.001973, 0.045558, 0.064846, 0.128969]
+            "coefficients": [0, -0.026445, -0.019626, 0.00226, 0.04541, 0.06541, 0.128849]
           },
           "boards": {
             "levels": ["1", "2", "3", "4", "5", "6"],
-            "coefficients": [0, 0.517649, 0.875518, 1.047648, 1.341269, 1.422518]
+            "coefficients": [0, 0.516309, 0.854024, 1.021237, 1.341469, 1.369109]
           },
           "flags": {
             "levels": ["2", "3", "4", "5", "6"],
-            "coefficients": [0, 0.207575, 0.287191, 0.371933, 0.468207]
+            "coefficients": [0, 0.20781, 0.286298, 0.372735, 0.467983]
           },
           "spread": {
             "levels": ["random", "tight"],
-            "coefficients": [0, -0.080514]
+            "coefficients": [0, -0.080864]
           },
           "inventory": {
             "levels": ["all", "core", "core+30th-anniversary", "core+chaos-and-carnage", "core+contamination", "core+master-builder", "core+rr-2016", "core+rr-dice", "core+thrills-and-spills", "core+transformers", "core+turn-and-burn", "core+wet-and-wild", "small:master-builder"],
-            "coefficients": [0, -0.251079, 0.007103, 0.278922, 0.023336, -0.500792, -0.484606, -0.123145, 0.034588, 0.019969, -0.140642, 0.16561, -1.411924]
+            "coefficients": [0, -0.255524, 0.003464, 0.278095, 0.018771, -0.503033, -0.487892, -0.124566, 0.032382, 0.019548, -0.147042, 0.161559, -1.410039]
           }
         },
         "numeric": {
-          "v_batteryPitStops": 0.116884,
-          "v_batteryOvercharge": -0.008579,
-          "v_coldStorage": 0.069719,
-          "v_competitiveMode": -0.061995,
-          "v_driftDeck": -0.126314,
-          "v_energon": -0.125664,
-          "v_extraDocks": 0.962533,
-          "v_lavaPits": -0.170588,
-          "v_missileBanks": -0.137953,
-          "v_movingTargets": 0.304363,
-          "v_napalmDeath": -0.107953,
-          "v_noDocks": -0.456911,
-          "v_perilsOfTheWarp": -0.004036,
-          "v_pistonCup": -0.102816,
-          "v_radioactiveGunk": 0.182922,
-          "v_sandwichedDock": -0.052764,
-          "v_scramblers": 0.047873,
-          "v_shallowPits": -0.027225,
-          "v_spaceBridgeNetwork": 0.141086,
-          "v_staggeredBoards": 0.1716,
-          "v_steepRamps": 0.314871,
-          "v_tarSpills": 0.092422,
-          "v_factoryStoodStill": 0.305294,
-          "v_turboRamps": 0.145924,
-          "v_virtualBots": -1.704873
+          "v_batteryPitStops": 0.101186,
+          "v_batteryOvercharge": -0.010524,
+          "v_coldStorage": 0.073545,
+          "v_competitiveMode": -0.059983,
+          "v_driftDeck": -0.128128,
+          "v_energon": -0.127484,
+          "v_extraDocks": 0.967995,
+          "v_lavaPits": -0.166463,
+          "v_missileBanks": -0.138708,
+          "v_movingTargets": 0.303489,
+          "v_napalmDeath": -0.105591,
+          "v_noDocks": -0.459244,
+          "v_perilsOfTheWarp": -0.002771,
+          "v_pistonCup": -0.101696,
+          "v_radioactiveGunk": 0.191993,
+          "v_sandwichedDock": -0.054329,
+          "v_scramblers": 0.045788,
+          "v_shallowPits": -0.02648,
+          "v_spaceBridgeNetwork": 0.139485,
+          "v_staggeredBoards": 0.172599,
+          "v_steepRamps": 0.311136,
+          "v_tarSpills": 0.092652,
+          "v_factoryStoodStill": 0.308274,
+          "v_turboRamps": 0.143566,
+          "v_virtualBots": -1.703245
         },
         "evidence": {
           "n": 2993,
-          "heldOutRmse": 0.889144,
-          "heldOutRSquared": 0.307147,
-          "signedP05": -1.3426,
-          "signedP95": 1.587679
+          "heldOutRmse": 0.889871,
+          "heldOutRSquared": 0.301305,
+          "signedP05": -1.340594,
+          "signedP95": 1.58394
         }
       },
       "structuralSuccess": {
         "type": "logistic",
         "targetTransform": "identity",
-        "intercept": 4.742081,
+        "intercept": 4.753892,
         "factors": {
           "players": {
             "levels": ["2", "3", "4", "5", "6", "7", "8"],
-            "coefficients": [0, 0.306584, 0.545922, 0.049976, -0.141303, -0.488475, -0.205893]
+            "coefficients": [0, 0.309916, 0.544946, 0.052525, -0.140321, -0.492887, -0.203189]
           },
           "boards": {
             "levels": ["1", "2", "3", "4", "5", "6"],
-            "coefficients": [0, 0.253883, 0.2445, -0.223096, -0.178955, -1.38394]
+            "coefficients": [0, 0.257545, 0.238887, -0.275502, -0.183512, -1.417085]
           },
           "flags": {
             "levels": ["2", "3", "4", "5", "6"],
-            "coefficients": [0, -0.90372, -0.717014, -0.38375, -0.889053]
+            "coefficients": [0, -0.910955, -0.72079, -0.381939, -0.889673]
           },
           "spread": {
             "levels": ["random", "tight"],
-            "coefficients": [0, -0.018011]
+            "coefficients": [0, -0.020606]
           },
           "inventory": {
             "levels": ["all", "core", "core+30th-anniversary", "core+chaos-and-carnage", "core+contamination", "core+master-builder", "core+rr-2016", "core+rr-dice", "core+thrills-and-spills", "core+transformers", "core+turn-and-burn", "core+wet-and-wild", "small:master-builder"],
-            "coefficients": [0, 1.332554, 1.022995, 0.64415, 1.231594, -0.462021, 0.393577, 0.596652, -0.256408, -0.163992, 0.733909, 0.75746, -3.1107]
+            "coefficients": [0, 1.336143, 1.029397, 0.649636, 1.20186, -0.4588, 0.39514, 0.597777, -0.257739, -0.164296, 0.722411, 0.721335, -3.106582]
           }
         },
         "numeric": {
-          "v_batteryPitStops": -2.083242,
-          "v_batteryOvercharge": 0.202357,
-          "v_coldStorage": -0.225239,
-          "v_competitiveMode": -1.951103,
-          "v_driftDeck": -0.391743,
-          "v_energon": -0.682146,
-          "v_extraDocks": -3.094093,
-          "v_lavaPits": -0.877257,
-          "v_missileBanks": -0.481313,
-          "v_movingTargets": -1.169197,
-          "v_napalmDeath": -0.561979,
-          "v_noDocks": -3.826127,
-          "v_perilsOfTheWarp": -0.590318,
-          "v_pistonCup": 0.171329,
-          "v_radioactiveGunk": -0.960782,
-          "v_sandwichedDock": -4.266017,
-          "v_scramblers": -1.647961,
-          "v_shallowPits": -1.268181,
-          "v_spaceBridgeNetwork": -1.597591,
-          "v_staggeredBoards": 0.138228,
-          "v_steepRamps": -0.424812,
-          "v_tarSpills": -1.382773,
-          "v_factoryStoodStill": 0.845968,
-          "v_turboRamps": -1.219316,
-          "v_virtualBots": -1.716089
+          "v_batteryPitStops": -2.096813,
+          "v_batteryOvercharge": 0.210639,
+          "v_coldStorage": -0.205278,
+          "v_competitiveMode": -1.946456,
+          "v_driftDeck": -0.39456,
+          "v_energon": -0.675735,
+          "v_extraDocks": -3.097324,
+          "v_lavaPits": -0.874963,
+          "v_missileBanks": -0.472391,
+          "v_movingTargets": -1.165451,
+          "v_napalmDeath": -0.558605,
+          "v_noDocks": -3.834455,
+          "v_perilsOfTheWarp": -0.580633,
+          "v_pistonCup": 0.177443,
+          "v_radioactiveGunk": -0.952361,
+          "v_sandwichedDock": -4.266235,
+          "v_scramblers": -1.649872,
+          "v_shallowPits": -1.268967,
+          "v_spaceBridgeNetwork": -1.594372,
+          "v_staggeredBoards": 0.141671,
+          "v_steepRamps": -0.42302,
+          "v_tarSpills": -1.378795,
+          "v_factoryStoodStill": 0.857289,
+          "v_turboRamps": -1.223389,
+          "v_virtualBots": -1.717017
         },
         "evidence": {
           "n": 3188,
-          "heldOutRmse": 0.212754,
-          "heldOutRSquared": 0.211775,
-          "signedP05": -0.325271,
-          "signedP95": 0.202323
+          "heldOutRmse": 0.212583,
+          "heldOutRSquared": 0.213039,
+          "signedP05": -0.323618,
+          "signedP95": 0.200824
         }
       }
     },
@@ -1427,213 +1427,213 @@
       "difficulty": {
         "type": "linear",
         "targetTransform": "log",
-        "intercept": 0.704832,
+        "intercept": 0.635197,
         "factors": {
           "players": {
             "levels": ["2", "3", "4", "5", "6", "7", "8"],
-            "coefficients": [0, 0.252405, 0.395289, 0.521817, 0.535881, 0.600371, 0.658143]
+            "coefficients": [0, 0.263703, 0.410768, 0.539406, 0.552259, 0.618142, 0.677164]
           },
           "boards": {
             "levels": ["1", "2", "3", "4", "5", "6"],
-            "coefficients": [0, 0.071027, 0.1023, 0.088466, 0.112084, 0.185318]
+            "coefficients": [0, 0.046863, 0.057029, 0.015897, 0.022922, 0.097793]
           },
           "flags": {
             "levels": ["2", "3", "4", "5", "6"],
-            "coefficients": [0, 0.084745, 0.060879, 0.015992, -0.040208]
+            "coefficients": [0, 0.084459, 0.05815, 0.012513, -0.045611]
           },
           "spread": {
             "levels": ["random", "tight"],
-            "coefficients": [0, 0.026448]
+            "coefficients": [0, 0.030612]
           },
           "inventory": {
             "levels": ["all", "core", "core+30th-anniversary", "core+chaos-and-carnage", "core+contamination", "core+master-builder", "core+rr-2016", "core+rr-dice", "core+thrills-and-spills", "core+transformers", "core+turn-and-burn", "core+wet-and-wild", "small:master-builder"],
-            "coefficients": [0, -0.076786, 0.060971, -0.042194, -0.17817, 0.001805, -0.051568, 0.021766, -0.038778, -0.154805, -0.020042, 0.01805, 0.087434]
+            "coefficients": [0, -0.024279, 0.066087, -0.006919, -0.17595, 0.054044, 0.000112, 0.075437, -0.007442, -0.176047, -0.00806, 0.052997, 0.147758]
           }
         },
         "numeric": {
-          "v_batteryPitStops": 0.024421,
-          "v_batteryOvercharge": 0.037241,
-          "v_coldStorage": -0.03075,
-          "v_competitiveMode": 0.059539,
-          "v_driftDeck": 0.122411,
-          "v_energon": 0.036734,
-          "v_extraDocks": -0.033511,
-          "v_lavaPits": -0.039641,
-          "v_missileBanks": 0.048343,
-          "v_movingTargets": 0.342001,
-          "v_napalmDeath": 0.133823,
-          "v_noDocks": 0.120457,
-          "v_perilsOfTheWarp": -0.042383,
-          "v_pistonCup": 0.028976,
-          "v_radioactiveGunk": -0.043256,
-          "v_sandwichedDock": -0.097054,
-          "v_scramblers": 0.035352,
-          "v_shallowPits": 0.004756,
-          "v_spaceBridgeNetwork": -0.105406,
-          "v_staggeredBoards": 0.007819,
-          "v_steepRamps": 0.110794,
-          "v_tarSpills": -0.00503,
-          "v_factoryStoodStill": -0.097971,
-          "v_turboRamps": -0.036382,
-          "v_virtualBots": 0.1685,
-          "profile_overall": -0.421928,
-          "profile_hazard": 0.328293,
-          "profile_congestion": 0.080339,
-          "profile_complexity": 0.250111,
-          "profile_swinginess": 0.100594,
-          "profile_density": 0.688387,
-          "compactness": -0.065085,
-          "adjacency": -0.029326,
-          "diameter": -0.033692
+          "v_batteryPitStops": 0.032508,
+          "v_batteryOvercharge": 0.034431,
+          "v_coldStorage": -0.039378,
+          "v_competitiveMode": 0.05853,
+          "v_driftDeck": 0.128294,
+          "v_energon": 0.043066,
+          "v_extraDocks": -0.03523,
+          "v_lavaPits": -0.04994,
+          "v_missileBanks": 0.05402,
+          "v_movingTargets": 0.353347,
+          "v_napalmDeath": 0.129517,
+          "v_noDocks": 0.119083,
+          "v_perilsOfTheWarp": -0.048576,
+          "v_pistonCup": 0.026858,
+          "v_radioactiveGunk": -0.046133,
+          "v_sandwichedDock": -0.08117,
+          "v_scramblers": 0.031732,
+          "v_shallowPits": 0.006454,
+          "v_spaceBridgeNetwork": -0.115989,
+          "v_staggeredBoards": 0.005232,
+          "v_steepRamps": 0.111613,
+          "v_tarSpills": -0.016268,
+          "v_factoryStoodStill": -0.103485,
+          "v_turboRamps": -0.053641,
+          "v_virtualBots": 0.166915,
+          "profile_overall": -0.488338,
+          "profile_hazard": 0.3848,
+          "profile_congestion": 0.124991,
+          "profile_complexity": 0.234297,
+          "profile_swinginess": 0.109512,
+          "profile_density": 0.710012,
+          "compactness": -0.071776,
+          "adjacency": -0.021329,
+          "diameter": -0.02775
         },
         "evidence": {
           "n": 2993,
-          "heldOutRmse": 0.274537,
-          "heldOutRSquared": 0.429453,
-          "signedP05": -0.425701,
-          "signedP95": 0.386779,
-          "heldOutBandHitRate": 0.609422
+          "heldOutRmse": 0.292403,
+          "heldOutRSquared": 0.420645,
+          "signedP05": -0.438873,
+          "signedP95": 0.406049,
+          "heldOutBandHitRate": 0.599064
         }
       },
       "length": {
         "type": "linear",
         "targetTransform": "log",
-        "intercept": 0.073553,
+        "intercept": 0.084117,
         "factors": {
           "players": {
             "levels": ["2", "3", "4", "5", "6", "7", "8"],
-            "coefficients": [0, 0.063294, 0.23286, 0.313759, 0.458908, 0.546045, 0.653467]
+            "coefficients": [0, 0.064548, 0.234082, 0.315013, 0.458583, 0.546452, 0.654363]
           },
           "boards": {
             "levels": ["1", "2", "3", "4", "5", "6"],
-            "coefficients": [0, -0.038038, -0.007019, 0.045732, 0.043556, -0.127876]
+            "coefficients": [0, -0.032079, 0.013846, 0.072641, 0.065661, -0.10453]
           },
           "flags": {
             "levels": ["2", "3", "4", "5", "6"],
-            "coefficients": [0, 0.416425, 0.733527, 1.000142, 1.179787]
+            "coefficients": [0, 0.416595, 0.732052, 0.997594, 1.177326]
           },
           "spread": {
             "levels": ["random", "tight"],
-            "coefficients": [0, -0.040346]
+            "coefficients": [0, -0.040178]
           },
           "inventory": {
             "levels": ["all", "core", "core+30th-anniversary", "core+chaos-and-carnage", "core+contamination", "core+master-builder", "core+rr-2016", "core+rr-dice", "core+thrills-and-spills", "core+transformers", "core+turn-and-burn", "core+wet-and-wild", "small:master-builder"],
-            "coefficients": [0, 0.000131, 0.031915, 0.056387, 0.0967, -0.120505, -0.044658, -0.098292, 0.010458, 0.10599, 0.032939, 0.033331, -0.338023]
+            "coefficients": [0, -0.006575, 0.031095, 0.049101, 0.093618, -0.126994, -0.050923, -0.105193, 0.003765, 0.102301, 0.036554, 0.029074, -0.345576]
           }
         },
         "numeric": {
-          "v_batteryPitStops": -0.06177,
-          "v_batteryOvercharge": 0.068424,
-          "v_coldStorage": 0.095608,
-          "v_competitiveMode": 0.005849,
-          "v_driftDeck": -0.031353,
-          "v_energon": -0.082485,
-          "v_extraDocks": 0.046473,
-          "v_lavaPits": -0.026682,
-          "v_missileBanks": -0.070124,
-          "v_movingTargets": 0.078798,
-          "v_napalmDeath": 0.054719,
-          "v_noDocks": -0.185869,
-          "v_perilsOfTheWarp": 0.01375,
-          "v_pistonCup": -0.047782,
-          "v_radioactiveGunk": 0.098975,
-          "v_sandwichedDock": 0.324409,
-          "v_scramblers": -0.050856,
-          "v_shallowPits": -0.016688,
-          "v_spaceBridgeNetwork": 0.045554,
-          "v_staggeredBoards": 0.003782,
-          "v_steepRamps": -0.022914,
-          "v_tarSpills": 0.056531,
-          "v_factoryStoodStill": 0.087693,
-          "v_turboRamps": 0.03631,
-          "v_virtualBots": -0.033841,
-          "profile_overall": 0.170398,
-          "profile_hazard": 0.226043,
-          "profile_congestion": 0.314582,
-          "profile_complexity": -0.212681,
-          "profile_swinginess": 0.006298,
-          "profile_density": -0.820853,
-          "compactness": 0.1378,
-          "adjacency": 0.041588,
-          "diameter": 0.101288
+          "v_batteryPitStops": -0.059848,
+          "v_batteryOvercharge": 0.068302,
+          "v_coldStorage": 0.089772,
+          "v_competitiveMode": 0.006662,
+          "v_driftDeck": -0.025583,
+          "v_energon": -0.085282,
+          "v_extraDocks": 0.049078,
+          "v_lavaPits": -0.032647,
+          "v_missileBanks": -0.072366,
+          "v_movingTargets": 0.075568,
+          "v_napalmDeath": 0.054403,
+          "v_noDocks": -0.176551,
+          "v_perilsOfTheWarp": 0.015503,
+          "v_pistonCup": -0.048912,
+          "v_radioactiveGunk": 0.101747,
+          "v_sandwichedDock": 0.318256,
+          "v_scramblers": -0.053231,
+          "v_shallowPits": -0.013653,
+          "v_spaceBridgeNetwork": 0.042728,
+          "v_staggeredBoards": 0.003498,
+          "v_steepRamps": -0.019666,
+          "v_tarSpills": 0.052253,
+          "v_factoryStoodStill": 0.088764,
+          "v_turboRamps": 0.03362,
+          "v_virtualBots": -0.034787,
+          "profile_overall": 0.170818,
+          "profile_hazard": 0.222313,
+          "profile_congestion": 0.308858,
+          "profile_complexity": -0.216611,
+          "profile_swinginess": 0.008414,
+          "profile_density": -0.806241,
+          "compactness": 0.142825,
+          "adjacency": 0.038502,
+          "diameter": 0.09852
         },
         "evidence": {
           "n": 2993,
-          "heldOutRmse": 0.31781,
-          "heldOutRSquared": 0.738342,
-          "signedP05": -0.554381,
-          "signedP95": 0.501851,
-          "heldOutBandHitRate": 0.640494
+          "heldOutRmse": 0.316458,
+          "heldOutRSquared": 0.740571,
+          "signedP05": -0.556547,
+          "signedP95": 0.497097,
+          "heldOutBandHitRate": 0.647511
         }
       },
       "routeCost": {
         "type": "linear",
         "targetTransform": "log1p",
-        "intercept": 4.542718,
+        "intercept": 4.708256,
         "factors": {
           "players": {
             "levels": ["2", "3", "4", "5", "6", "7", "8"],
-            "coefficients": [0, -0.01611, 0.013341, 0.013483, 0.042182, 0.084213, 0.137687]
+            "coefficients": [0, -0.01831, 0.003369, 0.010701, 0.034705, 0.079519, 0.126685]
           },
           "boards": {
             "levels": ["1", "2", "3", "4", "5", "6"],
-            "coefficients": [0, 0.691649, 1.198306, 1.633124, 2.156443, 2.578056]
+            "coefficients": [0, 0.615585, 1.029595, 1.393816, 1.863697, 2.180908]
           },
           "flags": {
             "levels": ["2", "3", "4", "5", "6"],
-            "coefficients": [0, 0.221193, 0.303695, 0.391689, 0.477198]
+            "coefficients": [0, 0.221153, 0.303049, 0.391529, 0.474405]
           },
           "spread": {
             "levels": ["random", "tight"],
-            "coefficients": [0, -0.044773]
+            "coefficients": [0, -0.049348]
           },
           "inventory": {
             "levels": ["all", "core", "core+30th-anniversary", "core+chaos-and-carnage", "core+contamination", "core+master-builder", "core+rr-2016", "core+rr-dice", "core+thrills-and-spills", "core+transformers", "core+turn-and-burn", "core+wet-and-wild", "small:master-builder"],
-            "coefficients": [0, -0.023991, 0.051514, 0.031438, 0.337841, -0.265868, -0.324868, -0.033235, 0.05049, 0.243707, 0.027735, 0.074982, -1.149434]
+            "coefficients": [0, -0.020649, 0.053992, 0.035938, 0.332471, -0.26396, -0.324652, -0.035545, 0.060503, 0.254698, 0.027993, 0.071872, -1.140956]
           }
         },
         "numeric": {
-          "v_batteryPitStops": 0.10115,
-          "v_batteryOvercharge": 0.008696,
-          "v_coldStorage": -0.000594,
-          "v_competitiveMode": -0.130687,
-          "v_driftDeck": -0.091903,
-          "v_energon": -0.077657,
-          "v_extraDocks": 1.061864,
-          "v_lavaPits": -0.192983,
-          "v_missileBanks": -0.16785,
-          "v_movingTargets": 0.384115,
-          "v_napalmDeath": -0.003785,
-          "v_noDocks": -0.343284,
-          "v_perilsOfTheWarp": -0.062317,
-          "v_pistonCup": -0.097977,
-          "v_radioactiveGunk": 0.164709,
-          "v_sandwichedDock": -0.493989,
-          "v_scramblers": -0.105341,
-          "v_shallowPits": -0.049698,
-          "v_spaceBridgeNetwork": 0.029939,
-          "v_staggeredBoards": 0.043254,
-          "v_steepRamps": 0.188269,
-          "v_tarSpills": 0.1343,
-          "v_factoryStoodStill": 0.319672,
-          "v_turboRamps": 0.084411,
-          "v_virtualBots": -1.722392,
-          "profile_overall": 0.076608,
-          "profile_hazard": 1.37597,
-          "profile_congestion": 1.766725,
-          "profile_complexity": -0.350584,
-          "profile_swinginess": 0.894292,
-          "profile_density": -3.707208,
-          "compactness": -0.944985,
-          "adjacency": -0.178319,
-          "diameter": -0.082212
+          "v_batteryPitStops": 0.099841,
+          "v_batteryOvercharge": 0.002144,
+          "v_coldStorage": 0.001348,
+          "v_competitiveMode": -0.127321,
+          "v_driftDeck": -0.116265,
+          "v_energon": -0.080314,
+          "v_extraDocks": 1.087072,
+          "v_lavaPits": -0.175971,
+          "v_missileBanks": -0.17509,
+          "v_movingTargets": 0.382663,
+          "v_napalmDeath": 0.006793,
+          "v_noDocks": -0.351879,
+          "v_perilsOfTheWarp": -0.059064,
+          "v_pistonCup": -0.097461,
+          "v_radioactiveGunk": 0.180669,
+          "v_sandwichedDock": -0.432623,
+          "v_scramblers": -0.110264,
+          "v_shallowPits": -0.055149,
+          "v_spaceBridgeNetwork": 0.030071,
+          "v_staggeredBoards": 0.042945,
+          "v_steepRamps": 0.187865,
+          "v_tarSpills": 0.135463,
+          "v_factoryStoodStill": 0.325626,
+          "v_turboRamps": 0.08309,
+          "v_virtualBots": -1.71926,
+          "profile_overall": 0.128186,
+          "profile_hazard": 1.309778,
+          "profile_congestion": 1.718237,
+          "profile_complexity": -0.381882,
+          "profile_swinginess": 0.90239,
+          "profile_density": -3.665435,
+          "compactness": -0.997487,
+          "adjacency": -0.145974,
+          "diameter": -0.044954
         },
         "evidence": {
           "n": 2993,
-          "heldOutRmse": 0.816125,
-          "heldOutRSquared": 0.416272,
-          "signedP05": -1.254279,
-          "signedP95": 1.416392
+          "heldOutRmse": 0.817547,
+          "heldOutRSquared": 0.410262,
+          "signedP05": -1.260407,
+          "signedP95": 1.403608
         }
       }
     },
@@ -1641,240 +1641,240 @@
       "difficulty": {
         "type": "linear",
         "targetTransform": "log",
-        "intercept": 0.819978,
+        "intercept": 0.759258,
         "factors": {
           "players": {
             "levels": ["2", "3", "4", "5", "6", "7", "8"],
-            "coefficients": [0, 0.234578, 0.391838, 0.512213, 0.532042, 0.591978, 0.646887]
+            "coefficients": [0, 0.245785, 0.407806, 0.529982, 0.548746, 0.60997, 0.666447]
           },
           "boards": {
             "levels": ["1", "2", "3", "4", "5", "6"],
-            "coefficients": [0, 0.06092, 0.107803, 0.130568, 0.179851, 0.23345]
+            "coefficients": [0, 0.039133, 0.07162, 0.074532, 0.109912, 0.152064]
           },
           "flags": {
             "levels": ["2", "3", "4", "5", "6"],
-            "coefficients": [0, 0.143513, 0.165684, 0.17608, 0.172477]
+            "coefficients": [0, 0.144577, 0.164481, 0.17506, 0.170509]
           },
           "spread": {
             "levels": ["random", "tight"],
-            "coefficients": [0, 0.017218]
+            "coefficients": [0, 0.020759]
           },
           "inventory": {
             "levels": ["all", "core", "core+30th-anniversary", "core+chaos-and-carnage", "core+contamination", "core+master-builder", "core+rr-2016", "core+rr-dice", "core+thrills-and-spills", "core+transformers", "core+turn-and-burn", "core+wet-and-wild", "small:master-builder"],
-            "coefficients": [0, -0.040096, 0.098541, 0.003189, -0.155954, -0.022623, -0.032907, 0.026286, -0.014389, -0.100388, 0.008814, 0.052052, 0.011908]
+            "coefficients": [0, 0.010005, 0.103241, 0.036012, -0.15513, 0.025277, 0.015503, 0.076371, 0.014216, -0.121247, 0.021834, 0.085087, 0.062923]
           }
         },
         "numeric": {
-          "v_batteryPitStops": -0.011402,
-          "v_batteryOvercharge": 0.047512,
-          "v_coldStorage": -0.004302,
-          "v_competitiveMode": 0.03918,
-          "v_driftDeck": 0.145576,
-          "v_energon": -0.001561,
-          "v_extraDocks": 0.004693,
-          "v_lavaPits": -0.041332,
-          "v_missileBanks": 0.019804,
-          "v_movingTargets": 0.336798,
-          "v_napalmDeath": 0.149586,
-          "v_noDocks": 0.068715,
-          "v_perilsOfTheWarp": -0.074143,
-          "v_pistonCup": 0.022018,
-          "v_radioactiveGunk": -0.037512,
-          "v_sandwichedDock": -0.008432,
-          "v_scramblers": 0.015053,
-          "v_shallowPits": 0.002437,
-          "v_spaceBridgeNetwork": -0.095803,
-          "v_staggeredBoards": 0.016189,
-          "v_steepRamps": 0.104566,
-          "v_tarSpills": -0.011401,
-          "v_factoryStoodStill": -0.091773,
-          "v_turboRamps": -0.024967,
-          "v_virtualBots": 0.134163,
-          "profile_overall": -0.442022,
-          "profile_hazard": 0.362532,
-          "profile_congestion": 0.11607,
-          "profile_complexity": 0.269585,
-          "profile_swinginess": 0.011739,
-          "profile_density": 0.772833,
-          "compactness": -0.013253,
-          "adjacency": -0.02266,
-          "diameter": 0.000901,
-          "overlay_boards": 0.024698,
-          "overlay_tiles": 0.006286,
-          "first_distance": -0.015917,
-          "sequential_distance": -0.006751,
-          "final_distance": 0.006778,
-          "convergence": -0.024271,
-          "board_depth": 0.010211,
-          "represented_boards": -0.007861,
-          "shallow_checkpoints": 0.008322
+          "v_batteryPitStops": -0.004909,
+          "v_batteryOvercharge": 0.045388,
+          "v_coldStorage": -0.014747,
+          "v_competitiveMode": 0.037529,
+          "v_driftDeck": 0.154328,
+          "v_energon": 0.002025,
+          "v_extraDocks": 0.005012,
+          "v_lavaPits": -0.052788,
+          "v_missileBanks": 0.02292,
+          "v_movingTargets": 0.347145,
+          "v_napalmDeath": 0.145224,
+          "v_noDocks": 0.069221,
+          "v_perilsOfTheWarp": -0.08121,
+          "v_pistonCup": 0.018993,
+          "v_radioactiveGunk": -0.0399,
+          "v_sandwichedDock": 0.008312,
+          "v_scramblers": 0.010215,
+          "v_shallowPits": 0.005148,
+          "v_spaceBridgeNetwork": -0.108246,
+          "v_staggeredBoards": 0.013694,
+          "v_steepRamps": 0.106073,
+          "v_tarSpills": -0.024293,
+          "v_factoryStoodStill": -0.096456,
+          "v_turboRamps": -0.042662,
+          "v_virtualBots": 0.130758,
+          "profile_overall": -0.50802,
+          "profile_hazard": 0.419523,
+          "profile_congestion": 0.161632,
+          "profile_complexity": 0.255443,
+          "profile_swinginess": 0.01595,
+          "profile_density": 0.796554,
+          "compactness": -0.014365,
+          "adjacency": -0.016079,
+          "diameter": 0.006396,
+          "overlay_boards": 0.02242,
+          "overlay_tiles": 0.005552,
+          "first_distance": -0.01661,
+          "sequential_distance": -0.006953,
+          "final_distance": 0.0068,
+          "convergence": -0.026238,
+          "board_depth": 0.009863,
+          "represented_boards": -0.006891,
+          "shallow_checkpoints": 0.009233
         },
         "evidence": {
           "n": 2993,
-          "heldOutRmse": 0.255405,
-          "heldOutRSquared": 0.506202,
-          "signedP05": -0.390562,
-          "signedP95": 0.35038,
-          "heldOutBandHitRate": 0.644504
+          "heldOutRmse": 0.27341,
+          "heldOutRSquared": 0.493465,
+          "signedP05": -0.395395,
+          "signedP95": 0.374484,
+          "heldOutBandHitRate": 0.635483
         }
       },
       "length": {
         "type": "linear",
         "targetTransform": "log",
-        "intercept": 0.351208,
+        "intercept": 0.376363,
         "factors": {
           "players": {
             "levels": ["2", "3", "4", "5", "6", "7", "8"],
-            "coefficients": [0, 0.11638, 0.243346, 0.342869, 0.476564, 0.581745, 0.689066]
+            "coefficients": [0, 0.116338, 0.243033, 0.342614, 0.475821, 0.581291, 0.688728]
           },
           "boards": {
             "levels": ["1", "2", "3", "4", "5", "6"],
-            "coefficients": [0, -0.021709, -0.045599, -0.066461, -0.122838, -0.106209]
+            "coefficients": [0, -0.024992, -0.050638, -0.076553, -0.139648, -0.107038]
           },
           "flags": {
             "levels": ["2", "3", "4", "5", "6"],
-            "coefficients": [0, 0.290336, 0.499602, 0.638751, 0.713013]
+            "coefficients": [0, 0.290662, 0.499684, 0.638743, 0.713289]
           },
           "spread": {
             "levels": ["random", "tight"],
-            "coefficients": [0, -0.017985]
+            "coefficients": [0, -0.018104]
           },
           "inventory": {
             "levels": ["all", "core", "core+30th-anniversary", "core+chaos-and-carnage", "core+contamination", "core+master-builder", "core+rr-2016", "core+rr-dice", "core+thrills-and-spills", "core+transformers", "core+turn-and-burn", "core+wet-and-wild", "small:master-builder"],
-            "coefficients": [0, -0.055006, -0.00779, -0.036854, 0.060243, -0.068955, -0.065509, -0.091975, -0.016848, 0.027713, -0.004633, -0.009127, -0.17544]
+            "coefficients": [0, -0.055724, -0.008124, -0.037499, 0.060514, -0.069337, -0.06665, -0.092318, -0.017121, 0.026421, -0.004576, -0.008932, -0.176411]
           }
         },
         "numeric": {
-          "v_batteryPitStops": 0.023918,
-          "v_batteryOvercharge": 0.02467,
-          "v_coldStorage": 0.055506,
-          "v_competitiveMode": 0.060006,
-          "v_driftDeck": -0.080815,
-          "v_energon": -0.021507,
-          "v_extraDocks": -0.019689,
-          "v_lavaPits": -0.010577,
-          "v_missileBanks": -0.035386,
-          "v_movingTargets": 0.096816,
-          "v_napalmDeath": -0.004619,
-          "v_noDocks": -0.101216,
-          "v_perilsOfTheWarp": 0.054059,
-          "v_pistonCup": -0.035869,
-          "v_radioactiveGunk": 0.085512,
-          "v_sandwichedDock": 0.028413,
-          "v_scramblers": -0.022845,
-          "v_shallowPits": 0.008947,
-          "v_spaceBridgeNetwork": 0.027391,
-          "v_staggeredBoards": -0.002004,
-          "v_steepRamps": 0.012457,
-          "v_tarSpills": 0.026342,
-          "v_factoryStoodStill": 0.088199,
-          "v_turboRamps": 0.016116,
-          "v_virtualBots": 0.019298,
-          "profile_overall": 0.26125,
-          "profile_hazard": 0.073105,
-          "profile_congestion": 0.067677,
-          "profile_complexity": -0.198189,
-          "profile_swinginess": 0.125172,
-          "profile_density": -0.859517,
-          "compactness": -0.010214,
-          "adjacency": 0.012404,
-          "diameter": 0.010058,
-          "overlay_boards": 0.022593,
-          "overlay_tiles": -0.001489,
-          "first_distance": 0.023033,
+          "v_batteryPitStops": 0.026412,
+          "v_batteryOvercharge": 0.023916,
+          "v_coldStorage": 0.055757,
+          "v_competitiveMode": 0.060411,
+          "v_driftDeck": -0.082581,
+          "v_energon": -0.021228,
+          "v_extraDocks": -0.019066,
+          "v_lavaPits": -0.011723,
+          "v_missileBanks": -0.035456,
+          "v_movingTargets": 0.096694,
+          "v_napalmDeath": -0.003762,
+          "v_noDocks": -0.101032,
+          "v_perilsOfTheWarp": 0.056295,
+          "v_pistonCup": -0.035473,
+          "v_radioactiveGunk": 0.086335,
+          "v_sandwichedDock": 0.030554,
+          "v_scramblers": -0.023194,
+          "v_shallowPits": 0.009361,
+          "v_spaceBridgeNetwork": 0.027221,
+          "v_staggeredBoards": -0.001907,
+          "v_steepRamps": 0.013221,
+          "v_tarSpills": 0.026628,
+          "v_factoryStoodStill": 0.08846,
+          "v_turboRamps": 0.015373,
+          "v_virtualBots": 0.019809,
+          "profile_overall": 0.257984,
+          "profile_hazard": 0.066738,
+          "profile_congestion": 0.06653,
+          "profile_complexity": -0.207949,
+          "profile_swinginess": 0.129972,
+          "profile_density": -0.834623,
+          "compactness": -0.016349,
+          "adjacency": 0.01285,
+          "diameter": 0.012957,
+          "overlay_boards": 0.021977,
+          "overlay_tiles": -0.001704,
+          "first_distance": 0.023032,
           "sequential_distance": 0.012677,
-          "final_distance": 0.007222,
-          "convergence": -0.133412,
-          "board_depth": 0.019186,
-          "represented_boards": 0.063512,
-          "shallow_checkpoints": 0.00725
+          "final_distance": 0.007198,
+          "convergence": -0.133448,
+          "board_depth": 0.019225,
+          "represented_boards": 0.063338,
+          "shallow_checkpoints": 0.007164
         },
         "evidence": {
           "n": 2993,
-          "heldOutRmse": 0.206836,
-          "heldOutRSquared": 0.889171,
-          "signedP05": -0.325904,
-          "signedP95": 0.337694,
-          "heldOutBandHitRate": 0.76846
+          "heldOutRmse": 0.206818,
+          "heldOutRSquared": 0.889194,
+          "signedP05": -0.324811,
+          "signedP95": 0.336428,
+          "heldOutBandHitRate": 0.766455
         }
       },
       "routeCost": {
         "type": "linear",
         "targetTransform": "log1p",
-        "intercept": 6.215048,
+        "intercept": 6.375425,
         "factors": {
           "players": {
             "levels": ["2", "3", "4", "5", "6", "7", "8"],
-            "coefficients": [0, 0.007451, 0.026697, 0.019611, 0.062505, 0.100192, 0.133308]
+            "coefficients": [0, 0.007109, 0.018226, 0.017843, 0.056481, 0.096451, 0.125389]
           },
           "boards": {
             "levels": ["1", "2", "3", "4", "5", "6"],
-            "coefficients": [0, 0.838089, 1.388666, 1.842405, 2.368837, 2.780109]
+            "coefficients": [0, 0.762795, 1.214095, 1.599309, 2.068711, 2.39015]
           },
           "flags": {
             "levels": ["2", "3", "4", "5", "6"],
-            "coefficients": [0, 0.219163, 0.3034, 0.393515, 0.466418]
+            "coefficients": [0, 0.218093, 0.299311, 0.389425, 0.459142]
           },
           "spread": {
             "levels": ["random", "tight"],
-            "coefficients": [0, -0.039736]
+            "coefficients": [0, -0.04353]
           },
           "inventory": {
             "levels": ["all", "core", "core+30th-anniversary", "core+chaos-and-carnage", "core+contamination", "core+master-builder", "core+rr-2016", "core+rr-dice", "core+thrills-and-spills", "core+transformers", "core+turn-and-burn", "core+wet-and-wild", "small:master-builder"],
-            "coefficients": [0, -0.012126, 0.082583, 0.044914, 0.338218, -0.232502, -0.24506, -0.008963, 0.095099, 0.246463, 0.084141, 0.106049, -0.976053]
+            "coefficients": [0, -0.015551, 0.08069, 0.041904, 0.326438, -0.234727, -0.251177, -0.01547, 0.098976, 0.251116, 0.081628, 0.09631, -0.972038]
           }
         },
         "numeric": {
-          "v_batteryPitStops": 0.080319,
-          "v_batteryOvercharge": 0.024472,
-          "v_coldStorage": 0.005951,
-          "v_competitiveMode": -0.10135,
-          "v_driftDeck": -0.091656,
-          "v_energon": -0.033797,
-          "v_extraDocks": 1.02461,
-          "v_lavaPits": -0.208539,
-          "v_missileBanks": -0.123193,
-          "v_movingTargets": 0.391881,
-          "v_napalmDeath": 0.00244,
-          "v_noDocks": -0.314204,
-          "v_perilsOfTheWarp": -0.079102,
-          "v_pistonCup": -0.087204,
-          "v_radioactiveGunk": 0.151558,
-          "v_sandwichedDock": -0.439715,
-          "v_scramblers": -0.094071,
-          "v_shallowPits": -0.021823,
-          "v_spaceBridgeNetwork": 0.04693,
-          "v_staggeredBoards": 0.052007,
-          "v_steepRamps": 0.155528,
-          "v_tarSpills": 0.120223,
-          "v_factoryStoodStill": 0.305214,
-          "v_turboRamps": 0.133499,
-          "v_virtualBots": -1.711852,
-          "profile_overall": 0.305578,
-          "profile_hazard": 1.13627,
-          "profile_congestion": 1.246632,
-          "profile_complexity": -0.21969,
-          "profile_swinginess": 0.585334,
-          "profile_density": -3.577965,
-          "compactness": -0.815316,
-          "adjacency": -0.153624,
-          "diameter": -0.102204,
-          "overlay_boards": 0.130254,
-          "overlay_tiles": 0.025176,
-          "first_distance": 0.015094,
-          "sequential_distance": 0.005477,
-          "final_distance": 0.002491,
-          "convergence": -0.418041,
-          "board_depth": 0.035088,
-          "represented_boards": -0.248422,
-          "shallow_checkpoints": -0.032277
+          "v_batteryPitStops": 0.080314,
+          "v_batteryOvercharge": 0.018376,
+          "v_coldStorage": 0.003789,
+          "v_competitiveMode": -0.095019,
+          "v_driftDeck": -0.114625,
+          "v_energon": -0.039119,
+          "v_extraDocks": 1.050153,
+          "v_lavaPits": -0.191638,
+          "v_missileBanks": -0.132601,
+          "v_movingTargets": 0.390026,
+          "v_napalmDeath": 0.009333,
+          "v_noDocks": -0.322533,
+          "v_perilsOfTheWarp": -0.074076,
+          "v_pistonCup": -0.086334,
+          "v_radioactiveGunk": 0.167046,
+          "v_sandwichedDock": -0.386495,
+          "v_scramblers": -0.101016,
+          "v_shallowPits": -0.027138,
+          "v_spaceBridgeNetwork": 0.045297,
+          "v_staggeredBoards": 0.051889,
+          "v_steepRamps": 0.155489,
+          "v_tarSpills": 0.118738,
+          "v_factoryStoodStill": 0.310989,
+          "v_turboRamps": 0.130361,
+          "v_virtualBots": -1.707896,
+          "profile_overall": 0.363722,
+          "profile_hazard": 1.059038,
+          "profile_congestion": 1.193547,
+          "profile_complexity": -0.251744,
+          "profile_swinginess": 0.597876,
+          "profile_density": -3.53559,
+          "compactness": -0.867647,
+          "adjacency": -0.122335,
+          "diameter": -0.067191,
+          "overlay_boards": 0.121309,
+          "overlay_tiles": 0.025089,
+          "first_distance": 0.015422,
+          "sequential_distance": 0.005439,
+          "final_distance": 0.002328,
+          "convergence": -0.418889,
+          "board_depth": 0.038597,
+          "represented_boards": -0.236946,
+          "shallow_checkpoints": -0.032438
         },
         "evidence": {
           "n": 2993,
-          "heldOutRmse": 0.788521,
-          "heldOutRSquared": 0.455091,
-          "signedP05": -1.224984,
-          "signedP95": 1.381136
+          "heldOutRmse": 0.790919,
+          "heldOutRSquared": 0.448052,
+          "signedP05": -1.220354,
+          "signedP95": 1.372522
         }
       }
     }
