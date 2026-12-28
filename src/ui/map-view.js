@@ -536,6 +536,7 @@ export function buildScenarioDevOverview(scenario, selectedLegIndices) {
   const cheapShadowMs = Number(scenario?.devPerformance?.lastCheapShadowMs);
   const damageFoundationMs = Number(scenario?.devPerformance?.lastDamageFoundationMs);
   const clickToRenderMs = Number(scenario?.devPerformance?.generateClickToRenderMs);
+  const handTable = scenario?.devPerformance?.lastHandTableMs ?? null;
   const lines = [
     "Course Evaluation — quick Dev overview",
     `UI build: ${MAIN_BUILD_ID}`,
@@ -547,6 +548,9 @@ export function buildScenarioDevOverview(scenario, selectedLegIndices) {
     Number.isFinite(renderMs) ? `Last Dev render: ${formatDevMilliseconds(renderMs)}` : null,
     Number.isFinite(deepMs)
       ? `Last deep Copy All build: ${formatDevMilliseconds(deepMs)} (RE ledgers ${formatDevMilliseconds(ledgerMs)}, cheap-card shadows ${formatDevMilliseconds(cheapShadowMs)}, damage foundation ${formatDevMilliseconds(damageFoundationMs)})`
+      : null,
+    handTable
+      ? `Hand-aware distance table (study, Dev only): card moves ${formatDevMilliseconds(Number(handTable.movesMs) || 0)}, solve ${formatDevMilliseconds(Number(handTable.solveMs) || 0)} for ${handTable.solves} checkpoints, register table and gaps ${formatDevMilliseconds(Number(handTable.lowerAndGapMs) || 0)} (first Copy All on this course)`
       : null,
     "",
     buildScenarioBenchmarkSummary(scenario)
