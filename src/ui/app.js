@@ -1,5 +1,6 @@
 // Robo Rally Course Randomizer - app start-up: page wiring, generation runs, saved course, diagnostics
 import { runGenerationInWorker } from "./generation-worker-client.js";
+import { LEVELLED_VARIANT_CONTROLS } from "../generation/preferences.js";
 import {
   clearAnalysisCaches,
   resetAnalysisTelemetry
@@ -173,17 +174,35 @@ const SAVED_SCENARIO_KEY = "roborally-course-generator:last-scenario";
 // they are compressed (saved-routes.js), so a reload evaluates the same routes
 // without searching. A later save supersedes a pending one.
 let scenarioSaveToken = 0;
-function saveScenarioSnapshot(scenario) {
+// The course's own preferences carry the level it drew (Act Fast's timer, Extra
+// Starting Energy's amount), so a Must with a random level would come back as
+// that fixed level. The save also keeps the levels the user picked (null =
+// random under Must), and the restore uses them.
+function getChosenLevels(preferences) {
+  return Object.fromEntries(Object.values(LEVELLED_VARIANT_CONTROLS).map((def) => [
+    def.preferenceKey,
+    preferences?.[def.preferenceKey] ?? null
+  ]));
+}
+
+function getControlPreferencesFromSnapshot(snapshot) {
+  if (!snapshot?.chosenLevels || typeof snapshot.chosenLevels !== "object") return snapshot?.preferences;
+  const chosen = getChosenLevels(snapshot.chosenLevels);
+  return { ...snapshot.preferences, ...chosen };
+}
+
+function saveScenarioSnapshot(scenario, chosenPreferences) {
   const token = ++scenarioSaveToken;
+  const chosenLevels = getChosenLevels(chosenPreferences);
   try {
-    localStorage.setItem(SAVED_SCENARIO_KEY, JSON.stringify(serializeScenario(scenario)));
+    localStorage.setItem(SAVED_SCENARIO_KEY, JSON.stringify({ ...serializeScenario(scenario), chosenLevels }));
   } catch {
     // ignore storage failures
   }
   serializeScenarioWithRoutes(scenario).then((saved) => {
     if (token !== scenarioSaveToken || !saved?.routedField) return;
     try {
-      localStorage.setItem(SAVED_SCENARIO_KEY, JSON.stringify(saved));
+      localStorage.setItem(SAVED_SCENARIO_KEY, JSON.stringify({ ...saved, chosenLevels }));
     } catch {
       // too large or storage unavailable: the save without routes stays
     }
@@ -394,7 +413,7 @@ async function start() {
     setCourseEvaluationReportText(
       buildScenarioDevOverview(currentScenario, getSelectedLegIndicesFromControl(currentScenario))
     );
-    saveScenarioSnapshot(currentScenario);
+    saveScenarioSnapshot(currentScenario, preferences);
     setLastScenarioRenderTime(performance.now());
   } finally {
     setIsGenerating(false);
@@ -781,7 +800,7 @@ async function init() {
   const snapshot = loadScenarioSnapshot();
 
   if (snapshot) {
-    applyPreferencesToControls(snapshot.preferences);
+    applyPreferencesToControls(getControlPreferencesFromSnapshot(snapshot));
     refreshGenerationTimeHint();
     setGenerationStopRequested(false);
     setGenerationHasRetainableCandidate(false);
