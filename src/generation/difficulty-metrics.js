@@ -535,11 +535,14 @@ export const ELEMENT_VARIETY_REFERENCE_TYPES = 6;
 // Above the reference the term flattens toward a ceiling (user 2026-12-23: past
 // some point a board is just a jumble and more new elements do not matter; a
 // straight line gave the busiest Transformers courses a whole band, +1.2):
-// MAX x (1 - exp(-(types - REFERENCE) / SCALE)). 7 types +0.21, 9 +0.47,
-// 11 +0.61, 14 +0.70. Below the reference it stays 0.15 per type. The user
-// expects to lower the ceiling after trying it.
-export const ELEMENT_VARIETY_MAX_TURN_RE = 0.75;
-export const ELEMENT_VARIETY_FLATTENING_TYPES = 3;
+// MAX x (1 - exp(-(types - REFERENCE) / SCALE)), SCALE = MAX / PER_TYPE so the
+// curve leaves the reference at the same 0.15 per type it has below it.
+// Ceiling 0.35 (user 2026-12-28): with 0.75, courses with all sets (nearly
+// always 9+ types) ran 0.63 above main for the same request and easy and
+// moderate requests with all sets rarely succeeded. Now 7 types +0.12,
+// 9 +0.25, 11 +0.31, 14 +0.34: busy counts as harder, by less than a band.
+export const ELEMENT_VARIETY_MAX_TURN_RE = 0.35;
+export const ELEMENT_VARIETY_FLATTENING_TYPES = ELEMENT_VARIETY_MAX_TURN_RE / ELEMENT_VARIETY_TURN_RE_PER_TYPE;
 const ELEMENT_VARIETY_IGNORED_TYPES = new Set(["wall", "checkpoint"]);
 
 export function countCourseElementTypes(tileMap, overlayPlacements = [], pieceMap = {}) {
