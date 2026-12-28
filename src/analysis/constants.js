@@ -152,6 +152,18 @@ export const PROGRAM_CARD_MAX_COUNTS = new Map(PROGRAM_CARD_IDS.map((id) => [
 export const PROGRAM_CARD_SCARCITY_ADAPTABILITY_FACTOR = 1;
 export const PROGRAM_CARD_SCARCITY_EVALUATION_FACTOR = 1;
 
+// Hand 7 (Factory Rejects) card cost in course RE, measured 2026-12-23 (user agreed): whole-race
+// simulations without damage (study calibration-output/studies/2026-12-21-damage-sim, race-T h9-none
+// and h7-none, planner B; app-hand.mjs, README "Hand size") on 179 golden starts give 2.13 registers
+// over the plan per planned turn at hand 7 against 0.86 at hand 9, so going from 9 to 7 cards costs
+// 1.26 RE per turn; the exact hand odds here charged 0.92 against 0.53 (0.39). The hand-9 level is
+// left alone (part of its gap is the simulated player planning less well than the route search; the
+// same player plays both hands, so the difference is the trusted number). Factor = (0.534 + 1.261) /
+// 0.922 = 1.95 on the hand-7 card cost: on average the same as 3.2x the cost of the two missing
+// cards. Course RE only; the route search keeps its card model. Per-course spread is not checked
+// (by-board calibration item).
+export const PROGRAM_CARD_HAND7_EVALUATION_SCALE = 1.95;
+
 // Card RE as execution risk (user design 2026-11-24): a turn's program costs
 // nothing when an ordinary hand plays it, and at most the cost of failing the
 // plan when the hand is unlikely to. Per turn:

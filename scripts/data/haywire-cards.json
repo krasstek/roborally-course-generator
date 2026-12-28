@@ -1,0 +1,24 @@
+{
+  "source": "Haywire card texts from the user, 2026-12-21. 17 cards, one of each, in the damage deck with 23 SPAM (23/40 SPAM, 17/40 Haywire).",
+  "rules": "A Haywire drawn as damage goes face down into the register it was drawn for, plays there next turn, then goes to the damage discard pile. On a reboot, Haywires in registers go to the damage discard pile.",
+  "playNotation": "How the simulation plays each card: FORWARD, FORWARD_2, FORWARD_3, BACK, LEFT, RIGHT, UTURN, WAIT, DRIFT_LEFT, DRIFT_RIGHT; options are alternatives (the player picks the best), each a sequence.",
+  "cards": [
+    { "id": "drift-2", "text": "Drift 2 either side.", "options": [["DRIFT_LEFT", "DRIFT_LEFT"], ["DRIFT_RIGHT", "DRIFT_RIGHT"]] },
+    { "id": "rotate-any-move-1", "text": "Rotate to any facing, move 1. The original facing can't be kept.", "options": [["LEFT", "FORWARD"], ["RIGHT", "FORWARD"], ["UTURN", "FORWARD"]] },
+    { "id": "install-upgrade", "text": "Install a permanent upgrade from hand for the rest of the turn, discard it after.", "options": [["WAIT"]], "note": "no robot movement; the upgrade effect is not simulated" },
+    { "id": "pay-energy-move", "text": "Pay 0-8 Energy, move 2 forward per Energy paid.", "options": [["WAIT"], ["FORWARD_2"], ["FORWARD_2", "FORWARD_2"]], "energyPerForward2": 1, "note": "each Energy paid priced as Energy (0.64 RE in the 2026-12-09 Haywire study); more steps allowed where Energy is held" },
+    { "id": "back-3", "text": "Move back 3.", "options": [["BACK", "BACK", "BACK"]] },
+    { "id": "move-1-priority", "text": "Move 1, take the priority (first player) token.", "options": [["FORWARD"]], "note": "priority token not simulated" },
+    { "id": "move-2-left", "text": "Move 2, rotate left.", "options": [["FORWARD_2", "LEFT"]] },
+    { "id": "move-2-right", "text": "Move 2, rotate right.", "options": [["FORWARD_2", "RIGHT"]] },
+    { "id": "move-left-move", "text": "Move 1, rotate left, move 1.", "options": [["FORWARD", "LEFT", "FORWARD"]] },
+    { "id": "move-right-move", "text": "Move 1, rotate right, move 1.", "options": [["FORWARD", "RIGHT", "FORWARD"]] },
+    { "id": "move-1-laser", "text": "Move 1, your laser deals +1 damage this register.", "options": [["FORWARD"]], "note": "extra laser damage not simulated" },
+    { "id": "move-5", "text": "Move 5, take 1 damage if it hits a wall.", "options": [["FORWARD_3", "FORWARD_2"]], "damageIfBlocked": 1 },
+    { "id": "back-1-remove", "text": "Move back 1, remove one card from your discard pile from the game.", "options": [["BACK"]], "removesFromDiscard": 1, "note": "generally used to remove a SPAM" },
+    { "id": "back-1-uturn", "text": "Move back 1, U-turn.", "options": [["BACK", "UTURN"]] },
+    { "id": "move-3-uturn", "text": "Move 3, U-turn.", "options": [["FORWARD_3", "UTURN"]] },
+    { "id": "rotate-left-or-right", "text": "Rotate left or right.", "options": [["LEFT"], ["RIGHT"]] },
+    { "id": "draw-two", "text": "Draw two cards from your deck and resolve them in any order.", "options": "drawTwo", "note": "both orders tried, the better kept" }
+  ]
+}

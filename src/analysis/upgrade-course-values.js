@@ -7,6 +7,7 @@
 // the course (energy-course-weight.js) and the drop suggestions, and by the
 // Energy table builder for its deck variants, so both value cards alike.
 import { UPGRADE_CARD_DATA, UPGRADE_VARIANT_PRICES } from "./upgrade-card-data.js";
+import { DAMAGE_TABLE_DATA } from "./damage-table-data.js";
 
 // The 40 base upgrades are always in the deck (user 2026-12-09: assumed owned
 // even when the base game's boards are deselected); each selected expansion adds
@@ -101,7 +102,7 @@ function variantFactor(card, features) {
 function provisionalValue(card, features) {
   if (!features) return 0;
   const registersPerTurn = 5;
-  if (card.name === "Radiation Shielding") return (features.radiation || 0) * registersPerTurn * 1.3;
+  if (card.name === "Radiation Shielding") return (features.radiation || 0) * registersPerTurn * DAMAGE_TABLE_DATA.oneDamageRE;
   if (card.name === "Field Stabilizer") return (features.repulsorNear || 0) * registersPerTurn * 1.1 * 0.5;
   if (card.name === "Wall Breaker") return 1.37 * (features.redGreenWallShare || 0);
   return 0;

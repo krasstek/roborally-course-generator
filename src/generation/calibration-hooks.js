@@ -634,6 +634,7 @@ export function analyzeCalibrationPlacements(assets, sourceScenario, placements,
     ...variantBundle
   }, {
     boardPlacements,
+    overlayPlacements: placements.filter((placement) => placement.overlay),
     dockPlacements,
     pieceMap,
     checkpoints,

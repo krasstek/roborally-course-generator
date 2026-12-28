@@ -14,6 +14,14 @@ import {
   getTransitionAbsoluteAction
 } from "./reboot-recovery.js";
 import { summarizeDamageEconomyFoundationForRoute } from "./route-evaluation.js";
+
+// Measured level of pushes from other robots (study 2026-12-21-damage-sim, ghost pushes,
+// reading with 30% misreads, no damage): 5.75 RE per race against the app's 1.99 RE of
+// nearby turn-episode charge on the same starts. Provisional flat scale (user 2026-12-22,
+// option A): the app keeps its own course and route variation, which the study found does
+// not predict per-course push cost; revisit with the full multi-robot simulation.
+// Same-space reboot pile-ups were not measured and are not scaled.
+export const NEARBY_TRAFFIC_MEASURED_SCALE = 2.9;
 import { isBatteryActive } from "./rule-options.js";
 import {
   FULL_COURSE_LATER_LEG_TRAFFIC_WEIGHT,
@@ -402,7 +410,7 @@ export function getDamageEconomyTrafficRoutingBreakdown(
   const legacyRangedScore = Math.max(0, Number(legacyTraffic.ranged) || 0);
   const legacyNearbyScore = Math.max(0, Number(legacyTraffic.nearby) || 0);
   const legacyTotal = Math.max(0, Number(legacyTraffic.total) || 0);
-  const nearbyTurnEpisodeControlRE = Math.max(
+  const nearbyTurnEpisodeControlRE = NEARBY_TRAFFIC_MEASURED_SCALE * Math.max(
     0,
     Number(legacyTraffic.nearbyTurnEpisodeControlRegisterEquivalentsCandidate) || 0
   );
@@ -510,7 +518,7 @@ export function getDamageEconomyTrafficRoutingBreakdown(
     ? legacyTraffic.byLeg.map((leg, legIndex) => {
         const legacyLegRanged = Math.max(0, Number(leg?.ranged) || 0);
         const legacyLegNearby = Math.max(0, Number(leg?.nearby) || 0);
-        const authoritativeLegNearby = Math.max(
+        const authoritativeLegNearby = NEARBY_TRAFFIC_MEASURED_SCALE * Math.max(
           0,
           Number(leg?.nearbyTurnEpisodeControlScoreCandidate) || 0
         ) + Math.max(

@@ -6,6 +6,7 @@ import {
   PROGRAM_CARD_MAX_COUNTS,
   PROGRAM_CARD_SCARCITY_ADAPTABILITY_FACTOR,
   PROGRAM_CARD_SCARCITY_EVALUATION_FACTOR,
+  PROGRAM_CARD_HAND7_EVALUATION_SCALE,
   CARD_PLAN_FAILURE_RE,
   CARD_PLAN_REFERENCE_PROBABILITY,
   PROGRAM_DECKS,
@@ -129,8 +130,10 @@ function buildProgramCardModelProfile(options) {
   const handSize = options.factoryRejects ? 7 : PROGRAM_EXACT_HAND_SIZE;
   const adaptabilityFactor = baseAlpha * (1 + sharedDeckAlphaIncrement / 0.5);
   // Course RE uses its own alpha (constants.js); the search keeps the one above.
+  // Hand 7 (Factory Rejects) priced by the race simulations (constants.js, 2026-12-23).
   const evaluationAdaptabilityFactor =
-    PROGRAM_CARD_SCARCITY_EVALUATION_FACTOR * (1 + sharedDeckAlphaIncrement / 0.5);
+    PROGRAM_CARD_SCARCITY_EVALUATION_FACTOR * (1 + sharedDeckAlphaIncrement / 0.5) *
+    (handSize === 7 ? PROGRAM_CARD_HAND7_EVALUATION_SCALE : 1);
   const deck = getProgramDeck(options);
   return {
     deck,
