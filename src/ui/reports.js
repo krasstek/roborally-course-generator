@@ -49,6 +49,7 @@ import {
   buildRETurnDifficultyShadow
 } from "../generation/difficulty-metrics.js";
 import { isDevViewEnabled } from "../generation/environment.js";
+import { buildHandDistanceTable, getRegisterDistanceToTarget } from "../analysis/goal-distance.js";
 import { getScenarioSelectedRouteFingerprint } from "../generation/fingerprints.js";
 import {
   formatGenerationModeLabel,
@@ -1108,6 +1109,55 @@ export function buildDamageFoundationReportLines(scenario, options = {}) {
 
 // DAMAGE_ECONOMY_FOUNDATION_END
 
+// Hand-aware distance table (multi-robot study 2026-12-28): dev-only, not part of
+// the model. Built once per course in the dev replay cache so its cost can be
+// timed on a phone; the first build's timing is kept. Gap = hand-aware registers
+// minus the register table's lower bound, summed over the planned route's squares.
+function buildHandDistanceReport(scenario, replayCache) {
+  const tileMap = scenario?.goalTileMap;
+  if (!tileMap) return null;
+  if (replayCache?.handDistanceReport) return replayCache.handDistanceReport;
+  const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+  const options = getDamageFoundationScenarioOptions(scenario);
+  const starts = (scenario.sequence?.firstLeg?.starts ?? []).filter((start) => start.fullCourseRoute?.checkpointHits?.length);
+  let table;
+  try { table = buildHandDistanceTable(tileMap, options); } catch (error) {
+    return { lines: [`Hand-aware distance table (study, Dev only): failed (${error?.message ?? error})`], timing: null };
+  }
+  const lowerStartedAt = now();
+  const gaps = [];
+  for (const start of starts) {
+    const route = start.fullCourseRoute;
+    const hits = route.checkpointHits.map((hit) => hit.absoluteAction).sort((a, b) => a - b);
+    const targets = route.checkpointHits.slice().sort((a, b) => a.absoluteAction - b.absoluteAction).map((hit) => hit.position);
+    let sum = 0;
+    for (const transition of route.transitions ?? []) {
+      const leg = hits.filter((at) => at < transition.absoluteAction).length;
+      if (leg >= targets.length) break;
+      const lower = getRegisterDistanceToTarget(tileMap, transition.from, targets[leg], options);
+      const hand = table.value(transition.from, targets[leg]);
+      if (lower === null || hand === null) continue;
+      sum += Math.max(0, hand - lower);
+    }
+    gaps.push({ index: start.index, sum });
+  }
+  const t = table.timing;
+  const timing = {
+    movesMs: t.movesMs,
+    solveMs: t.solveMs,
+    solves: t.solves,
+    lowerAndGapMs: Math.max(0, now() - lowerStartedAt - t.solveMs)
+  };
+  const mean = gaps.length ? gaps.reduce((s, g) => s + g.sum, 0) / gaps.length : 0;
+  const lines = [
+    `Hand-aware distance table (study 2026-12-28, Dev only, not in the model): ${t.states} squares x facings, hand ${table.handSize}; card moves ${formatDevMilliseconds(t.movesMs)}, solve ${formatDevMilliseconds(t.solveMs)} for ${t.solves} checkpoint${t.solves === 1 ? "" : "s"} (${t.iterations} iterations), register table and gaps ${formatDevMilliseconds(timing.lowerAndGapMs)}.`,
+    `  Off-plan gap summed along each start's route (registers): ${gaps.map((g) => `start ${g.index + 1} ${g.sum.toFixed(1)}`).join(", ") || "none"}; mean ${mean.toFixed(1)}.`
+  ];
+  const report = { lines, timing };
+  if (replayCache) replayCache.handDistanceReport = report;
+  return report;
+}
+
 
 
 export function buildScenarioReport(scenario, selectedLegIndices = null) {
@@ -1826,13 +1876,16 @@ export function buildScenarioReport(scenario, selectedLegIndices = null) {
     replayCache,
     timing: devTiming
   }));
+  const handDistance = isDevViewEnabled() ? buildHandDistanceReport(scenario, replayCache) : null;
+  if (handDistance) lines.push("", ...handDistance.lines);
   const reportTotalMs = Number.isFinite(reportStartedAt) ? performance.now() - reportStartedAt : 0;
   scenario.devPerformance = {
     ...(scenario.devPerformance ?? {}),
     lastDeepReportMs: reportTotalMs,
     lastLedgerReplayMs: devTiming.ledgerMs,
     lastCheapShadowMs: devTiming.cheapShadowMs,
-    lastDamageFoundationMs: devTiming.damageFoundationMs
+    lastDamageFoundationMs: devTiming.damageFoundationMs,
+    ...(handDistance ? { lastHandTableMs: handDistance.timing } : {})
   };
   lines.push(
     "",
