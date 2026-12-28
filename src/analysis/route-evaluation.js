@@ -1895,7 +1895,7 @@ export function getDamageEconomyTrafficRangedRegisterInputs(
           const cappedExpectedHit = Math.min(shotByRegisterFacing[index][dir], 1);
           registerExpectedHits += cappedExpectedHit;
           registerExpectedHitProbabilityByDirection[dir] = clamp(
-            cappedExpectedHit * confidence * legWeight,
+            cappedExpectedHit,
             0,
             1
           );
@@ -1906,8 +1906,15 @@ export function getDamageEconomyTrafficRangedRegisterInputs(
       const weightedEffectiveNearby = registerNearby * confidence * legWeight;
       const weightedEffectiveCompetition = registerCompetition * confidence * legWeight;
       const weightedEffectiveInteraction = registerRawInteraction * confidence * legWeight;
+      // Robot-laser hits take neither the forecast confidence nor the opening-leg
+      // weight (multi-robot study 2026-12-28): a robot that is not where the
+      // forecast puts it is elsewhere on the course and meets lasers there at
+      // about the same rate, so uncertainty spreads hits, it does not remove
+      // them. Without both, this geometry matched the simulated races (9.6
+      // against 9.2 hits per robot, course correlation 0.87; with them 3.4, 0.55).
+      // The ranged, nearby and competition scores keep both factors.
       const registerExpectedDamageUnits =
-        registerExpectedHits * confidence * legWeight * robotLaserDamagePerHit;
+        registerExpectedHits * robotLaserDamagePerHit;
 
       rawRangedScore += weightedRawRanged;
       effectiveRangedScore += weightedEffectiveRanged;
