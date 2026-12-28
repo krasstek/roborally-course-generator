@@ -616,9 +616,11 @@ export function getRegisterEquivalentLedgerPlanningEventsForTransition(
   if (sourceTypes.has("radioactive-waste-hit")) add("accepted-hazard:radioactive-waste");
   if (sourceTypes.has("ledge-damage")) add("accepted-hazard:ledge");
 
-  // Timed elements (E19): a pusher, flamethrower or crusher that acts only in
-  // some registers is one item per game turn when the robot ends a register in
-  // its reach, active or not: the plan relies on its timing. One that acts in
+  // Timed elements (E19): a pusher, flamethrower, crusher or trapdoor that acts
+  // only in some registers is one item per game turn when the robot ends a
+  // register in its reach, active or not: the plan relies on its timing (a
+  // trapdoor closed in register 5 opens under the robot in the next register 1;
+  // multi-robot study 2026-12-28). One that acts in
   // every register (Napalm Death, Piston Cup) is a fixed fact, no extra item.
   {
     const timedTurnIds = mechanicContext?.variantMentalEventIdsThisTurn instanceof Set
@@ -629,7 +631,7 @@ export function getRegisterEquivalentLedgerPlanningEventsForTransition(
       : null;
     for (const feature of endTile?.features || []) {
       // Push panels are "push" in the board data ("pusher" kept for older pieces).
-      if (!["push", "pusher", "flamethrower", "crusher"].includes(feature.type)) continue;
+      if (!["push", "pusher", "flamethrower", "crusher", "trapdoor"].includes(feature.type)) continue;
       if (!hasExplicitTiming(feature) || new Set(feature.timing).size >= REGISTER_COUNT) continue;
       const timedType = feature.type === "push" ? "pusher" : feature.type;
       const id = `__timed:${timedType}|${transition.to.x},${transition.to.y}|${feature.dir ?? ""}`;
