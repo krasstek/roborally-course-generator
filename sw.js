@@ -1,4 +1,4 @@
-const APP_VERSION = "20261228130003";
+const APP_VERSION = "20261229072641";
 const STATIC_CACHE = `roborally-static-${APP_VERSION}`;
 const RUNTIME_CACHE = `roborally-runtime-${APP_VERSION}`;
 
