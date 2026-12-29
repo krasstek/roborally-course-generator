@@ -49,6 +49,9 @@ const COURSE_FEATURE = {
   laserDamage: (f) => f.boardLaser + f.laserLines * (f.players - 1),
   boardLaser: (f) => f.boardLaser,
   pitExposure: (f) => f.pitExposure,
+  // Hover Unit and Pit Trap Dance pass fire pits as pits (a fire pit counts as
+  // one pit: fire courses, study 2026-12-29-extreme-boards).
+  pitOrFireExposure: (f) => f.pitExposure + (f.firePitExposure ?? 0),
   edgeExposure: (f) => f.edgeExposure,
   checkpoints: (f) => f.checkpoints
 };
@@ -57,6 +60,7 @@ function courseFactor(card, features) {
   const rule = card.courseRule ?? {};
   if (!features) return 1;
   if (rule.gate === "pits" && !(features.pitExposure > 0)) return 0;
+  if (rule.gate === "pitsOrFirePits" && !(features.pitExposure > 0) && !(features.firePitExposure > 0)) return 0;
   if (rule.gate === "blueBelts" && !(features.blueBelts > 0)) return 0;
   if (rule.gate === "rebootTokens" && !features.rebootTokens) return 0;
   if (rule.gate === "notLessDeadly" && features.lessDeadly) return 0;
@@ -71,7 +75,10 @@ function courseFactor(card, features) {
   if (!feature || !rule.beta || !(rule.reference > 0)) return tokenShare;
   const x = feature(features);
   if (!Number.isFinite(x)) return tokenShare;
-  return tokenShare * Math.max(0, 1 + rule.beta * (x / rule.reference - 1));
+  // cap: the most the course can raise the card, as a multiple of its usual
+  // value (a route crossing pits every turn saves no more; Hover Unit, Firewall).
+  const factor = Math.max(0, 1 + rule.beta * (x / rule.reference - 1));
+  return tokenShare * (rule.cap > 0 ? Math.min(rule.cap, factor) : factor);
 }
 
 // Rule variants (2026-12-10, study Part 21): a card whose value rests on a damage
@@ -155,11 +162,11 @@ const DROP_GROUPS = {
 };
 const DROP_GROUP_BY_FEATURE = {
   laserLines: "lasers", laserDamage: "laserProtection", contacts: "contacts", contactsAll: "contacts",
-  damage: "damage", pitExposure: "pits", edgeExposure: "edges", boardLaser: "boardLasers",
+  damage: "damage", pitExposure: "pits", pitOrFireExposure: "pits", edgeExposure: "edges", boardLaser: "boardLasers",
   checkpoints: "checkpoints"
 };
 const DROP_GROUP_BY_GATE = {
-  pits: "pits", notLessDeadly: "edges", blueBelts: "blueBelts", rebootTokens: "rebootTokens"
+  pits: "pits", pitsOrFirePits: "pits", notLessDeadly: "edges", blueBelts: "blueBelts", rebootTokens: "rebootTokens"
 };
 const DROP_GROUP_BY_PROVISIONAL = {
   "Radiation Shielding": "radiation", "Field Stabilizer": "repulsors", "Wall Breaker": "walls"
@@ -170,7 +177,7 @@ const DROP_GROUP_BY_PROVISIONAL = {
 // (user: removal is course-dependent only).
 const USUAL_COURSE_FEATURES = Object.freeze({
   laserLines: 0.0768, contacts: 0.0674, boardLaser: 0.0301, reboots: 0.008,
-  pitExposure: 0.0607, edgeExposure: 0.0471, checkpoints: 0.1181
+  pitExposure: 0.0607, firePitExposure: 0.0031, edgeExposure: 0.0471, checkpoints: 0.1181
 });
 
 // A card is a removal candidate only when the course cuts it to its drop bar

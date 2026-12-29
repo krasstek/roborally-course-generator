@@ -23,7 +23,7 @@ export const UPGRADE_INSTALL_EVENT_RATE = [null,[null,[0.188,0.966,1,1,1,1,1,1,1
 // Energy's worth on a course relative to the average course and base deck, from
 // the course's upgrade deck (upgrade-course-values.js getUpgradeDeckSummary):
 // (valuePerEnergy / valuePerEnergyReference) ^ a x (cards / cardsReference) ^ b.
-export const ENERGY_VALUE_DECK_FIT = Object.freeze({"valuePerEnergyReference":1.6532,"cardsReference":16,"a":0.9209,"b":0.0131,"r2":0.911,"residualSd":0.0409,"variants":160});
+export const ENERGY_VALUE_DECK_FIT = Object.freeze({"valuePerEnergyReference":1.6532,"cardsReference":16,"a":0.9208,"b":0.0137,"r2":0.91,"residualSd":0.0409,"variants":160});
 export const ENERGY_VALUE_TABLE_MAXIMA = Object.freeze({
   energy: 2.214,
   card: 1.222,

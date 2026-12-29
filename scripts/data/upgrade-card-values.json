@@ -1,5 +1,5 @@
 {
- "about": "Measured upgrade card values (queue step 1, study calibration-output/studies/2026-12-08-upgrade-movement, README part in 'source'). RE at 4 players on the average golden course: permanents perTurn installed, one-use cards perRace at the best moment. byPlayers: value by player count where it differs. energy: cards that spend Energy are played inside the Energy game (chances per race at 4 players, RE gained per use; harm gains under the harm rule) and measuredPerTurn is the check. unseen: factor for what route search cannot see (one-use movement cards only). course: the course feature that scales the value. provisional: no course in the study had the feature (see ROADMAP revision item). courseRule: value x (1 + beta x (feature / reference - 1)), floored at 0; the feature from src/analysis/upgrade-course-features.js, fitted on the golden courses where the study had per-course values (calibration-output/studies/2026-12-08-upgrade-movement/course-fits.mjs), else by analogy; gate: 0 without pits / blue belts / board reboot tokens / under Less Deadly. Route-search cards have beta 0: their per-course values were search noise. byPlayers smoothed where 6 players (12 starts) broke the trend. handSizeFactor and driftDeckFactor as measured. damageRE, pushRE, randomCardRE: the measured prices (study calibration-output/studies/2026-12-21-damage-sim, 2026-12-23: one damage over the rest of a race, a one-square push in a random direction, a surprise random card); cards priced from them were rescaled or rerun (study 2026-12-08-upgrade-movement, out/reprice-2026-12-23).",
+ "about": "Measured upgrade card values (queue step 1, study calibration-output/studies/2026-12-08-upgrade-movement, README part in 'source'). RE at 4 players on the average golden course: permanents perTurn installed, one-use cards perRace at the best moment. byPlayers: value by player count where it differs. energy: cards that spend Energy are played inside the Energy game (chances per race at 4 players, RE gained per use; harm gains under the harm rule) and measuredPerTurn is the check. unseen: factor for what route search cannot see (one-use movement cards only). course: the course feature that scales the value. provisional: no course in the study had the feature (see ROADMAP revision item). courseRule: value x (1 + beta x (feature / reference - 1)), floored at 0; the feature from src/analysis/upgrade-course-features.js, fitted on the golden courses where the study had per-course values (calibration-output/studies/2026-12-08-upgrade-movement/course-fits.mjs), else by analogy; gate: 0 without pits / blue belts / board reboot tokens / under Less Deadly; pitsOrFirePits: 0 without pits and fire pits (feature pitOrFireExposure counts a fire pit as a pit). cap: the course factor is at most cap (x usual). Pit cards refitted on 79 extreme pit courses plus golden (study calibration-output/studies/2026-12-29-extreme-boards). Route-search cards have beta 0: their per-course values were search noise. byPlayers smoothed where 6 players (12 starts) broke the trend. handSizeFactor and driftDeckFactor as measured. damageRE, pushRE, randomCardRE: the measured prices (study calibration-output/studies/2026-12-21-damage-sim, 2026-12-23: one damage over the rest of a race, a one-square push in a random direction, a surprise random card); cards priced from them were rescaled or rerun (study 2026-12-08-upgrade-movement, out/reprice-2026-12-23).",
  "damageRE": 0.7,
  "pushRE": 2.6,
  "randomCardRE": 3.6,
@@ -198,7 +198,7 @@
    "source": "12",
    "courseRule": {
     "feature": "pitExposure",
-    "beta": 0.53,
+    "beta": 0.66,
     "reference": 0.06068,
     "gate": "pits"
    },
@@ -334,10 +334,11 @@
    "note": "route search; 0.25 per turn on routes that cross a pit, 0 without pits",
    "source": "3",
    "courseRule": {
-    "feature": "pitExposure",
-    "beta": 0.51,
+    "feature": "pitOrFireExposure",
+    "beta": 1.08,
+    "cap": 17,
     "reference": 0.06068,
-    "gate": "pits"
+    "gate": "pitsOrFirePits"
    },
    "variantPrice": {"kind": "reboot"}
   },
@@ -1056,10 +1057,10 @@
    "note": "route search, best window, placebo subtracted",
    "source": "19",
    "courseRule": {
-    "feature": "pitExposure",
-    "beta": 0.5,
+    "feature": "pitOrFireExposure",
+    "beta": 0.95,
     "reference": 0.06068,
-    "gate": "pits"
+    "gate": "pitsOrFirePits"
    },
    "variantPrice": {"kind": "reboot"}
   },
