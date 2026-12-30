@@ -65,10 +65,13 @@ export function getUpgradeDropAdvice(deck, features, bar = UPGRADE_DROP_BAR) {
     const course = getUpgradeCardCourseShare(entry.card, features);
     if (!course || course.share > getUpgradeCardDropBar(entry.card, features, bar)) continue;
     if (getUpgradeEntryValuePerEnergy(entry) >= fullSummary.valuePerEnergy) continue;
-    const group = groups.get(course.group) ?? { group: course.group, none: true, entries: [] };
+    // A card the course leaves nothing to do goes to the "can't help" line, apart
+    // from cards of its group the course only weakens (Firewall on a fire-pit
+    // course, where Hover Unit still flies the fire pits).
+    const key = `${course.group}:${course.none ? "none" : "weak"}`;
+    const group = groups.get(key) ?? { group: course.group, none: course.none, entries: [] };
     group.entries.push(entry);
-    group.none = group.none && course.none;
-    groups.set(course.group, group);
+    groups.set(key, group);
   }
   const gainWithout = (entries) => getEnergyDeckMultiplier(
     getUpgradeDeckSummary(deck.filter((entry) => !entries.includes(entry))),

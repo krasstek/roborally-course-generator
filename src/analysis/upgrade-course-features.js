@@ -17,6 +17,7 @@ import {
   getBelt,
   getWalls,
   hasEdgeFeature,
+  isFirePit,
   isPit,
   tileKey
 } from "./board-geometry.js";
@@ -65,9 +66,13 @@ function getBoardFeatures(tileMap) {
   return result;
 }
 
-// Pit (and trapdoor) and edge exposure of one square: open sides leading into one.
+// Pit (and trapdoor), fire pit and edge exposure of one square: open sides
+// leading into one. Fire pits count apart: Hover Unit and Pit Trap Dance treat
+// them as pits, Firewall does not (they cause no reboot; user 2026-12-21). Under
+// Lava Pits a fire pit is already an ordinary pit (square-swaps.js).
 function squareExposure(tileMap, point, options) {
   let pit = 0;
+  let firePit = 0;
   let edge = 0;
   for (const dir of ROTATION_ORDER) {
     const next = { x: point.x + DIRS[dir].dx, y: point.y + DIRS[dir].dy };
@@ -77,8 +82,9 @@ function squareExposure(tileMap, point, options) {
     if (!there) { if (!options.lessDeadlyGame) edge += 1; continue; }
     if (getWalls(there).has(OPPOSITE[dir])) continue;
     if (isPit(there) || isTrapdoor(there)) pit += 1;
+    else if (isFirePit(there)) firePit += 1;
   }
-  return { pit, edge };
+  return { pit, firePit, edge };
 }
 
 const routeCache = new WeakMap();
@@ -90,6 +96,7 @@ function getRouteFeatures(tileMap, route, options) {
   let boardLaser = 0;
   let reboots = 0;
   let pit = 0;
+  let firePit = 0;
   let edge = 0;
   let radiation = 0;
   let repulsorNear = 0;
@@ -111,6 +118,7 @@ function getRouteFeatures(tileMap, route, options) {
     if (hasFeature(tile, "radiation")) radiation += 1;
     const exposure = squareExposure(tileMap, to, options);
     pit += exposure.pit;
+    firePit += exposure.firePit;
     edge += exposure.edge;
     let near = hasFeature(tile, "repulsor");
     for (const dir of ROTATION_ORDER) {
@@ -124,6 +132,7 @@ function getRouteFeatures(tileMap, route, options) {
     boardLaser,
     reboots,
     pit,
+    firePit,
     edge,
     radiation,
     repulsorNear,
@@ -139,7 +148,7 @@ function getRouteFeatures(tileMap, route, options) {
 // (robot interactions also per opponent); null when no start has a route.
 export function summarizeUpgradeCourseFeatures(tileMap, startAnalyses, options = {}) {
   const sums = {
-    registers: 0, boardLaser: 0, reboots: 0, pit: 0, edge: 0, radiation: 0,
+    registers: 0, boardLaser: 0, reboots: 0, pit: 0, firePit: 0, edge: 0, radiation: 0,
     repulsorNear: 0, placed: 0, onTokenBoard: 0, checkpoints: 0, laserLines: 0, contacts: 0
   };
   const routed = (startAnalyses ?? []).filter((analysis) => analysis?.fullCourseRoute?.transitions?.length);
@@ -196,6 +205,7 @@ export function summarizeUpgradeCourseFeatures(tileMap, startAnalyses, options =
     boardLaser: perRegister(sums.boardLaser),
     reboots: perRegister(sums.reboots),
     pitExposure: perRegister(sums.pit),
+    firePitExposure: perRegister(sums.firePit),
     edgeExposure: perRegister(sums.edge),
     radiation: perRegister(sums.radiation),
     repulsorNear: perRegister(sums.repulsorNear),

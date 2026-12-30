@@ -1,5 +1,5 @@
 {
- "about": "Course features (src/analysis/upgrade-course-features.js) of the 37 golden courses on their saved routes, 2026-12-10: the courses the Energy table builder samples for its deck variants.",
+ "about": "Course features (src/analysis/upgrade-course-features.js) of the 37 golden courses on their saved routes, 2026-12-10: the courses the Energy table builder samples for its deck variants. firePitExposure added 2026-12-29 (current saved route; only sets-transformers has fire pits).",
  "courses": [
   {
    "file": "balance-off.json",
@@ -20,7 +20,8 @@
    "checkpoints": 0.1111111111111111,
    "blueBelts": 18,
    "wallsPerTile": 0.1882716049382716,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "balance-strict.json",
@@ -41,7 +42,8 @@
    "checkpoints": 0.11764705882352941,
    "blueBelts": 10,
    "wallsPerTile": 0.12777777777777777,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "core-any-2p.json",
@@ -62,7 +64,8 @@
    "checkpoints": 0.10666666666666667,
    "blueBelts": 53,
    "wallsPerTile": 0.16358024691358025,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "core-any-4p.json",
@@ -83,7 +86,8 @@
    "checkpoints": 0.1094224924012158,
    "blueBelts": 47,
    "wallsPerTile": 0.10802469135802469,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "core-any-8p.json",
@@ -104,7 +108,8 @@
    "checkpoints": 0.07384615384615385,
    "blueBelts": 81,
    "wallsPerTile": 0.08641975308641975,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "core-brutal-epic.json",
@@ -125,7 +130,8 @@
    "checkpoints": 0.14084507042253522,
    "blueBelts": 18,
    "wallsPerTile": 0.10555555555555556,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "core-easy-short.json",
@@ -146,7 +152,8 @@
    "checkpoints": 0.18604651162790697,
    "blueBelts": 51,
    "wallsPerTile": 0.07777777777777778,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "core-hard-long.json",
@@ -167,7 +174,8 @@
    "checkpoints": 0.06857142857142857,
    "blueBelts": 65,
    "wallsPerTile": 0.19658119658119658,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "core-moderate-moderate.json",
@@ -188,7 +196,8 @@
    "checkpoints": 0.1940700808625337,
    "blueBelts": 35,
    "wallsPerTile": 0.10555555555555556,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "forced-competitive.json",
@@ -209,7 +218,8 @@
    "checkpoints": 0.14457831325301204,
    "blueBelts": 64,
    "wallsPerTile": 0.16049382716049382,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "forced-drift-deck.json",
@@ -230,7 +240,8 @@
    "checkpoints": 0.14678899082568808,
    "blueBelts": 0,
    "wallsPerTile": 0,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "forced-dynamic-archiving.json",
@@ -251,7 +262,8 @@
    "checkpoints": 0.13559322033898305,
    "blueBelts": 30,
    "wallsPerTile": 0.1111111111111111,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "forced-hazardous-flags.json",
@@ -272,7 +284,8 @@
    "checkpoints": 0.13636363636363635,
    "blueBelts": 72,
    "wallsPerTile": 0.08333333333333333,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "forced-home-reboot.json",
@@ -293,7 +306,8 @@
    "checkpoints": 0.10909090909090909,
    "blueBelts": 61,
    "wallsPerTile": 0.09567901234567901,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "forced-less-deadly.json",
@@ -314,7 +328,8 @@
    "checkpoints": 0.13114754098360656,
    "blueBelts": 66,
    "wallsPerTile": 0.10185185185185185,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "forced-more-deadly.json",
@@ -335,7 +350,8 @@
    "checkpoints": 0.11726384364820847,
    "blueBelts": 9,
    "wallsPerTile": 0.1111111111111111,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "forced-moving-targets.json",
@@ -356,7 +372,8 @@
    "checkpoints": 0.08486562942008487,
    "blueBelts": 64,
    "wallsPerTile": 0.09615384615384616,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "forced-no-docks.json",
@@ -377,7 +394,8 @@
    "checkpoints": 0.132,
    "blueBelts": 93,
    "wallsPerTile": 0.1423611111111111,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "forced-pay-to-win.json",
@@ -398,7 +416,8 @@
    "checkpoints": 0.11338582677165354,
    "blueBelts": 125,
    "wallsPerTile": 0.08496732026143791,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "forced-repair-stations.json",
@@ -419,7 +438,8 @@
    "checkpoints": 0.12121212121212122,
    "blueBelts": 83,
    "wallsPerTile": 0.09615384615384616,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "forced-signed-start-pricing.json",
@@ -440,7 +460,8 @@
    "checkpoints": 0.09917355371900827,
    "blueBelts": 49,
    "wallsPerTile": 0.10185185185185185,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "forced-staggered-boards.json",
@@ -461,7 +482,8 @@
    "checkpoints": 0.07547169811320754,
    "blueBelts": 127,
    "wallsPerTile": 0.13675213675213677,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "forced-subsidized-starts.json",
@@ -482,7 +504,8 @@
    "checkpoints": 0.08044692737430167,
    "blueBelts": 147,
    "wallsPerTile": 0.11601307189542484,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "forced-virtual-bots.json",
@@ -503,7 +526,8 @@
    "checkpoints": 0.1,
    "blueBelts": 56,
    "wallsPerTile": 0.06944444444444445,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "mode-standard.json",
@@ -524,7 +548,8 @@
    "checkpoints": 0.0670391061452514,
    "blueBelts": 10,
    "wallsPerTile": 0.19444444444444445,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "mode-thorough-6p.json",
@@ -545,7 +570,8 @@
    "checkpoints": 0.17647058823529413,
    "blueBelts": 51,
    "wallsPerTile": 0.09444444444444444,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "overlay-boards-own.json",
@@ -566,7 +592,8 @@
    "checkpoints": 0.1791044776119403,
    "blueBelts": 36,
    "wallsPerTile": 0.08888888888888889,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "overlay-boards-shared.json",
@@ -587,7 +614,8 @@
    "checkpoints": 0.16666666666666666,
    "blueBelts": 34,
    "wallsPerTile": 0.08888888888888889,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "overlays-off.json",
@@ -608,7 +636,8 @@
    "checkpoints": 0.06266318537859007,
    "blueBelts": 20,
    "wallsPerTile": 0.19135802469135801,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "sets-30th-master-builder.json",
@@ -629,7 +658,8 @@
    "checkpoints": 0.09473684210526316,
    "blueBelts": 78,
    "wallsPerTile": 0.19658119658119658,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "sets-all.json",
@@ -650,7 +680,8 @@
    "checkpoints": 0.1276595744680851,
    "blueBelts": 28,
    "wallsPerTile": 0.3111111111111111,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "sets-chaos-contamination.json",
@@ -671,7 +702,8 @@
    "checkpoints": 0.16666666666666666,
    "blueBelts": 49,
    "wallsPerTile": 0.07777777777777778,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "sets-thrills-wet.json",
@@ -692,7 +724,8 @@
    "checkpoints": 0.08807339449541285,
    "blueBelts": 53,
    "wallsPerTile": 0.16025641025641027,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "sets-transformers.json",
@@ -713,7 +746,8 @@
    "checkpoints": 0.10344827586206896,
    "blueBelts": 10,
    "wallsPerTile": 0.07478632478632478,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0.1144578313253012
   },
   {
    "file": "spread-tight.json",
@@ -734,7 +768,8 @@
    "checkpoints": 0.08261617900172118,
    "blueBelts": 106,
    "wallsPerTile": 0.12581699346405228,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "standard-moving-targets.json",
@@ -755,7 +790,8 @@
    "checkpoints": 0.1038961038961039,
    "blueBelts": 76,
    "wallsPerTile": 0.10042735042735043,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   },
   {
    "file": "variants-all-allowed.json",
@@ -776,7 +812,8 @@
    "checkpoints": 0.11320754716981132,
    "blueBelts": 0,
    "wallsPerTile": 0.23076923076923078,
-   "redGreenWallShare": 0
+   "redGreenWallShare": 0,
+   "firePitExposure": 0
   }
  ]
 }
