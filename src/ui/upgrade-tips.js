@@ -43,16 +43,14 @@ export function getUpgradeDeckTips(scenario) {
   return tips;
 }
 
+// One short line per tip, no reasons (user 2026-12-31): the card group and whether
+// it is less useful than expected here. What to do with it is explained by the
+// Layout setting (controls.js). Only "less useful" tips exist so far.
 export function formatUpgradeDeckTip(tip) {
-  if (tip.kind === "unused") {
-    // No per-card reasons (user 2026-12-11): most come from where the routes go,
-    // so a short "no pits" would be wrong on a course whose pits lie off the routes.
-    return `Leave out the cards that can't help much on this course: ${formatList(tip.cards)}.`;
-  }
-  const cards = tip.cards.length === 1
-    ? tip.cards[0]
-    : `the ${tip.label.toLowerCase()} (${formatList(tip.cards)})`;
-  return `Leave out ${cards}: ${tip.reason}.`;
+  const cards = tip.kind === "unused" || tip.cards.length === 1
+    ? formatList(tip.cards)
+    : `${tip.label} (${formatList(tip.cards)})`;
+  return `${cards} ${tip.cards.length === 1 ? "is" : "are"} less useful than expected.`;
 }
 
 export function updateUpgradeDeckTips(scenario) {
