@@ -44,12 +44,12 @@ export function getUpgradeDeckTips(scenario) {
 }
 
 // One short line per tip (user 2026-12-31): what to do and with which cards,
-// then why in three words; no course reasons. The group name follows the cards
+// then why in a few words; no course reasons. The group name follows the cards
 // when several are named. Only "less useful" tips exist so far.
 export function formatUpgradeDeckTip(tip) {
   const names = formatList(tip.cards);
   const cards = tip.kind === "unused" || tip.cards.length === 1 ? names : `${names} (${tip.label.toLowerCase()})`;
-  return `Remove ${cards}: less useful than expected.`;
+  return `Remove ${cards}: not worth buying on this course.`;
 }
 
 export function updateUpgradeDeckTips(scenario) {
