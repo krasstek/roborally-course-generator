@@ -43,14 +43,13 @@ export function getUpgradeDeckTips(scenario) {
   return tips;
 }
 
-// One short line per tip, no reasons (user 2026-12-31): the card group and whether
-// it is less useful than expected here. What to do with it is explained by the
-// Layout setting (controls.js). Only "less useful" tips exist so far.
+// One short line per tip (user 2026-12-31): what to do and with which cards,
+// then why in three words; no course reasons. The group name follows the cards
+// when several are named. Only "less useful" tips exist so far.
 export function formatUpgradeDeckTip(tip) {
-  const cards = tip.kind === "unused" || tip.cards.length === 1
-    ? formatList(tip.cards)
-    : `${tip.label} (${formatList(tip.cards)})`;
-  return `${cards} ${tip.cards.length === 1 ? "is" : "are"} less useful than expected.`;
+  const names = formatList(tip.cards);
+  const cards = tip.kind === "unused" || tip.cards.length === 1 ? names : `${names} (${tip.label.toLowerCase()})`;
+  return `Remove ${cards}: less useful than expected.`;
 }
 
 export function updateUpgradeDeckTips(scenario) {
